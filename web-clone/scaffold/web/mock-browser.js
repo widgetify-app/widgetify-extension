@@ -10,8 +10,8 @@
     data = {
       __seeded: true,
       theme: theme,
-      wallpaper: { id: 'd120b22d-882a-47e9-b3d8-af9620fcdc70', type: 'IMAGE', src: 'https://cdn.widgetify.ir/wallpapers/d120b22d-882a-47e9-b3d8-af9620fcdc70/c6dbc73d-f79f-42e5-8211-d4f923145c59.jpeg', isCustom: true },
-      customWallpaper: { id: 'd120b22d-882a-47e9-b3d8-af9620fcdc70', name: 'wp', type: 'IMAGE', src: 'https://cdn.widgetify.ir/wallpapers/d120b22d-882a-47e9-b3d8-af9620fcdc70/c6dbc73d-f79f-42e5-8211-d4f923145c59.jpeg', previewSrc: 'https://cdn.widgetify.ir/wallpapers/d120b22d-882a-47e9-b3d8-af9620fcdc70/c6dbc73d-f79f-42e5-8211-d4f923145c59.jpeg', isCustom: true },
+      wallpaper: { id: 'd120b22d-882a-47e9-b3d8-af9620fcdc70', type: 'IMAGE', src: 'https://cdn.widgetapp.ir/wallpapers/d120b22d-882a-47e9-b3d8-af9620fcdc70/c6dbc73d-f79f-42e5-8211-d4f923145c59.jpeg', isCustom: true },
+      customWallpaper: { id: 'd120b22d-882a-47e9-b3d8-af9620fcdc70', name: 'wp', type: 'IMAGE', src: 'https://cdn.widgetapp.ir/wallpapers/d120b22d-882a-47e9-b3d8-af9620fcdc70/c6dbc73d-f79f-42e5-8211-d4f923145c59.jpeg', previewSrc: 'https://cdn.widgetapp.ir/wallpapers/d120b22d-882a-47e9-b3d8-af9620fcdc70/c6dbc73d-f79f-42e5-8211-d4f923145c59.jpeg', isCustom: true },
       hasSeenTour: true,
       showWelcomeModal: false,
       hasShownPwaModal: true,

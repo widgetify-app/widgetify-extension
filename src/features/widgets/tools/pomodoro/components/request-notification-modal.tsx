@@ -47,7 +47,7 @@ export function RequestNotificationModal({
 			<div className="flex flex-col gap-3.5">
 				<figure className="flex flex-col overflow-hidden rounded-2xl bg-fill">
 					<img
-						src="https://cdn.widgetify.ir/extension/pomodoroTimer-notification.png"
+						src="https://cdn.widgetapp.ir/extension/pomodoroTimer-notification.png"
 						alt={t('widgets.pomodoro.notify.sampleTitle')}
 						className="object-cover w-full h-auto"
 					/>

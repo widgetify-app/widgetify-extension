@@ -34,6 +34,10 @@ One folder per product feature. Widgets are features too and live in `widgets/` 
 
 Feature logic is tested where it is pure, in `<feature>/__tests__/`. Rules about where files go are in `architecture.test.ts`.
 
+## Navbar: blur mode
+
+The blur-mode button asks for confirmation until the user accepts. Acceptance saves `blurModeConfirmed` in local extension storage, so later activations skip the dialog across tabs and restarts. Cancel, close and backdrop dismissal do not save acceptance. Disabling never asks. A failed read shows the confirmation; a failed save still enables blur mode but may ask again next time. `navbar/utils/blur-mode.ts` defines the toggle decision, covered by `navbar/__tests__/blur-mode.test.ts`.
+
 ## Friends: the profile card
 
 Any user shown in the friends sheet (a friend or a request in the list, a friend's status bubble, a person under the reactions) opens a profile card, and so does a row of the pomodoro leaderboard, through `ProfileCardTrigger`, which `friends.tsx` re-exports. It is a `PopoverMenu`, so it rises above the sheet and above a modal. The data is `GET /friends/users/{username}/card` (`useGetFriendCard`, keyed under `['friends']`, so every friend mutation refreshes an open card); the contract and the chosen design are in the workspace's `docs/friends/`. A stranger sees only what introduces the person; a friend, and you on your own card, also see the status, Pro badge, wallpaper banner, friendship length, city, Jalali birthday, member since and collection. Removing a friend is confirmed inside the card, because a modal would count as a click outside the popover. Labels are in `friends/utils/profile-card.ts` (tested).

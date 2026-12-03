@@ -85,7 +85,7 @@ export default function LoginGoogleButton() {
 					<Spinner size="sm" />
 				) : (
 					<img
-						src="https://cdn.widgetify.ir/sites/google.png"
+						src="https://cdn.widgetapp.ir/sites/google.png"
 						alt=""
 						aria-hidden="true"
 						className="w-4 h-4"

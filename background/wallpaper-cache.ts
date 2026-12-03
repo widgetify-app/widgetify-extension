@@ -37,7 +37,7 @@ export async function setActiveWallpaper(src: string): Promise<void> {
 		// opaque entries get a large, misleading padding added to storage estimates.
 		const isOpaque = !!already && (already.type === 'opaque' || already.status === 0)
 		if (!already || isOpaque) {
-			// Fetch with CORS (cdn.widgetify.ir sends ACAO) so we store a real
+			// Fetch with CORS (cdn.widgetapp.ir sends ACAO) so we store a real
 			// response instead of an opaque one.
 			const response = await fetch(src, { mode: 'cors' })
 			if (response.ok) {

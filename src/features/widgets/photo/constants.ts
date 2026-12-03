@@ -1,1 +1,1 @@
-export const PHOTO_PLACEHOLDER_SRC = 'https://cdn.widgetify.ir/extension/friends.webp'
+export const PHOTO_PLACEHOLDER_SRC = 'https://cdn.widgetapp.ir/extension/friends.webp'

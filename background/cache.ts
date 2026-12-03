@@ -16,7 +16,7 @@ import { CATALOG_MEDIA_ORIGIN, isCatalogMediaUrl } from './media-cache-budget'
 import { activeWallpaperUrls } from './wallpaper-cache'
 
 const API_ORIGIN = 'https://api.widgetify.ir'
-const CDN_ORIGIN = 'https://cdn.widgetify.ir'
+const CDN_ORIGIN = 'https://cdn.widgetapp.ir'
 const CORS_UPGRADE_ORIGINS = [CDN_ORIGIN, CATALOG_MEDIA_ORIGIN]
 
 function matchesApiPaths(url: URL, request: Request, paths: string[]): boolean {

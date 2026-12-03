@@ -66,7 +66,7 @@ To show a refactor changed nothing, record the size and hash of `.output/chrome-
 
 ### Caches stay small
 
-Every cache has a cap, and none stores an opaque response. Chrome counts each opaque (`no-cors`) response as about 7 MB against the quota, whatever its real size, so a cache of small icons can look like gigabytes. The old `images-cache-v1` (every image, up to 300 entries, `statuses: [0, 200]`) grew past 600 MB this way. Routes for `cdn.widgetify.ir` and the catalog bucket rewrite a `no-cors` request to `cors`, since both servers send `Access-Control-Allow-Origin`.
+Every cache has a cap, and none stores an opaque response. Chrome counts each opaque (`no-cors`) response as about 7 MB against the quota, whatever its real size, so a cache of small icons can look like gigabytes. The old `images-cache-v1` (every image, up to 300 entries, `statuses: [0, 200]`) grew past 600 MB this way. Routes for `cdn.widgetapp.ir` and the catalog bucket rewrite a `no-cors` request to `cors`, since both servers send `Access-Control-Allow-Origin`.
 
 Catalog media (`https://s3-abyss.atlantiscloud.ir/widgetify-contents/catalog/`, the explorer's icons and banners) is cache first in `wgf-catalog-media-v<version>`:
 

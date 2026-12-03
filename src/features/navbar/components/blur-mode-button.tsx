@@ -5,6 +5,8 @@ import { ConfirmationModal } from '@/components/ui'
 import Analytics from '@/analytics'
 import { NavIconButton } from './nav-icon-button'
 import { t } from '@/common/i18n'
+import { getFromStorage, setToStorage } from '@/common/storage'
+import { getBlurModeToggleAction } from '../utils/blur-mode'
 
 export function BlurModeButton() {
 	const { blurMode, updateSetting } = useGeneralSetting()
@@ -12,18 +14,30 @@ export function BlurModeButton() {
 
 	const applyBlurMode = (value: boolean) => {
 		updateSetting('blurMode', value)
+		Analytics.event('blur_mode_toggled', { enabled: value })
 	}
 
-	const handleBlurModeToggle = () => {
-		if (!blurMode) {
+	const handleBlurModeToggle = async () => {
+		const hasConfirmed = blurMode
+			? null
+			: await getFromStorage('blurModeConfirmed').catch(() => {
+					Analytics.event('blur_mode_confirmation_read_failed')
+					return null
+				})
+		const action = getBlurModeToggleAction(blurMode, hasConfirmed)
+
+		if (action === 'confirm') {
 			setShowConfirm(true)
 			Analytics.event('blurModeConfirm')
 		} else {
-			applyBlurMode(false)
+			applyBlurMode(action === 'enable')
 		}
 	}
 
 	const handleConfirm = () => {
+		void setToStorage('blurModeConfirmed', true).catch(() => {
+			Analytics.event('blur_mode_confirmation_save_failed')
+		})
 		applyBlurMode(true)
 		setShowConfirm(false)
 	}
