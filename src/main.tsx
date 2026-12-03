@@ -11,7 +11,7 @@ function loadRemoteFontsAsync() {
 	const link = document.createElement('link')
 	link.id = id
 	link.rel = 'stylesheet'
-	link.href = 'https://cdn.widgetify.ir/fonts/remote-fonts.css'
+	link.href = 'https://cdn.widgetapp.ir/fonts/remote-fonts.css'
 	document.head.appendChild(link)
 }
 

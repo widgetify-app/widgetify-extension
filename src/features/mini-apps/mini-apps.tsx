@@ -11,7 +11,7 @@ import { Icon } from '@/icons'
 import { useMiniAppWindows } from './hooks/use-mini-app-windows'
 import { focusableAppId } from './utils/focus-app'
 import { focusMiniAppWindow, openMiniAppWindow } from './utils/mini-app-windows'
-const EmptyMiniAppImage = 'https://cdn.widgetify.ir/extension/empty-mini-app.png'
+const EmptyMiniAppImage = 'https://cdn.widgetapp.ir/extension/empty-mini-app.png'
 interface MiniAppsLayoutProp {
 	focusAppId?: string | null
 	onFocusHandled?: () => void

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { themeKeys } from '@/services/theme/theme.keys'
 
-const THEMES_CDN = 'https://cdn.widgetify.ir/themes'
+const THEMES_CDN = 'https://cdn.widgetapp.ir/themes'
 
 export const useGetThemeStylesheet = (theme: string, enabled: boolean) => {
 	return useQuery<string>({

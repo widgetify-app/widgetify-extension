@@ -5,7 +5,7 @@ Every notification kind drawn once, in the extension panel (384px) and in the ap
 **Status:** the icons are approved by the owner and live on the CDN. The `avatar` field and the birthday cake beside the avatar are designed on the board and not built.
 
 - `board.html`: the board, drawn by hand (not on the design canvas). Open it in a browser; the cake runs its animation there.
-- `assets/`: `gift.webp`, `pro.webp`, `announcement.webp`, `birthday-cake-static.webp` and `birthday-cake.svg`. The same files are on `https://cdn.widgetify.ir/system/notifications/`.
+- `assets/`: `gift.webp`, `pro.webp`, `announcement.webp`, `birthday-cake-static.webp` and `birthday-cake.svg`. The same files are on `https://cdn.widgetapp.ir/system/notifications/`.
 
 ## Rules the art follows
 

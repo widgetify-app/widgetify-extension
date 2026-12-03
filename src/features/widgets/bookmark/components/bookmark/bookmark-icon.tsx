@@ -14,7 +14,7 @@ const colors = [
 	'bg-[#00b8db99]',
 	'bg-[#615fff99]',
 ]
-const DEF = 'https://cdn.widgetify.ir/system/bookmark.png'
+const DEF = 'https://cdn.widgetapp.ir/system/bookmark.png'
 
 const getInitials = (title: string) => {
 	return title

@@ -22,7 +22,7 @@ interface HelpTabItem {
 	tipKeys: MessageKey[]
 }
 
-const CDN_BASE_URL = 'https://cdn.widgetify.ir/extension/help_videos/'
+const CDN_BASE_URL = 'https://cdn.widgetapp.ir/extension/help_videos/'
 
 const HELP_TABS: HelpTabItem[] = [
 	{

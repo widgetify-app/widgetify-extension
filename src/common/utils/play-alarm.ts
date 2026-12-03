@@ -2,10 +2,10 @@ import infoEffect from '@/assets/sound-effects/alarm_info.mp3'
 import islandEffect from '@/assets/sound-effects/island_chime.mp3'
 type infoAlarmType = 'success' | 'done_todo' | 'reaction' | 'market' | 'info' | 'island'
 let alarms: Record<infoAlarmType, string> = {
-	success: 'https://cdn.widgetify.ir/effects/alarm-success.mp3',
-	done_todo: 'https://cdn.widgetify.ir/effects/alarm_success_todo.mp3',
-	reaction: 'https://cdn.widgetify.ir/effects/alarm_reaction.mp3',
-	market: 'https://cdn.widgetify.ir/effects/alarm_market.mp3',
+	success: 'https://cdn.widgetapp.ir/effects/alarm-success.mp3',
+	done_todo: 'https://cdn.widgetapp.ir/effects/alarm_success_todo.mp3',
+	reaction: 'https://cdn.widgetapp.ir/effects/alarm_reaction.mp3',
+	market: 'https://cdn.widgetapp.ir/effects/alarm_market.mp3',
 	info: '',
 	island: '',
 }

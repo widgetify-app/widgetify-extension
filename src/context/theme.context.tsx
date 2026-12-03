@@ -122,7 +122,7 @@ export function useTheme() {
 }
 
 async function loadRemoteTheme(themeName: string) {
-	const url = `https://cdn.widgetify.ir/themes/${themeName}.css`
+	const url = `https://cdn.widgetapp.ir/themes/${themeName}.css`
 
 	const css = await fetch(url).then((r) => r.text())
 
