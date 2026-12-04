@@ -174,6 +174,8 @@ const ANALYTICS_EVENTS = [
 	'notification_occasions_toggled',
 	'notification_quiet_toggled',
 	'notification_settings_save_failed',
+	'referral_code_copied',
+	'referral_code_copy_failed',
 	'market_item_previewed',
 	'market_item_purchase_failed',
 	'market_item_purchase_started',

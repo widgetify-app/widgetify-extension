@@ -95,10 +95,7 @@ export const UserProfile = () => {
 			)}
 
 			{referralCode?.referralCode && (
-				<ReferralCodeSection
-					code={referralCode.referralCode}
-					className="p-2! px-4!"
-				/>
+				<ReferralCodeSection code={referralCode.referralCode} />
 			)}
 
 			<SectionPanel title={t('setting.userProfile.logoutAction')} size="sm">

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>کارت کد دعوت</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap">
+<style>
+:root {
+  --ink: 70, 70, 71;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --fg-strong: #464647;
+  --fg-muted: rgba(var(--ink), .7);
+  --fg-faint: rgba(var(--ink), .5);
+  --fill-2: rgba(var(--ink), .1);
+  --line: rgba(var(--ink), .15);
+  --brand: #536dfe;
+  --brand-fill: rgba(83, 109, 254, .1);
+  --success: #00d390;
+  --stage: #aebbd6;
+  --board: #eef1f6;
+  --font: "Vazirmatn", "Vazir", Tahoma, system-ui, sans-serif;
+  --latin: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);font-family:var(--font);color:var(--fg-strong);padding:32px;display:flex;flex-direction:column;gap:40px}
+h1{margin:0;font-size:18px;font-weight:700}
+h2{margin:0 0 4px;font-size:14px;font-weight:700}
+.note{margin:0 0 12px;font-size:12px;line-height:1.7;color:var(--fg-muted);max-width:760px}
+.row-of{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.stage{background:var(--stage);border-radius:24px;padding:24px}
+.page{width:560px;max-width:100%;background:var(--surface);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.page.small{width:420px}
+.label{font-size:12px;font-weight:700;color:var(--fg-strong)}
+.head{display:flex;align-items:center;min-height:32px}
+.head b{font-size:14px;font-weight:700}
+.card{background:var(--surface-2);border:1px solid var(--surface-3);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:12px}
+.code{flex:1;min-width:0;direction:ltr;text-align:left;font-family:var(--latin);font-size:22px;font-weight:700;letter-spacing:.12em;color:var(--fg-strong)}
+.ticket{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 8px 0 16px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface)}
+.btn{height:36px;padding:0 16px;border-radius:12px;border:0;font-family:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--brand);color:#fff;flex-shrink:0}
+.btn.done{background:var(--success)}
+.icon-btn{width:32px;height:32px;border-radius:12px;display:grid;place-items:center;background:var(--brand-fill);color:var(--brand);flex-shrink:0}
+.icon-btn.done{background:var(--success);color:#fff}
+.btn svg,.icon-btn svg{width:16px;height:16px}
+.hint{font-size:12px;font-weight:300;line-height:1.7;color:var(--fg-muted)}
+.sk{background:var(--fill-2);border-radius:9999px;display:block}
+</style>
+</head>
+<body>
+
+<header>
+<h1>کارت کد دعوت · فقط ظاهر</h1>
+<p class="note">داده همون داده‌ی الانه: کد و یه خط راهنما. هیچ عدد، لینک یا لیست تازه‌ای اضافه نمیشه. هر دو گزینه این‌ها رو درست می‌کنن: عنوان مثل بخش هدیه‌ها (کوچیک، بدون خط جداکننده)، حذف برچسب تکراری «کد دعوت»، کد با رقم لاتین و چپ‌به‌راست با فونت هم‌عرض تا کسی ۶ رو با ۶ فارسی اشتباه نگیره، راهنما داخل کارت، و بعد از کپی خود دکمه دو ثانیه «کپی شد» میشه (توست حذف میشه). موقع بارگذاری اسکلت میاد و دکمه تا وقتی کد نرسیده نمیاد</p>
+</header>
+
+<section>
+<h2>گزینه الف · کد درشت و دکمه‌ی کپی (تایید شده)</h2>
+<p class="note">نزدیک‌ترین به حالا، فقط مرتب‌تر. کد بزرگ‌ترین چیز کارته و دکمه کنارش. همون ساختار کارت‌های هدیه‌ی بالای تب</p>
+<div class="row-of">
+<div class="stage"><div class="page">
+<div class="head"><b>کد دعوت</b></div>
+<div class="card">
+<div class="top">
+<button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>کپی کد</button>
+<span class="code">W-AEC6FE</span>
+</div>
+<div class="hint">با فرستادن این کد برای دوستات، هم خودت و هم دوستت ویج‌کوین میگیرید</div>
+</div>
+</div></div>
+<div class="stage"><div class="page small">
+<div class="label">بعد از کپی</div>
+<div class="card">
+<div class="top">
+<button class="btn done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>کپی شد</button>
+<span class="code">W-AEC6FE</span>
+</div>
+</div>
+<div class="label" style="margin-top:12px">در حال بارگذاری</div>
+<div class="card">
+<div class="top"><span class="sk" style="width:88px;height:36px;border-radius:12px"></span><span style="flex:1"></span><span class="sk" style="width:140px;height:20px"></span></div>
+<span class="sk" style="width:260px;height:10px"></span>
+</div>
+</div></div>
+</div>
+</section>
+
+<section>
+<h2>گزینه ب · کد توی بلیت (رد شده)</h2>
+<p class="note">کد توی یه کادر خط‌چین مثل کوپن، با دکمه‌ی آیکنی کپی داخل همون کادر. حس «هدیه» بیشتری داره و کل کادر قابل کلیکه، ولی دکمه کوچیک‌تره و متن «کپی کد» فقط برای صفحه‌خوان می‌مونه</p>
+<div class="row-of">
+<div class="stage"><div class="page">
+<div class="head"><b>کد دعوت</b></div>
+<div class="card">
+<div class="ticket">
+<span class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+<span class="code" style="font-size:18px">W-AEC6FE</span>
+</div>
+<div class="hint">با فرستادن این کد برای دوستات، هم خودت و هم دوستت ویج‌کوین میگیرید</div>
+</div>
+</div></div>
+<div class="stage"><div class="page small">
+<div class="label">بعد از کپی</div>
+<div class="card">
+<div class="ticket">
+<span class="icon-btn done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+<span class="code" style="font-size:18px">W-AEC6FE</span>
+</div>
+</div>
+</div></div>
+</div>
+</section>
+
+</body>
+</html>
