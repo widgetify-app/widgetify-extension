@@ -96,7 +96,7 @@ kebab-case everywhere. A file is a tsx file exactly when it contains JSX. A role
 | `src/__tests__/docs.test.ts` | every section has a README, no README names a file that is gone, the API docs list the endpoints the app calls |
 | `src/__tests__/hygiene.test.ts` | no assistant names, a comment count per file that never moves, no stray `console.log` |
 | `src/__tests__/data-names.test.ts` | storage keys, analytics events and widget ids keep their names |
-| `src/__tests__/browser-baseline.test.ts` | nothing newer than Chrome 109 and Firefox 115 |
+| `src/__tests__/browser-baseline.test.ts`, `trusted-time-usage.test.ts` | nothing newer than Chrome 109 and Firefox 115; the system clock (`Date.now()`, `new Date()`, a bare `moment()`) read only in the listed files, a count per file that never grows, and `nowMs()` or `nowDate()` everywhere else |
 | `src/__tests__/i18n.test.ts` | no Persian outside `src/common/i18n/` and a short allowlist; every catalog key is used; `t()` keys are never built |
 
 What no test can show: how a screen looks, whether Persian copy sounds friendly, whether the pet loop moves the same. Those are the owner's visual check.

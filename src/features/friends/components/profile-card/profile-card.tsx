@@ -13,6 +13,7 @@ import {
 } from '../../utils/profile-card'
 import { MoodBadge } from '../mood-badge'
 import { ProfileCardActions, ProfileCardMenu } from './profile-card-actions'
+import { nowDate } from '@/common/utils/trusted-time'
 
 export interface FriendLookTarget {
 	username: string
@@ -221,7 +222,7 @@ interface FriendDetail {
 
 function FriendDetails({ friend }: { friend: NonNullable<FriendCard['friend']> }) {
 	const { selected_timezone: timezone } = useGeneralSetting()
-	const now = new Date()
+	const now = nowDate()
 	const today = getCurrentDate(timezone.value).toDate()
 	const since = friend.friendsSince
 		? friendsSincePeriod(friend.friendsSince, now)
