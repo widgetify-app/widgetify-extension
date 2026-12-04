@@ -3,7 +3,7 @@ import Analytics from '@/analytics'
 import { t, type MessageKey } from '@/common/i18n'
 import { cn } from '@/common/utils/cn'
 import { Button, Modal } from '@/components/ui'
-import lollipopArt from '@/assets/images/release-notes/lollipop.webp'
+import christmasArt from '@/assets/images/release-notes/christmas.webp'
 
 type UpdateReleaseNotesModalProps = {
 	isOpen: boolean
@@ -23,79 +23,101 @@ const SOFT_BLOCK = 'rounded-sm bg-brand-fill'
 
 const RELEASE_HIGHLIGHTS: ReleaseHighlight[] = [
 	{
-		id: 'friends',
+		id: 'notifications',
 		preview: (
-			<span className="flex items-center justify-center gap-1">
-				<span className="rounded-full size-5 bg-warning ring-2 ring-brand ring-offset-2 ring-offset-surface-2" />
-				<span className="flex flex-col gap-0.75">
-					<span className={cn(LINE, 'w-5')} />
-					<span className="w-3.5 h-1 rounded-xs bg-brand-fill-2" />
+			<span className="relative flex items-center w-12 gap-1 p-1 rounded-sm bg-surface">
+				<span className={cn(SOFT_BLOCK, 'size-3.5 shrink-0')} />
+				<span className="flex flex-col flex-1 gap-0.75">
+					<span className={cn(LINE, 'w-full')} />
+					<span className={cn(LINE, 'w-2/3')} />
 				</span>
+				<span className="absolute rounded-full -top-1 -left-1 size-2.5 bg-danger ring-2 ring-surface-2" />
 			</span>
 		),
-		titleKey: 'releaseNotes.item.friends.title',
-		bodyKey: 'releaseNotes.item.friends.body',
+		titleKey: 'releaseNotes.item.notifications.title',
+		bodyKey: 'releaseNotes.item.notifications.body',
 	},
 	{
-		id: 'partner-widgets',
+		id: 'gifts',
 		preview: (
-			<span className="flex items-center w-full gap-1 px-1.5">
-				<span className={cn(SOFT_BLOCK, 'size-4.5 shrink-0')} />
-				<span className={cn(LINE, 'flex-1')} />
-				<span className="px-1 text-3xs font-bold leading-3 rounded-full bg-brand text-on-brand">
-					{t('releaseNotes.newBadge')}
-				</span>
-			</span>
-		),
-		titleKey: 'releaseNotes.item.partners.title',
-		bodyKey: 'releaseNotes.item.partners.body',
-	},
-	{
-		id: 'store',
-		preview: (
-			<span className="flex items-center justify-center gap-1">
-				<span className={cn(SOFT_BLOCK, 'w-3 h-5')} />
-				<span className="w-3 h-5 rounded-sm bg-brand" />
-				<span className={cn(SOFT_BLOCK, 'w-3 h-5')} />
-			</span>
-		),
-		titleKey: 'releaseNotes.item.store.title',
-		bodyKey: 'releaseNotes.item.store.body',
-	},
-	{
-		id: 'currency',
-		preview: (
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 100 40"
-				preserveAspectRatio="none"
-				className="w-full h-full p-2 text-danger"
-			>
-				<path
-					d="M0,32 C15,33 25,26 40,24 C55,22 65,14 80,13 C90,12 95,9 100,8"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="3"
-					strokeLinecap="round"
-					vectorEffect="non-scaling-stroke"
+			<svg aria-hidden="true" viewBox="0 0 32 30" className="h-8">
+				<g className="text-danger" fill="currentColor">
+					<path d="M16 9 C12 2 6 3 7.5 7 C8.5 9.5 13 9.5 16 9 Z" />
+					<path d="M16 9 C20 2 26 3 24.5 7 C23.5 9.5 19 9.5 16 9 Z" />
+				</g>
+				<g className="text-brand" fill="currentColor">
+					<rect x="3" y="10" width="26" height="6" rx="1.5" />
+					<rect x="5" y="17" width="22" height="12" rx="1.5" />
+				</g>
+				<g className="text-danger" fill="currentColor">
+					<rect x="14" y="10" width="4" height="19" />
+					<circle cx="16" cy="9" r="2.5" />
+				</g>
+				<rect
+					x="5"
+					y="11"
+					width="8"
+					height="1.5"
+					rx="0.75"
+					className="text-image-fg"
+					fill="currentColor"
+					opacity="0.35"
 				/>
 			</svg>
 		),
-		titleKey: 'releaseNotes.item.currency.title',
-		bodyKey: 'releaseNotes.item.currency.body',
+		titleKey: 'releaseNotes.item.gifts.title',
+		bodyKey: 'releaseNotes.item.gifts.body',
 	},
 	{
-		id: 'bigger-widgets',
+		id: 'notes',
 		preview: (
-			<span className="grid w-full h-full grid-cols-4 grid-rows-2 gap-0.75 p-1.5">
-				<span className="col-span-2 row-span-2 rounded-xs bg-brand" />
-				<span className="rounded-xs bg-brand-fill" />
-				<span className="rounded-xs bg-brand-fill" />
-				<span className="col-span-2 rounded-xs bg-brand-fill" />
+			<span className="flex flex-col w-full gap-1 px-2">
+				<span className="w-7 h-1.5 rounded-xs bg-fg-faint" />
+				<span className="flex items-center gap-1">
+					<span className="rounded-xs size-2 bg-brand" />
+					<span className={cn(LINE, 'flex-1')} />
+				</span>
+				<span className="flex items-center gap-1">
+					<span className="border rounded-xs size-2 border-fg-faint" />
+					<span className={cn(LINE, 'flex-1')} />
+				</span>
 			</span>
 		),
-		titleKey: 'releaseNotes.item.widgets.title',
-		bodyKey: 'releaseNotes.item.widgets.body',
+		titleKey: 'releaseNotes.item.notes.title',
+		bodyKey: 'releaseNotes.item.notes.body',
+	},
+	{
+		id: 'habits',
+		preview: (
+			<span className="grid grid-cols-5 gap-0.5">
+				{[1, 1, 0, 1, 1, 1, 0, 1, 1, 0].map((done, day) => (
+					<span
+						key={day}
+						className={cn(
+							'size-2 rounded-xs',
+							done ? 'bg-brand' : 'bg-fill-2'
+						)}
+					/>
+				))}
+			</span>
+		),
+		titleKey: 'releaseNotes.item.habits.title',
+		bodyKey: 'releaseNotes.item.habits.body',
+	},
+	{
+		id: 'speed',
+		preview: (
+			<span className="flex items-center gap-1">
+				<span className="flex flex-col items-end gap-0.75">
+					<span className={cn(LINE, 'w-3')} />
+					<span className={cn(LINE, 'w-2')} />
+					<span className={cn(LINE, 'w-3')} />
+				</span>
+				<span className="w-7 h-6 border rounded-sm bg-glass-surface border-surface-3" />
+			</span>
+		),
+		titleKey: 'releaseNotes.item.speed.title',
+		bodyKey: 'releaseNotes.item.speed.body',
 	},
 ]
 
@@ -140,24 +162,13 @@ export const UpdateReleaseNotesModal = ({
 			closeLabel={t('ui.common.close')}
 		>
 			<div className="flex flex-col gap-3.5 select-none text-right">
-				<section className="relative h-50 overflow-hidden rounded-2xl bg-brand">
+				<section className="overflow-hidden rounded-2xl bg-brand">
 					<img
-						src={lollipopArt}
-						alt=""
-						className="absolute inset-0 object-cover object-left w-full h-full"
+						src={christmasArt}
+						alt={t('releaseNotes.title')}
+						className="block w-full aspect-[2000/711]"
 						draggable={false}
 					/>
-					<div className="absolute inset-y-0 flex flex-col justify-center gap-2 right-8 w-84 max-w-[60%]">
-						<span className="self-start px-2.5 py-0.5 rounded-full bg-image-fill text-2xs font-bold text-image-fg">
-							{t('releaseNotes.badge')}
-						</span>
-						<h2 className="text-3xl font-black text-image-fg">
-							{t('releaseNotes.title')}
-						</h2>
-						<p className="text-sm text-image-fg-muted">
-							{t('releaseNotes.subtitle')}
-						</p>
-					</div>
 				</section>
 
 				<ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">

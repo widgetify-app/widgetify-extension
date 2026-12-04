@@ -1,21 +1,20 @@
 export const releaseNotes = {
-	'releaseNotes.badge': 'آپدیت تازه',
-	'releaseNotes.title': 'آبنبات چوبی رسید',
-	'releaseNotes.subtitle': 'دوست‌ها، ویجت‌های همکارها، فروشگاه نو و ویجت‌های بزرگ‌تر',
-	'releaseNotes.newBadge': 'جدید',
-	'releaseNotes.item.friends.title': 'دوست‌ها نزدیک‌تر شدن',
-	'releaseNotes.item.friends.body': 'کارت پروفایل، حال امروز، تولدها و پیشنهاد دوست',
-	'releaseNotes.item.partners.title': 'ویجت‌های همکارها',
-	'releaseNotes.item.partners.body':
-		'ویجت‌های تازه از سرویس‌های دیگه، با معرفی و نشون «جدید»',
-	'releaseNotes.item.store.title': 'فروشگاه از نو',
-	'releaseNotes.item.store.body': 'قبل خرید امتحان کن، بهبود ظاهری کامل فروشگاه',
-	'releaseNotes.item.currency.title': 'ویجی ارز باهوش‌تر',
-	'releaseNotes.item.currency.body':
-		'نمودار قیمت، قیمت اشتراک سرویس‌ها و مبدل همیشه دم دست',
-	'releaseNotes.item.widgets.title': 'ویجت‌های بزرگ‌تر',
-	'releaseNotes.item.widgets.body':
-		'پنل ۲×۶ و بورد ۴×۳ برای کارها، یادداشت، عادت و یادکار',
+	'releaseNotes.title': 'کریسمس رسید',
+	'releaseNotes.item.notifications.title': 'اعلان‌ها روی مرورگر',
+	'releaseNotes.item.notifications.body':
+		'حتی وقتی تب ویجتیفای بسته‌ست خبرها بهت می‌رسه، با یادآور حال روزانه و ساعت‌های بی‌صدا',
+	'releaseNotes.item.gifts.title': 'هدیه‌های روزانه',
+	'releaseNotes.item.gifts.body':
+		'هر روز یه هدیه منتظرته، با یه کلیک ویج‌کوین یا روز پرو بگیر',
+	'releaseNotes.item.notes.title': 'یادداشت و کار با جزئیات',
+	'releaseNotes.item.notes.body':
+		'متن پررنگ، لیست و چک‌لیست توی یادداشت‌ها و توضیح کارها',
+	'releaseNotes.item.habits.title': 'تقویم عادت و عکس‌های تازه',
+	'releaseNotes.item.habits.body':
+		'روزهای عادتت رو ببین و حال و عادتت رو با عکس‌های نو به اشتراک بذار',
+	'releaseNotes.item.speed.title': 'سریع‌تر و خوش‌رنگ‌تر',
+	'releaseNotes.item.speed.body':
+		'ویجت‌ها زودتر باز میشن و تم‌های شیشه‌ای و یخی تمیزتر شدن',
 	'releaseNotes.wait': 'یه لحظه صبر کن ({seconds})',
 	'releaseNotes.go': 'بزن بریم',
 } as const

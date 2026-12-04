@@ -1,0 +1,19 @@
+{
+  "new": {"width": 2000, "height": 711, "background": "transparent"},
+  "steps": [
+    ["file.placeEmbedded", {"path": "design/release-notes/assets/christmas-clean.webp", "scale": 100, "center": [1000, 355.5], "smartObject": false}],
+    ["shape.create", {"kind": "roundedRect", "rect": [1700, 150, 210, 60], "radii": 30, "fill": [255, 255, 255, 0.22], "name": "badge"}],
+    ["type.create", {"x": 1805, "y": 192, "text": "آپدیت تازه", "font": "Liana", "fontStyle": "Bold", "size": 30, "color": "#ffffff", "align": "center", "name": "badge text"}],
+    ["type.setStyle", {"direction": "rtl"}],
+    ["type.create", {"x": 1910, "y": 335, "text": "کریسمس رسید", "font": "Liana", "fontStyle": "Black", "size": 110, "color": "#ffffff", "align": "right", "name": "title"}],
+    ["type.setStyle", {"direction": "rtl"}],
+    ["layer.layerStyle.replace", {"effects": [{"kind": "dropShadow", "params": {"opacity": 22, "distance": 6, "size": 18, "angle": 90}}]}],
+    ["type.create", {"x": 1910, "y": 425, "text": "اعلان روی مرورگر، هدیه‌های روزانه", "font": "Liana", "fontStyle": "Medium", "size": 42, "color": "#ffffff", "align": "right", "name": "subtitle 1"}],
+    ["type.setStyle", {"direction": "rtl"}],
+    ["layer.setProps", {"opacity": 0.88}],
+    ["type.create", {"x": 1910, "y": 485, "text": "و یادداشت‌های کامل‌تر", "font": "Liana", "fontStyle": "Medium", "size": 42, "color": "#ffffff", "align": "right", "name": "subtitle 2"}],
+    ["type.setStyle", {"direction": "rtl"}],
+    ["layer.setProps", {"opacity": 0.88}]
+  ],
+  "out": "design/release-notes/assets/christmas-hero.png"
+}

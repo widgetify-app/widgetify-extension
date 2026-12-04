@@ -21,3 +21,9 @@ The window that opens once after an update (`src/features/release-notes/release-
 ## Art
 
 `assets/lollipop.webp` comes from `art/lollipop.py`, a PhotoCraft script that uses the helpers in `../pro-tab/art/common.py`. See `../pro-tab/README.md` for how to run it. The right half stays empty for the title. The same file is in `src/assets/images/release-notes/`.
+
+## Christmas release
+
+The «کریسمس» release keeps the same window and changes only the content: the hero art, the title and the five items (browser notifications, daily gifts, richer notes and tasks, the habit calendar with new share pictures, speed and the glass and icy themes). Their previews are a notification card with a dot, a gift box, a note with a checklist, a habit grid and a frosted card.
+
+The owner asked for no board this time. The owner made the art with an AI image generator from the mascot as reference (`assets/christmas-clean.webp`). Also at the owner's request, the badge, title and subtitle are baked into the picture in Liana by `art/christmas-hero.json`, a PhotoCraft recipe; run it from the repo root with the PhotoCraft skill's `pc.py` and convert the PNG to WebP at quality 86 for `src/assets/images/release-notes/christmas.webp`. The hero box now takes the art's own 2000:711 ratio so the text is never cropped, and only `releaseNotes.title` stays in the catalog, as the picture's alt text. The lollipop art left `src` and stays here in `assets/`. The copy comes from the changes since v2.0.2.
