@@ -2,8 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { nowMs } from '@/common/utils/trusted-time'
 import { useAuth } from '@/context/auth.context'
-import { useGetGifts } from '@/services/gifts/gifts.hook'
-import { giftsKeys } from '@/services/gifts/gifts.keys'
+import { refreshGifts, useGetGifts } from '@/services/gifts/gifts.hook'
 import { nextRefreshAt, refreshDelay } from '../utils/tehran-day'
 
 export function useGiftDayRefresh() {
@@ -11,11 +10,12 @@ export function useGiftDayRefresh() {
 	const { data } = useGetGifts({ enabled: isAuthenticated })
 	const queryClient = useQueryClient()
 	const items = data?.items
+	const fetchedAt = data?.fetchedAt
 
 	useEffect(() => {
 		if (!isAuthenticated || !items) return
 
-		let target = nextRefreshAt(items, nowMs())
+		let target = nextRefreshAt(items, fetchedAt ?? nowMs())
 		let timer: ReturnType<typeof setTimeout> | undefined
 
 		if (target === null) return
@@ -28,7 +28,7 @@ export function useGiftDayRefresh() {
 
 		const fire = () => {
 			if (target !== null && nowMs() >= target) {
-				queryClient.invalidateQueries({ queryKey: giftsKeys.inbox })
+				refreshGifts(queryClient)
 				target = nextRefreshAt(items, nowMs())
 			}
 
@@ -50,5 +50,5 @@ export function useGiftDayRefresh() {
 			clearTimeout(timer)
 			document.removeEventListener('visibilitychange', onVisible)
 		}
-	}, [isAuthenticated, items, queryClient])
+	}, [isAuthenticated, items, fetchedAt, queryClient])
 }

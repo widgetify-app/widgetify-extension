@@ -1,6 +1,6 @@
 import type { Wallpaper } from '@/common/types/wallpaper.interface'
 import type { Theme } from '@/context/theme.context'
-import { getMainClient } from '@/services/api'
+import { getMainClient, QUICK_REQUEST } from '@/services/api'
 import type { UserInventoryItem } from '@/services/market/market.interface'
 
 interface AccountSync {
@@ -12,6 +12,9 @@ interface AccountSync {
 }
 
 export async function getAccountSync(): Promise<AccountSync> {
-	const response = await getMainClient().get<AccountSync>('/extension/@me/sync')
+	const response = await getMainClient().get<AccountSync>(
+		'/extension/@me/sync',
+		QUICK_REQUEST
+	)
 	return response.data
 }

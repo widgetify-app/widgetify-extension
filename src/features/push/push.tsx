@@ -1,12 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import Analytics from '@/analytics'
-import { getFromStorage } from '@/common/storage'
+import { getFromStorage, setToStorage } from '@/common/storage'
 import { installationId } from '@/common/utils/installation-id'
+import { isFresh } from '@/common/utils/is-fresh'
 import { openLink } from '@/common/utils/open-link'
+import { whenIdle } from '@/common/utils/when-idle'
 import { shouldAskForPush, shouldRegisterPush } from './utils/push-ask'
 import { pushBlocked, registerPushToken } from './utils/push'
-import { extensionKeys } from '@/services/extension/extension.keys'
+import { refreshNotifications } from '@/services/extension/get-notifications.hook'
 import {
 	markNotificationRead,
 	putPushSubscription,
@@ -16,17 +18,33 @@ import { usePushActions } from './hooks/use-push-actions'
 import { usePushState } from './hooks/use-push-state'
 import { coldTap } from './utils/cold-tap'
 
+const REGISTER_EVERY_MS = 3 * 24 * 60 * 60 * 1000
+
 async function register(): Promise<void> {
+	const saved = await getFromStorage('pushRegistration')
+
+	if (isFresh(saved?.at, Date.now(), REGISTER_EVERY_MS)) return
+
+	await whenIdle()
+
 	const token = await registerPushToken()
 
 	if (!token) return
 
-	await putPushSubscription({
-		installationId: await installationId(),
-		token,
-		platform: 'EXTENSION',
-		appVersion: browser.runtime.getManifest().version,
-	}).catch(() => {})
+	if (saved?.token !== token) {
+		const sent = await putPushSubscription({
+			installationId: await installationId(),
+			token,
+			platform: 'EXTENSION',
+			appVersion: browser.runtime.getManifest().version,
+		})
+			.then(() => true)
+			.catch(() => false)
+
+		if (!sent) return
+	}
+
+	await setToStorage('pushRegistration', { token, at: Date.now() })
 }
 
 export function PushHost() {
@@ -55,11 +73,7 @@ export function PushHost() {
 		if (tap.notificationId) {
 			markNotificationRead(tap.notificationId)
 				.catch(() => {})
-				.finally(() =>
-					queryClient.invalidateQueries({
-						queryKey: extensionKeys.notifications,
-					})
-				)
+				.finally(() => refreshNotifications(queryClient))
 		}
 
 		openLink(tap.link)

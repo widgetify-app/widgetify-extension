@@ -1,11 +1,15 @@
 import { useEffect, useRef } from 'react'
-import { getMultipleFromStorage, setToStorage } from '@/common/storage'
+import { getFromStorage, getMultipleFromStorage, setToStorage } from '@/common/storage'
 import { callEvent } from '@/common/utils/call-event'
+import { isFresh } from '@/common/utils/is-fresh'
+import { whenIdle } from '@/common/utils/when-idle'
 import type { StoredWallpaper, Wallpaper } from '@/common/types/wallpaper.interface'
 import { useAuth } from '@/context/auth.context'
 import { getAccountSync } from '@/services/extension/get-account-sync'
 import type { UserInventoryItem } from '@/services/market/market.interface'
 import { t } from '@/common/i18n'
+
+const SYNC_EVERY_MS = 3 * 60 * 1000
 
 export function useSyncAccount() {
 	const { isAuthenticated } = useAuth()
@@ -19,16 +23,20 @@ export function useSyncAccount() {
 
 			initialSyncDoneRef.current = true
 
-			setTimeout(async () => {
-				await getAll()
-			}, 1000)
+			await whenIdle()
+
+			const lastSync = await getFromStorage('accountSyncAt')
+
+			if (isFresh(lastSync, Date.now(), SYNC_EVERY_MS)) return
+
+			if (await getAll()) await setToStorage('accountSyncAt', Date.now())
 		}
 
 		initialSync()
 	}, [isAuthenticated])
 }
 
-async function getAll() {
+async function getAll(): Promise<boolean> {
 	try {
 		const { wallpaper, theme, browserTitle, font, ui } = await getAccountSync()
 		const store = await getMultipleFromStorage(['wallpaper', 'theme', 'appearance'])
@@ -41,7 +49,11 @@ async function getAll() {
 		processFont(font, store?.appearance)
 		processTheme(theme, store?.theme as any)
 		processUI(ui, store?.appearance)
-	} catch {}
+
+		return true
+	} catch {
+		return false
+	}
 }
 
 async function processWallpaper(

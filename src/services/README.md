@@ -33,6 +33,7 @@ export const habitKeys = {
 - A keys file is named after its domain ("names each keys file after its domain").
 - `components/ui` never imports from here. A primitive does not fetch.
 - An explicit refresh asks with `FRESH_REQUEST` from `api.ts`, through `queryClient.fetchQuery`, like `useRefreshCurrencies` and `useRefreshRssFeeds`. The service worker answers some paths from its cache (`background/cache-config.ts`), so a plain `refetch()` can come back with the copy the user is trying to replace.
+- A request a new tab sends on its own, which the user did not ask for, passes `QUICK_REQUEST` from `api.ts` (a 10 second timeout) and does not retry. A timeout is per request, never on the client, so uploads keep theirs.
 - Hooks end in `.hook.ts` and live only here. A local React hook goes in a feature's `hooks/`.
 
 ## Adding a request

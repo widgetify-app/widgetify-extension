@@ -60,6 +60,10 @@ export interface StorageKV {
 	installationId: string
 	pushAskedAt: number
 	pushPreference: boolean
+	pushRegistration: { token: string; at: number }
+	notificationsFeed: { value: unknown; at: number }
+	giftsCopy: { value: unknown; at: number }
+	accountSyncAt: number
 	mobilePromoClosedAt: number
 	todoFilter: string
 	todoSort: string

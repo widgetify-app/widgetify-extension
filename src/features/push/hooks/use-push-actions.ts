@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import Analytics from '@/analytics'
+import { removeFromStorage } from '@/common/storage'
 import { installationId } from '@/common/utils/installation-id'
 import { enablePush } from '../utils/push'
 import { deletePushSubscription } from '@/services/push/push-subscription'
@@ -11,6 +12,7 @@ export function usePushActions() {
 	const { mutateAsync: setPreference } = useSetPushPreference()
 
 	async function turnOn(): Promise<boolean> {
+		await removeFromStorage('pushRegistration')
 		const granted = await enablePush()
 
 		await queryClient.invalidateQueries({ queryKey: pushKeys.enabledHere })
@@ -28,6 +30,7 @@ export function usePushActions() {
 	}
 
 	async function turnOff(): Promise<void> {
+		await removeFromStorage('pushRegistration')
 		await setPreference(false).catch(() => {})
 		await deletePushSubscription(await installationId()).catch(() => {})
 		Analytics.event('push_turned_off')

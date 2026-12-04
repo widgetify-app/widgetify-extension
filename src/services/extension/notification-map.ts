@@ -1,15 +1,31 @@
 import { t } from '@/common/i18n'
+import { isFresh } from '@/common/utils/is-fresh'
 import type {
 	DialogNotificationItem,
 	IslandNotificationItem,
 	NotificationItem,
 	NotificationsData,
 	RawBroadcast,
+	RawFeed,
 	RawInboxItem,
 	RawSurfaces,
 } from './notification.interface'
 
 const DEFAULT_DIALOG_BUTTON_COLOR = '#dc9909'
+const FEED_COPY_MS = 5 * 60 * 1000
+
+export function feedFromCopy(
+	saved: { value: unknown; at: number } | null,
+	now: number
+): RawFeed | null {
+	if (!saved || !isFresh(saved.at, now, FEED_COPY_MS)) return null
+
+	const feed = saved.value as Partial<RawFeed> | null
+
+	if (!Array.isArray(feed?.items) || !Array.isArray(feed?.surfaces?.inbox)) return null
+
+	return feed as RawFeed
+}
 
 function mapInboxItem(item: RawInboxItem): NotificationItem {
 	return {

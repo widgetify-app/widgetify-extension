@@ -66,3 +66,8 @@ export interface RawSurfaces {
 	island: RawBroadcast | null
 	dialog: RawBroadcast | null
 }
+
+export interface RawFeed {
+	items: RawInboxItem[]
+	surfaces: RawSurfaces
+}

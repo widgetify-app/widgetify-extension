@@ -1,14 +1,19 @@
 import { useMemo } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getMainClient } from '@/services/api'
-import { getFromStorage } from '@/common/storage'
+import {
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from '@tanstack/react-query'
+import { getMainClient, QUICK_REQUEST } from '@/services/api'
+import { getFromStorage, removeFromStorage, setToStorage } from '@/common/storage'
+import { whenIdle } from '@/common/utils/when-idle'
 import { extensionKeys } from '@/services/extension/extension.keys'
-import { buildNotifications, planMarkAll } from './notification-map'
+import { buildNotifications, feedFromCopy, planMarkAll } from './notification-map'
 import type {
 	NotificationItem,
 	NotificationsData,
-	RawInboxItem,
-	RawSurfaces,
+	RawFeed,
 } from './notification.interface'
 
 export type {
@@ -25,23 +30,45 @@ interface SeenTarget {
 
 const closedThisSession = new Set<string>()
 
-async function fetchNotifications(): Promise<NotificationsData> {
-	const client = getMainClient()
+async function fetchNotifications({
+	signal,
+}: {
+	signal: AbortSignal
+}): Promise<NotificationsData> {
 	const token = await getFromStorage('auth_token')
+	const saved = token
+		? feedFromCopy(await getFromStorage('notificationsFeed'), Date.now())
+		: null
 
-	const response = await client.get<{
-		data: { items: RawInboxItem[]; surfaces: RawSurfaces }
-	}>('/v2/notifications/feed')
+	if (saved) return buildNotifications(saved.items, saved.surfaces)
 
-	const { items, surfaces } = response.data.data
+	await whenIdle()
 
-	return buildNotifications(items, surfaces, token ? new Set() : closedThisSession)
+	const response = await getMainClient().get<{ data: RawFeed }>(
+		'/v2/notifications/feed',
+		{ ...QUICK_REQUEST, signal }
+	)
+
+	const feed = response.data.data
+
+	if (token) await setToStorage('notificationsFeed', { value: feed, at: Date.now() })
+
+	return buildNotifications(
+		feed.items,
+		feed.surfaces,
+		token ? new Set() : closedThisSession
+	)
+}
+
+export async function refreshNotifications(queryClient: QueryClient) {
+	await removeFromStorage('notificationsFeed')
+	await queryClient.invalidateQueries({ queryKey: extensionKeys.notifications })
 }
 
 export function useGetNotifications() {
 	return useQuery<NotificationsData>({
 		queryKey: extensionKeys.notifications,
-		retry: 1,
+		retry: false,
 		queryFn: fetchNotifications,
 		staleTime: 5 * 60 * 1000, // 5 minutes
 	})
@@ -100,11 +127,7 @@ export function useNotifyAsSeen() {
 				queryClient.setQueryData(extensionKeys.notifications, context.previous)
 			}
 		},
-		onSettled: () => {
-			queryClient.invalidateQueries({
-				queryKey: extensionKeys.notifications,
-			})
-		},
+		onSettled: () => refreshNotifications(queryClient),
 		mutationKey: extensionKeys.seenNotification,
 	})
 }
@@ -158,9 +181,7 @@ export function useMarkAllAsSeen() {
 				queryClient.setQueryData(extensionKeys.notifications, context.previous)
 			}
 		},
-		onSettled: () => {
-			queryClient.invalidateQueries({ queryKey: extensionKeys.notifications })
-		},
+		onSettled: () => refreshNotifications(queryClient),
 		mutationKey: extensionKeys.seenNotification,
 	})
 }
