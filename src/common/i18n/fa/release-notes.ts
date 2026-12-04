@@ -2,7 +2,7 @@ export const releaseNotes = {
 	'releaseNotes.title': 'کریسمس رسید',
 	'releaseNotes.item.notifications.title': 'اعلان‌ها روی مرورگر',
 	'releaseNotes.item.notifications.body':
-		'حتی وقتی تب ویجتیفای بسته‌ست خبرها بهت می‌رسه، با یادآور حال روزانه و ساعت‌های بی‌صدا',
+		'صدای اعلان‌ها حالا دست خودته و از تنظیمات قطع میشه، خبرها هم حتی وقتی تب ویجتیفای بسته‌ست بهت می‌رسه، با یادآور حال روزانه و ساعت‌های بی‌صدا',
 	'releaseNotes.item.gifts.title': 'هدیه‌های روزانه',
 	'releaseNotes.item.gifts.body':
 		'هر روز یه هدیه منتظرته، با یه کلیک ویج‌کوین یا روز پرو بگیر',
