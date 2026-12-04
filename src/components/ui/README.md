@@ -21,7 +21,7 @@ Presentational primitives. They know nothing about the app, the server or a feat
 | A row that scrolls sideways | `ScrollRow`, with previous and next buttons that appear only when there is more to see |
 | A one-time intro card | `Coachmark`: an optional 5:2 picture, a title, a line, then one footer row with optional step dots, optional short content (such as key hints) and the actions. Keep it short: it often sits in a modal with a fixed height. It has a pointer at its top start edge; the caller positions it. Pair it with `useFeatureIntro` |
 | Nothing to show | `EmptyState`: an icon, a line, an optional second line and an optional action |
-| A coloured picture for an empty widget | `EmptyArt` (`lock`, `tasks`, `habits`, `notes`, `photo`, `photoError`, `account`, `allCaughtUp`, `target`, `calendar`, `coin`, `news`, `users`, `consent`, `unavailable`, `folder`, `search`): a 64 by 64 SVG in the soft style of the push bell: chubby rounded shapes, a white gloss gradient, a highlight and a ground shadow. Colours are token classes only, so it follows the theme. `isEmptyArtName` tells it apart from an icon name; the widget empty state takes either as `art` |
+| A coloured picture for an empty widget | `EmptyArt` (`lock`, `tasks`, `habits`, `notes`, `photo`, `photoError`, `account`, `allCaughtUp`, `target`, `calendar`, `coin`, `giftBox`, `news`, `users`, `consent`, `unavailable`, `folder`, `search`): a 64 by 64 SVG in the soft style of the push bell: chubby rounded shapes, a white gloss gradient, a highlight and a ground shadow. Colours are token classes only, so it follows the theme. `isEmptyArtName` tells it apart from an icon name; the widget empty state takes either as `art` |
 
 Look here before writing any UI. If a component other areas would reuse is missing, build it here, not inside a feature.
 
@@ -45,6 +45,7 @@ Look here before writing any UI. If a component other areas would reuse is missi
 - Escape and the backdrop close it when `dismissible` allows. Focus moves into the dialog on open and returns on close.
 - daisyUI already animates `.modal` in both directions, as a transition on the `open` attribute. `Modal` keeps its dialog in the page and sets or removes `open` from an effect; it does not call `showModal()`, so the dialog is not in the top layer and stacks by a z-index that grows with each open (`BASE_MODAL_Z_INDEX`). The children stay for `EXIT_ANIMATION_MS` after closing (`use-delayed-unmount.ts`), so the exit has something to fade.
 - So keep a modal mounted and toggle `isOpen`. A modal mounted already open can get `open` before its first paint, because React runs the effects of a click's render before the browser paints; `@starting-style` covers `.modal` but not `.modal-box`, so the box skips its enter. A modal unmounted on close skips its exit. Keep what it shows until it opens again, too: clearing its data on close swaps the content while it fades out.
+- `bare` drops the padding and the header, and renders the children without the scroll wrapper, for a modal that draws all of its own surface (the gifts modal). A bare modal has no title, so pass `label` for its accessible name and give it a close button of its own.
 - Do not add an enter animation of your own.
 
 ## Writing the words

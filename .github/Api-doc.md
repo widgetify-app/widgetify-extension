@@ -106,7 +106,7 @@ Source: `src/services/user`, `src/services/extension`, `src/services/profile`, `
 
 ## Connections, rewards and activity
 
-Source: `src/services/user`, `src/services/date`
+Source: `src/services/user`, `src/services/date`, `src/services/gifts`
 
 | Endpoint | Token | Request | Reply |
 |---|---|---|---|
@@ -115,6 +115,9 @@ Source: `src/services/user`, `src/services/date`
 | `GET /google/events` | yes | `start`, `end`: dates, URL encoded | `{ events: [] }`, Google Calendar events. See `GoogleCalendarEvent` in `src/services/date/get-google-calendar-events.hook.ts` |
 | `GET /users/@me/rewards` | yes | `page`, `limit` | `{ code, tasks, referrals, totalPages, totalCount }`. A task is `{ task, reward_coin, isDone, icon, button? }` and a referral is `{ name, avatar, username }` |
 | `GET /users/@me/rewards/code` | yes | | `{ referralCode }` |
+| `GET /v2/gifts` | yes | | `{ data: { items, available } }`. An item is `{ programId, kind, status: AVAILABLE|UNAVAILABLE|CLAIMED|EXPIRED, repeat?: ONCE|DAILY (missing is ONCE), userTitle (120), userMessage? (1000), sourceLabel? (60), instruction?: { text (300), link? }, coins, proDays, endsAt (null: no end), nextAt (null, or the start of the next Tehran day for a daily gift claimed today or full today), grant? }`, and a grant is `{ id, coins, proDays, vipEffect: SET|EXTENDED|ALREADY_PERMANENT|NONE, vipAfter, grantedAt }`. A `404` (API not deployed) reads as no gifts. See `src/services/gifts/gifts.hook.ts` |
+| `POST /v2/gifts/programs/{id}/claim` | yes | | `{ data: { grant, created } }`. `404` not available, `410` ended, `409` limit reached; anything else (`503`, `429`, no answer) means try later. Never retried by itself |
+| `POST /v2/gifts/claim-all` | yes | `{ items: string[] }` (1 to 30 program ids, the app sends 30 at a time) | `{ data: { items: [{ programId, status: CLAIMED|ALREADY_CLAIMED|NOT_AVAILABLE|ENDED|LIMIT_REACHED|RETRY_LATER, grant? }] } }` |
 
 ## Friends and activities
 

@@ -1,11 +1,12 @@
-import { type JSX, lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { type JSX, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { getFromStorage, setToStorage } from '@/common/storage'
 import { callEvent, listenEvent } from '@/common/utils/call-event'
 import { FriendsListNavbar } from './components/friends-navbar'
 import { LayoutDropdown } from './components/layout-dropdown'
+import { NavbarCards } from './components/navbar-cards'
 import { ProfileNav } from './profile/profile'
 import { PushHost } from '@/features/push/push'
-import { MobilePromo } from '@/features/mobile-promo/mobile-promo'
+import { GiftsHost } from '@/features/gifts/gifts'
 import { IslandNotification, NotificationNavbar } from './notifications/notifications'
 import { MarketModalListener } from './components/market-modal-listener'
 import { FriendLookModalListener } from '@/features/friends/friends'
@@ -132,6 +133,11 @@ export function NavbarLayout(): JSX.Element {
 	}, [])
 
 	const closeableCount = useCloseableNotificationCount()
+	const wrapRef = useRef<HTMLDivElement>(null)
+	const innerRef = useRef<HTMLDivElement>(null)
+	const logoRef = useRef<HTMLAnchorElement>(null)
+	const handleRef = useRef<HTMLButtonElement>(null)
+	const cardsMode = showNavbar ? 'open' : showHandle ? 'closed' : 'none'
 
 	const onToggleNavbar = () => {
 		if (isVisible) {
@@ -167,8 +173,16 @@ export function NavbarLayout(): JSX.Element {
 		<>
 			<IslandNotification />
 			<PushHost />
-			<MobilePromo />
+			<GiftsHost />
+			<NavbarCards
+				mode={cardsMode}
+				wrapRef={wrapRef}
+				innerRef={innerRef}
+				logoRef={logoRef}
+				handleRef={handleRef}
+			/>
 			<button
+				ref={handleRef}
 				type="button"
 				onClick={() => onToggleNavbar()}
 				aria-label={t('navbar.openBar')}
@@ -186,6 +200,7 @@ export function NavbarLayout(): JSX.Element {
 			</button>
 
 			<div
+				ref={wrapRef}
 				inert={!showNavbar}
 				className={`fixed z-nav  -translate-x-1/2 left-1/2 w-full px-2 md:px-8 lg:px-4 max-w-[1080px] transition-[bottom,scale] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] 
 					${
@@ -199,10 +214,14 @@ export function NavbarLayout(): JSX.Element {
 					id="chrome-footer"
 				></div>
 
-				<div className="relative flex items-center p-1.5 sm:p-2 justify-between gap-1 sm:gap-2 bg-glass-surface-2 rounded-2xl sm:rounded-widget h-12 sm:h-14 isolate">
+				<div
+					ref={innerRef}
+					className="relative flex items-center p-1.5 sm:p-2 justify-between gap-1 sm:gap-2 bg-glass-surface-2 rounded-2xl sm:rounded-widget h-12 sm:h-14 isolate"
+				>
 					{showSnow && <NavbarSnow />}
 					<div className="relative z-10 flex items-center gap-1.5 sm:gap-2 pr-1 ml-0.5 sm:flex-1">
 						<a
+							ref={logoRef}
 							href={WIDGETIFY_URLS.website}
 							target="_blank"
 							rel="noopener noreferrer"

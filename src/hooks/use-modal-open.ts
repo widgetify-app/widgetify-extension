@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react'
-import { hasOpenModal } from '../utils/modal-open'
+
+export const OPEN_MODAL_SELECTOR = 'dialog[open]'
+
+interface Searchable {
+	querySelector(selector: string): unknown
+}
+
+export function hasOpenModal(root: Searchable): boolean {
+	return root.querySelector(OPEN_MODAL_SELECTOR) !== null
+}
 
 export function useModalOpen(): boolean {
 	const [open, setOpen] = useState(() => hasOpenModal(document))

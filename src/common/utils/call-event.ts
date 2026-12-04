@@ -66,6 +66,7 @@ export interface EventName {
 	toggle_miniApp_fullScreen: boolean
 	close_friends_bottomSheet: null
 	openFriends: { tab?: 'requests' } | null
+	openGifts: { programId?: string; source?: 'card' } | null
 	openFriendLook: { username: string; name: string }
 	resetWallpaper: null
 	openAddCustomWidgetModal:

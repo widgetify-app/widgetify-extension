@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { hasOpenModal, OPEN_MODAL_SELECTOR } from '../utils/modal-open'
+import { hasOpenModal, OPEN_MODAL_SELECTOR } from '@/hooks/use-modal-open'
 
 function rootWith(found: unknown) {
 	const asked: string[] = []

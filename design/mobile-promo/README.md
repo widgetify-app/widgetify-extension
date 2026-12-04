@@ -2,7 +2,7 @@
 
 A card with a QR code for signed-in people who have not linked the mobile version (the Android app or its PWA) to their account.
 
-**Status:** approved by the owner on 2026-11-10 and built (`src/features/mobile-promo`).
+**Status:** approved by the owner on 2026-11-10 and built (`src/features/mobile-promo`); moved to a bubble from the bottom bar on 2026-12-03.
 
 ## Board
 
@@ -12,7 +12,7 @@ A card with a QR code for signed-in people who have not linked the mobile versio
 
 ## Notes
 
-- **Where:** bottom of the new tab page, above the bottom bar, on the start side (right in RTL). The push ask island sits at the top, so the two never meet.
+- **Where:** a bubble from the bottom bar (owner approved, 2026-12-03, boards K5 to K9 in `design/gift-inbox/`), with its tail on the logo when the bar is open and on the handle when it is closed. With a gift card it is the peek behind it. The push ask island sits at the top, so the two never meet.
 - **Who sees it:** signed in, and `mobileV2.linked` is false on the profile. The app and the PWA count the same, so either one hides it for good. People with the old app, or none, still see it.
 - **Modals:** while any modal is open the card is hidden, and it comes back when the modal closes.
 - **When it returns:** it comes back 2 days after the person closes it. The close time is stored; nothing is stored when it is only shown.

@@ -20,6 +20,7 @@ type ModalProps = VariantProps<typeof modalBoxVariants> & {
 	isOpen: boolean
 	onClose: () => void
 	title?: React.ReactNode
+	label?: string
 	children: ReactNode
 	closeOnBackdropClick?: boolean
 	showCloseButton?: boolean
@@ -37,7 +38,9 @@ export function Modal({
 	isOpen,
 	onClose,
 	title,
+	label,
 	size,
+	bare = false,
 	children,
 	closeOnBackdropClick = true,
 	showCloseButton = true,
@@ -85,7 +88,7 @@ export function Modal({
 		dialog.removeAttribute('open')
 	}, [isOpen, customZIndex])
 
-	const modalBoxClasses = cn(modalBoxVariants({ size }), className)
+	const modalBoxClasses = cn(modalBoxVariants({ size, bare }), className)
 	const shouldRenderContent = useDelayedUnmount(isOpen, MODAL_EXIT_MS)
 
 	return createPortal(
@@ -93,6 +96,7 @@ export function Modal({
 			ref={dialogRef}
 			dir="rtl"
 			aria-labelledby={title ? titleId : undefined}
+			aria-label={title ? undefined : label}
 			aria-modal="true"
 			inert={stepAside}
 			tabIndex={-1}
@@ -121,7 +125,7 @@ export function Modal({
 			}
 		>
 			<div className={modalBoxClasses}>
-				{shouldRenderContent && (title || showCloseButton) && (
+				{shouldRenderContent && !bare && (title || showCloseButton) && (
 					<div className="flex items-center justify-between gap-2 mb-2 md:mb-3 md:gap-4">
 						{title && (
 							<h3
@@ -149,9 +153,13 @@ export function Modal({
 						)}
 					</div>
 				)}
-				<div className={modalScrollVariants({ size })}>
-					{shouldRenderContent && children}
-				</div>
+				{bare ? (
+					shouldRenderContent && children
+				) : (
+					<div className={modalScrollVariants({ size })}>
+						{shouldRenderContent && children}
+					</div>
+				)}
 			</div>
 		</dialog>,
 		document.body
