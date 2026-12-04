@@ -263,8 +263,8 @@ export const setting = {
 	'setting.tab.platforms': 'پلتفرم‌ها',
 	'setting.tab.platformsHint':
 		'پلتفرم‌های دیگه رو به ویجتیفای وصل کن و هر وقت خواستی قطعشون کن',
-	'setting.tab.rewards': 'ماموریت‌ها و پاداش',
-	'setting.tab.rewardsHint': 'ماموریت‌ها رو انجام بده و ویج‌کوین جایزه بگیر',
+	'setting.tab.rewards': 'هدیه‌ها',
+	'setting.tab.rewardsHint': 'هدیه‌هات رو بگیر و با دعوت دوستات ویج‌کوین جمع کن',
 	'setting.tab.settingsGroup': 'تنظیمات',
 	'setting.tab.general': 'عمومی',
 	'setting.tab.generalHint': 'شهر، منطقه‌ی زمانی و سبکی ویجتیفای',
