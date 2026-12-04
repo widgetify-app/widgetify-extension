@@ -11,6 +11,7 @@ export const SETTINGS_TABS = [
 	'pro',
 	'tasks',
 	'general',
+	'notifications',
 	'access',
 	'appearance',
 	'wallpapers',

@@ -68,11 +68,20 @@ A notification, island or dialog opens one mini-app with the link `/mini-apps/<a
 - On Firefox the browser row is skipped: the background there has no service worker, and `browser.storage.local` lives inside the same origin quota, so the estimate would count your data twice.
 - The cache names come from `src/common/types/sw-events.interface.ts`, shared with `background/cache-names.ts`. A new cache needs a category here, or it shows as leftovers.
 
+## Settings: notifications
+
+The «اعلان‌ها» tab (`setting/notifications/notifications.tsx`), with the options of the mobile app's notification settings. Design: `design/notification-settings/`.
+
+- «روی این مرورگر» holds the push row and the island sound. The sound is `notificationSound` in `generalSettings` (on by default); `IslandNotification` plays `island_chime` only when it is on.
+- The other groups are account settings and show only for a signed in user: the `mood.daily` reminder (`/v2/notifications/reminders`), daily occasions (the `occasion.daily` kind in `mutedKinds`) and quiet hours (23:00 to 07:00, on or off). Each switch changes at once and rolls back with a toast if the server refuses. Requests: `services/notification-settings/`.
+- `setting/notifications/utils/notification-options.ts` is pure and tested in `setting/notifications/__tests__/`.
+- Events: `notification_sound_toggled`, `notification_reminder_toggled`, `notification_occasions_toggled`, `notification_quiet_toggled` (each with `on`), `notification_settings_save_failed`.
+
 ## Push (`push/`)
 
 Push notifications in Chrome and Edge, none on Firefox. Design: `design/push/`.
 
-- `push/push.tsx` is `PushHost`, mounted in the navbar. Once push is allowed here and wanted, it gets a Firebase token (`getToken` with the VAPID key and the registration of the extension's own service worker, `firebase/messaging` loaded on demand) and sends `PUT /v2/push/subscriptions` (platform `EXTENSION`). It reads `?pushTap=&pushLink=` when a notification click opened the page (marks it read, opens the link), and shows the ask island (`push/components/push-ask.tsx`). `push/push-setting.tsx` is the switch card in the general settings tab.
+- `push/push.tsx` is `PushHost`, mounted in the navbar. Once push is allowed here and wanted, it gets a Firebase token (`getToken` with the VAPID key and the registration of the extension's own service worker, `firebase/messaging` loaded on demand) and sends `PUT /v2/push/subscriptions` (platform `EXTENSION`). It reads `?pushTap=&pushLink=` when a notification click opened the page (marks it read, opens the link), and shows the ask island (`push/components/push-ask.tsx`). `push/push-setting.tsx` is the switch row in the notifications settings tab.
 - «روشن کن» on the island is the tap that requests the notification permission, which is all it needs (no manifest permission). «بعدا» asks again after two days (`push/utils/push-ask.ts`, `pushAskedAt`). A refusal by the browser stops the island, the card stays. Everyone who has not turned push on is asked, including people who allowed notifications for the Pomodoro, because nothing about that is stored.
 - The notification service sends an `EXTENSION` token the same data only web message as a PWA. `background/push.ts` handles the `push` event, draws it with `registration.showNotification`, and a click opens `newtab.html?pushTap=<id>&pushLink=<link>`. `chrome.gcm` is not used: its registration for our sender answers `UNKNOWN_ERROR`.
 - The build needs `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_SENDER_ID` and `VITE_VAPID_KEY` (public values of the Firebase web app, in `.env.example`). Without them push is off.

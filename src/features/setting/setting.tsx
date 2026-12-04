@@ -8,6 +8,7 @@ import { StoreTryOnProvider } from '@/features/market/store-try-on.context'
 import { AboutUsTab } from './about-us/about-us'
 import { AppearanceSettingTab } from './appearance/appearance'
 import { GeneralSettingTab } from './general/general'
+import { NotificationsSettingTab } from './notifications/notifications'
 import { PrivacySettings } from './privacy/privacy'
 import { ShortcutsTab } from './shortcuts/shortcuts'
 import { WallpaperSetting } from './wallpapers/wallpapers'
@@ -68,6 +69,13 @@ const tabs: TabItem[] = [
 				description: t('setting.tab.generalHint'),
 				icon: <Icon name="settings" size={20} />,
 				element: <GeneralSettingTab />,
+			},
+			{
+				label: t('setting.tab.notifications'),
+				value: 'notifications',
+				description: t('setting.tab.notificationsHint'),
+				icon: <Icon name="notification" size={20} />,
+				element: <NotificationsSettingTab />,
 			},
 			{
 				label: t('setting.tab.privacy'),
