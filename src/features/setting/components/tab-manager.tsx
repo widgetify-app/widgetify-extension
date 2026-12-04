@@ -3,8 +3,9 @@ import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 're
 import Analytics from '@/analytics'
 import { Motion as motion } from '@/common/motion'
 import { cn } from '@/common/utils/cn'
-import { ScrollRow } from '@/components/ui'
+import { Badge, ScrollRow } from '@/components/ui'
 import { useAuth } from '@/context/auth.context'
+import { type FeatureIntroId, useFeatureIntros } from '@/context/feature-intro.context'
 
 interface TabChild {
 	label: string
@@ -13,7 +14,7 @@ interface TabChild {
 	element: ReactNode
 	description?: string
 	actions?: ReactNode
-	isNew?: boolean
+	newIntro?: FeatureIntroId
 	needAuth?: boolean
 }
 
@@ -47,6 +48,7 @@ export const TabManager = ({
 	actions = [],
 }: TabManagerProps) => {
 	const { isAuthenticated } = useAuth()
+	const intros = useFeatureIntros()
 	const [activeTab, setActiveTab] = useState(defaultTab || '')
 	const headingId = useId()
 
@@ -60,6 +62,15 @@ export const TabManager = ({
 	useEffect(() => {
 		Analytics.event(`${tabOwner}_tab_change_${activeTab}`)
 	}, [activeTab])
+
+	const isNew = (tab: TabChild) =>
+		tab.newIntro !== undefined && intros.isUnseen(tab.newIntro)
+
+	const openTab = (tab: TabChild) => {
+		if (tab.newIntro) intros.dismiss(tab.newIntro)
+
+		handleTabChange(tab.value)
+	}
 
 	const handleTabChange = (tabValue: string) => {
 		setActiveTab(tabValue)
@@ -109,9 +120,9 @@ export const TabManager = ({
 									<NavItem
 										icon={tab.icon}
 										label={tab.label}
-										isNew={tab.isNew}
+										isNew={isNew(tab)}
 										isActive={tab.value === active?.value}
-										onClick={() => handleTabChange(tab.value)}
+										onClick={() => openTab(tab)}
 									/>
 								</li>
 							))}
@@ -148,9 +159,9 @@ export const TabManager = ({
 									compact
 									icon={tab.icon}
 									label={tab.label}
-									isNew={tab.isNew}
+									isNew={isNew(tab)}
 									isActive={tab.value === active?.value}
-									onClick={() => handleTabChange(tab.value)}
+									onClick={() => openTab(tab)}
 								/>
 							))}
 						</Fragment>
@@ -243,13 +254,9 @@ function NavItem({ icon, label, onClick, isActive, isNew, compact }: NavItemProp
 					: 'text-fg-muted hover:bg-surface-3'
 			)}
 		>
-			<span className="relative grid shrink-0 place-items-center">
-				{icon}
-				{isNew && (
-					<span className="absolute left-0 w-2 h-2 rounded-full -bottom-1 bg-danger animate-ping" />
-				)}
-			</span>
+			<span className="grid shrink-0 place-items-center">{icon}</span>
 			<span className="flex-1 text-start">{label}</span>
+			{isNew && <Badge>{t('setting.tabManager.newBadge')}</Badge>}
 		</button>
 	)
 }
