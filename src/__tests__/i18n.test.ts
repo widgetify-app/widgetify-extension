@@ -15,7 +15,7 @@ const ALLOWLIST: { path: string; reason: string }[] = [
 	},
 	{
 		path: 'src/common/constants/config-keys.ts',
-		reason: 'ConfigKey.VERSION_NAME is a saved/compared value; display uses common.config.versionName',
+		reason: 'ConfigKey.VERSION_NAME is the version name: shown as is, saved and compared, never translated',
 	},
 	{
 		path: 'src/common/constants/default-wallpaper.ts',

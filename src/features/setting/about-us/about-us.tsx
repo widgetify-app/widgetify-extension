@@ -1,5 +1,6 @@
 import { SectionPanel } from '@/components/ui'
 import { t } from '@/common/i18n'
+import { ConfigKey } from '@/common/constants/config-keys'
 import { Icon } from '@/icons'
 
 export function AboutUsTab() {
@@ -20,7 +21,7 @@ export function AboutUsTab() {
 				>
 					<span>
 						{t('setting.about.versionPrefix')}
-						{t('common.config.versionName')}
+						{ConfigKey.VERSION_NAME}
 						{t('setting.about.versionSuffix')}
 					</span>
 				</div>
