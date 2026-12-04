@@ -1,9 +1,8 @@
 import { t } from '@/common/i18n'
 import moment from 'jalali-moment'
-import { Alert, Button } from '@/components/ui'
+import { Alert } from '@/components/ui'
 import { ProfileHeader } from './profile-header'
 import type React from 'react'
-import { Chip } from '@/components/ui'
 import { AddPhoneModal } from './modals/add-phone-modal'
 import { useAuth } from '@/context/auth.context'
 import Analytics from '@/analytics'
@@ -21,16 +20,20 @@ import type { GalleryAsset } from '@/services/gallery/get-gallery-assets.hook'
 import { useUpdateUserProfile } from '@/services/auth/auth-service.hook'
 import { showToast } from '@/common/toast'
 import { Icon } from '@/icons'
+import { cn } from '@/common/utils/cn'
 import { useState } from 'react'
 
-const getGenderInfo = (gender: 'MALE' | 'FEMALE' | 'OTHER' | null | undefined) => {
-	if (gender === 'MALE') return { label: t('setting.modal.gender.male') }
-	if (gender === 'FEMALE') return { label: t('setting.modal.gender.female') }
-	return { label: t('setting.modal.gender.preferNot') }
+const SHOWN_INTERESTS = 3
+
+const genderLabel = (gender: 'MALE' | 'FEMALE' | 'OTHER' | null | undefined) => {
+	if (gender === 'MALE') return t('setting.profile.genderMale')
+	if (gender === 'FEMALE') return t('setting.profile.genderFemale')
+	if (gender === 'OTHER') return t('setting.modal.gender.preferNot')
+	return null
 }
 
-const formatJalaliDate = (dateString: string | null | undefined): string => {
-	if (!dateString) return t('setting.profile.unset')
+const formatJalaliDate = (dateString: string | null | undefined): string | null => {
+	if (!dateString) return null
 	try {
 		const jalaliDate = moment(dateString, 'jYYYY-jMM-jDD')
 		return jalaliDate.isValid()
@@ -47,7 +50,7 @@ export const ProfileDisplay = () => {
 	const [showGallery, setShowGallery] = useState(false)
 	const [cropImage, setCropImage] = useState<string | null>(null)
 	const updateProfileMutation = useUpdateUserProfile()
-	const genderInfo = getGenderInfo(user?.gender)
+	const interests = user?.interests ?? []
 
 	const showEditBadge = (field: string) => {
 		if (!user?.progressbar) return false
@@ -125,146 +128,104 @@ export const ProfileDisplay = () => {
 					setShowGallery(true)
 					Analytics.event('gallery_avatar_opened')
 				}}
-				showEditBadge={showEditBadge}
 			/>
 
-			<div className="overflow-hidden border border-surface-3 rounded-2xl bg-surface-veil">
-				<DisplayRow
-					icon={<Icon name="user" className="text-brand" />}
-					label={t('setting.profile.fullNameLabel')}
-					value={user?.name}
-					editable
-					EditModal={ChangeNameModal}
-					modalValue={user?.name}
-					refetchDataFunc={refetchUser}
-				/>
-
-				<DisplayRow
-					icon={<Icon name="atSign" className="text-brand-muted" />}
+			<ProfileGroup
+				title={t('setting.profile.accountGroup')}
+				hint={t('setting.profile.accountGroupHint')}
+			>
+				<ProfileRow
 					label={t('setting.modal.username.label')}
 					value={user?.username}
-					editable
-					showBadge={showEditBadge('username')}
+					isLtr
 					EditModal={ChangeUsernameModal}
 					modalValue={user?.username}
-					refetchDataFunc={refetchUser}
+					onSaved={refetchUser}
 				/>
-
-				<DisplayRow
-					icon={<Icon name="mail" className="text-secondary" />}
+				<ProfileRow
 					label={t('setting.modal.email.label')}
 					value={user?.email}
 					isLtr
-					showBadge={showEditBadge('email')}
-					editable={showEditBadge('email')}
-					EditModal={AddEmailModal}
-					refetchDataFunc={refetchUser}
+					note={t('setting.profile.signInField')}
+					EditModal={showEditBadge('email') ? AddEmailModal : undefined}
+					onSaved={refetchUser}
 				/>
-
-				<DisplayRow
-					icon={<Icon name="phone" className="text-secondary" />}
+				<ProfileRow
 					label={t('setting.modal.phone.label')}
-					value={
-						user?.phone ? (
-							user.phone
-						) : (
-							<Button
-								size="xs"
-								rounded={'2xl'}
-								onClick={() => clickToShow()}
-							>
-								<div className="flex items-center gap-1">
-									<Icon name="outlineAddCircle" />
-									{t('setting.profile.addPhone')}
-								</div>
-							</Button>
-						)
-					}
+					value={user?.phone}
 					isLtr
-					showBadge={showEditBadge('phone')}
+					note={t('setting.profile.signInField')}
+					onOpen={user?.phone ? undefined : clickToShow}
 				/>
+			</ProfileGroup>
 
-				<DisplayRow
-					icon={
-						<div className="text-[var(--color-accent)]">
-							<Icon name="gender" />
-						</div>
-					}
+			<ProfileGroup
+				title={t('setting.profile.aboutGroup')}
+				hint={t('setting.profile.aboutGroupHint')}
+			>
+				<ProfileRow
+					label={t('setting.profile.fullNameLabel')}
+					value={user?.name}
+					EditModal={ChangeNameModal}
+					modalValue={user?.name}
+					onSaved={refetchUser}
+				/>
+				<ProfileRow
 					label={t('setting.profile.genderLabel')}
-					value={genderInfo.label}
-					editable
+					value={genderLabel(user?.gender)}
 					EditModal={ChangeGenderModal}
 					modalValue={user?.gender}
-					refetchDataFunc={refetchUser}
-					showBadge={showEditBadge('gender')}
+					onSaved={refetchUser}
 				/>
-
-				<DisplayRow
-					icon={<Icon name="calendar" className="text-warning" />}
+				<ProfileRow
 					label={t('setting.profile.birthdayLabel')}
 					value={formatJalaliDate(user?.birthDate)}
-					showBadge={showEditBadge('birthDate')}
+					EditModal={
+						user?.isBirthDateEditable ? ChangeBirthdayModal : undefined
+					}
 					modalValue={user?.birthDate}
-					editable={user?.isBirthDateEditable}
-					EditModal={ChangeBirthdayModal}
-					refetchDataFunc={refetchUser}
+					onSaved={refetchUser}
 				/>
-
-				<DisplayRow
-					icon={<Icon name="briefcase" className="text-info" />}
+				<ProfileRow
 					label={t('setting.profile.occupationLabel')}
 					value={user?.occupation?.label}
-					showBadge={showEditBadge('occupation')}
 					EditModal={ChangeOccupationModal}
-					editable
 					modalValue={user?.occupation}
-					refetchDataFunc={refetchUser}
+					onSaved={refetchUser}
 				/>
-
-				<DisplayRow
-					icon={<Icon name="outlineHeart" className="text-danger" />}
+				<ProfileRow
 					label={t('setting.profile.interestsLabel')}
-					editable
 					value={
-						user?.interests && user.interests.length > 0 ? (
-							<div className="flex flex-wrap items-center justify-end flex-1 gap-1">
-								{user.interests.slice(0, 2).map((i) => (
-									<Chip
-										onClick={() => {}}
-										selected={true}
-										key={i.id}
-										className="p-0! px-1.5! h-6 text-3xs"
+						interests.length > 0 && (
+							<span className="flex gap-1 overflow-hidden">
+								{interests.slice(0, SHOWN_INTERESTS).map((interest) => (
+									<span
+										key={interest.id}
+										className="inline-flex items-center h-6 px-2 font-medium rounded-full text-2xs whitespace-nowrap bg-fill-2 text-fg"
 									>
-										{i.label}
-									</Chip>
+										{interest.label}
+									</span>
 								))}
-								{user.interests.length > 2 && (
-									<span className="flex items-center justify-center px-1.5 h-6 text-3xs font-medium rounded-full bg-surface-3 text-fg-muted">
-										+{user.interests.length - 2}
+								{interests.length > SHOWN_INTERESTS && (
+									<span className="inline-flex items-center h-6 px-2 font-medium rounded-full text-2xs bg-fill-2 text-fg">
+										+{interests.length - SHOWN_INTERESTS}
 									</span>
 								)}
-							</div>
-						) : (
-							'-'
+							</span>
 						)
 					}
 					EditModal={ChangeInterestsModal}
-					modalValue={user?.interests || []}
-					refetchDataFunc={refetchUser}
-					showBadge={showEditBadge('interests')}
+					modalValue={interests}
+					onSaved={refetchUser}
 				/>
-
-				<DisplayRow
-					icon={<Icon name="building" className="text-brand-muted" />}
+				<ProfileRow
 					label={t('setting.profile.cityLabel')}
-					value={user?.city?.name || '-'}
-					showBadge={showEditBadge('city')}
-					editable
+					value={user?.city?.name}
 					EditModal={ChangeCityModal}
 					modalValue={user?.city}
-					refetchDataFunc={refetchUser}
+					onSaved={refetchUser}
 				/>
-			</div>
+			</ProfileGroup>
 
 			{user?.inCache && (
 				<div className="pt-2">
@@ -297,83 +258,113 @@ export const ProfileDisplay = () => {
 	)
 }
 
-const DisplayRow = ({
-	icon,
+type EditModalProps = {
+	show: boolean
+	onClose: (type: 'success' | 'cancel') => void
+	currentValue?: any
+}
+
+function ProfileGroup({
+	title,
+	hint,
+	children,
+}: {
+	title: string
+	hint: string
+	children: React.ReactNode
+}) {
+	return (
+		<section aria-label={title} className="flex flex-col gap-2">
+			<div className="flex flex-col gap-0.5">
+				<h3 className="text-sm font-bold text-fg-strong">{title}</h3>
+				<p className="text-xs font-light leading-relaxed text-fg-muted">{hint}</p>
+			</div>
+			<div className="flex flex-col p-1.5 border rounded-2xl bg-surface-2 border-surface-3">
+				{children}
+			</div>
+		</section>
+	)
+}
+
+function ProfileRow({
 	label,
 	value,
 	isLtr = false,
-	showBadge,
-	editable,
+	note,
 	EditModal,
-	refetchDataFunc,
 	modalValue,
+	onSaved,
+	onOpen,
 }: {
-	icon?: React.ReactNode
 	label: string
 	value?: React.ReactNode
 	isLtr?: boolean
-	showBadge?: boolean
-	editable?: boolean
-	EditModal?: React.ComponentType<{
-		show: boolean
-		onClose: (t: any) => void
-		currentValue?: string
-	}>
+	note?: string
+	EditModal?: React.ComponentType<EditModalProps>
 	modalValue?: any
-	refetchDataFunc?: any
-}) => {
+	onSaved?: () => void
+	onOpen?: () => void
+}) {
 	const [show, setShow] = useState(false)
-	const onClickEdit = () => {
-		setShow(true)
+	const editable = Boolean(EditModal || onOpen)
+	const rowClass =
+		'flex items-center w-full gap-3 px-3 py-2 min-h-14 rounded-xl text-start'
+
+	const content = (
+		<span className="flex flex-col flex-1 min-w-0 gap-0.5">
+			<span className="text-xs text-fg-muted">{label}</span>
+			{value ? (
+				<span
+					dir={isLtr ? 'ltr' : undefined}
+					className={cn(
+						'text-sm font-semibold truncate text-fg-strong',
+						isLtr && 'text-right'
+					)}
+				>
+					{value}
+				</span>
+			) : (
+				<span className="text-sm font-semibold text-brand">
+					{t('setting.profile.addValue')}
+				</span>
+			)}
+		</span>
+	)
+
+	if (!editable) {
+		return (
+			<div className={rowClass}>
+				{content}
+				{note && (
+					<span className="text-xs font-light whitespace-nowrap text-fg-faint">
+						{note}
+					</span>
+				)}
+			</div>
+		)
 	}
 
 	const onClose = (type: 'success' | 'cancel') => {
-		if (type === 'success') {
-			refetchDataFunc?.()
-		}
-
+		if (type === 'success') onSaved?.()
 		setShow(false)
 	}
 
 	return (
-		<div className="flex items-center justify-between gap-3 p-2 transition-colors border-b last:border-b-0 border-surface-3 hover:bg-fill">
-			<div className="flex items-center gap-3 shrink-0">
-				<div className="relative flex items-center justify-center w-7 h-7 rounded-xl bg-fill">
-					{icon}
-					{showBadge && (
-						<span className="absolute w-2 h-2 rounded-full left-0.5 -top-0.5 bg-danger animate-pulse"></span>
-					)}
-				</div>
-				<span className="text-3xs font-medium opacity-60">{label}</span>
-			</div>
-			<div className="flex items-center justify-end min-w-0 gap-1 text-xs font-semibold text-fg">
-				{editable && (
-					<button
-						type="button"
-						aria-label={t('setting.profile.editField', {
-							p0: label,
-						})}
-						className="grid rounded-lg cursor-pointer size-7 shrink-0 place-items-center text-fg-muted hover:bg-fill-2 hover:text-fg transition-ui active:scale-95 focus-visible:focus-ring"
-						onClick={onClickEdit}
-					>
-						<Icon name="edit" />
-					</button>
+		<>
+			<button
+				type="button"
+				className={cn(
+					rowClass,
+					'cursor-pointer hover:bg-fill transition-ui focus-visible:focus-ring'
 				)}
-				<div
-					dir={isLtr ? 'ltr' : undefined}
-					className="min-w-0 overflow-y-auto max-h-12 scrollbar-none"
-				>
-					{value || '-'}
-				</div>
-			</div>
-
-			{editable && EditModal && show && (
-				<EditModal
-					show={true}
-					onClose={(type: any) => onClose(type)}
-					currentValue={modalValue}
-				/>
+				onClick={() => (onOpen ? onOpen() : setShow(true))}
+			>
+				{content}
+				<Icon name="chevronLeft" size={16} className="shrink-0 text-fg-faint" />
+			</button>
+			{EditModal && show && (
+				<EditModal show={true} onClose={onClose} currentValue={modalValue} />
 			)}
-		</div>
+		</>
 	)
 }
