@@ -237,7 +237,7 @@ export const setting = {
 	'setting.privacy.autocompleteLoginRequired': 'برای این کار اول وارد حسابت شو',
 	'setting.privacy.autocompleteLabel': 'پیشنهادهای جستجو',
 	'setting.privacy.autocompleteHint':
-		'هنگام تایپ در نوار جستجو، پیشنهادها مستقیما از گوگل دریافت و تاریخچه در دستگاه خودت ذخیره میشه و به سرور افزونه ارسال نمیشن',
+		'موقع تایپ، متنت به سرور ویجتیفای فرستاده میشه تا پیشنهادها رو از گوگل بگیره ولی جایی ذخیره نمیشه، تاریخچه‌ی جستجو هم فقط روی دستگاه خودت می‌مونه',
 	'setting.privacy.groupData': 'داده‌ها و آمار',
 	'setting.privacy.groupBrowser': 'دسترسی به مرورگر',
 	'setting.privacy.groupVisibility': 'دیده شدن',
