@@ -18,6 +18,7 @@ import {
 	shiftJalaliMonth,
 } from '../utils/share-month'
 import { t } from '@/common/i18n'
+import { nowDate } from '@/common/utils/trusted-time'
 
 interface MoodShareModalProps {
 	isOpen: boolean
@@ -28,7 +29,7 @@ export function MoodShareModal({ isOpen, onClose }: MoodShareModalProps) {
 	const { isAuthenticated } = useAuth()
 	const [isCopying, setIsCopying] = useState(false)
 	const [monthsBack, setMonthsBack] = useState(0)
-	const [thisMonth] = useState(() => currentJalaliMonth(new Date()))
+	const [thisMonth] = useState(() => currentJalaliMonth(nowDate()))
 	const period = shiftJalaliMonth(thisMonth, -monthsBack)
 
 	const {

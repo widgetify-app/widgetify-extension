@@ -9,6 +9,7 @@ import { formatUpdatedAt } from '../utils/updated-at'
 import { useWidgetMenuActions, useWidgetSettingsSummary } from '../widget-menu.context'
 import { NewsContainer } from './components/news-container'
 import { type NewsFeedEntry, useNewsFeeds } from './hooks/use-news-feeds'
+import { nowMs } from '@/common/utils/trusted-time'
 
 export function NewsLayout() {
 	const { entries } = useNewsFeeds()
@@ -68,7 +69,7 @@ function NewsView({ title, entries }: NewsViewProps) {
 				}
 				info={formatUpdatedAt(updatedAt)}
 			/>
-			<NewsContainer entries={entries} now={Date.now()} />
+			<NewsContainer entries={entries} now={nowMs()} />
 		</>
 	)
 }

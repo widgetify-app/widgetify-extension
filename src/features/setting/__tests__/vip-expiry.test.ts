@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { setClockOffset } from '@/common/utils/trusted-time'
 import { formatVipExpiryDate, formatVipRemaining } from '../utils/vip-expiry'
 
 const MINUTE = 60 * 1000
@@ -30,6 +31,20 @@ describe('formatVipRemaining', () => {
 
 	it('counts hours when less than a day is left', () => {
 		expect(formatVipRemaining(fromNow(5 * HOUR + 10 * MINUTE))).toBe('۵ ساعت')
+	})
+
+	it('counts from the server time when the system clock is wrong', () => {
+		const behind = 3 * 365 * DAY
+		const expiresAt = fromNow(3 * DAY + HOUR)
+
+		setClockOffset(behind)
+
+		try {
+			expect(formatVipRemaining(fromNow(behind + 3 * DAY + HOUR))).toBe('۳ روز')
+			expect(formatVipRemaining(expiresAt)).toBe('منقضی‌شده')
+		} finally {
+			setClockOffset(0)
+		}
 	})
 
 	it('says less than an hour at the very end', () => {

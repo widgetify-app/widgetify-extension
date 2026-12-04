@@ -1,10 +1,11 @@
 import { t } from '@/common/i18n'
 import moment from 'jalali-moment'
+import { nowMs } from '@/common/utils/trusted-time'
 
 export function formatVipRemaining(vipExpiresAt?: string | null): string {
 	if (!vipExpiresAt) return ''
 	const target = moment(vipExpiresAt)
-	const now = moment()
+	const now = moment(nowMs())
 	const diffDays = target.diff(now, 'days')
 	const diffHours = target.diff(now, 'hours')
 
