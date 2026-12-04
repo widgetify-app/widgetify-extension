@@ -3,6 +3,7 @@ import type React from 'react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import Analytics from '@/analytics'
 import { getFromStorage, removeFromStorage, setToStorage } from '@/common/storage'
+import { nowDate } from '@/common/utils/trusted-time'
 import { PopoverMenuItem, TabNavigation } from '@/components/ui'
 import { useAuth } from '@/context/auth.context'
 import { useCreatePomodoroSession } from '@/services/pomodoro/create-session.hook'
@@ -136,7 +137,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({ tabs, onComplete }
 		}
 
 		if (isAuthenticated) {
-			const now = new Date()
+			const now = nowDate()
 			const modeType = mode === 'work' ? 'WORK' : 'SHORT_BREAK'
 
 			const sessionData = {
