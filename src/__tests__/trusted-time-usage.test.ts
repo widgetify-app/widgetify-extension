@@ -19,7 +19,7 @@ const MEASURES_ITS_OWN_TIME: Record<string, number> = {
 	'src/features/widgets/pet/pet.context.tsx': 2,
 	'src/features/widgets/search/hooks/use-search-history.ts': 1,
 	'src/features/widgets/tools/hooks/use-pomodoro-glance.ts': 2,
-	'src/features/widgets/tools/pomodoro/pomodoro.tsx': 7,
+	'src/features/widgets/tools/pomodoro/pomodoro.tsx': 6,
 	'src/features/widgets/utils/browser-bookmarks.ts': 1,
 	'src/features/widgets/utils/instance-id.ts': 1,
 	'src/features/widgets/utils/layout-engine/layout-engine.ts': 1,
