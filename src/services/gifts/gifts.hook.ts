@@ -4,7 +4,11 @@ import {
 	useQuery,
 	useQueryClient,
 } from '@tanstack/react-query'
-import { getMainClient } from '@/services/api'
+import { getFromStorage, removeFromStorage, setToStorage } from '@/common/storage'
+import { isFresh } from '@/common/utils/is-fresh'
+import { nowMs } from '@/common/utils/trusted-time'
+import { whenIdle } from '@/common/utils/when-idle'
+import { getMainClient, QUICK_REQUEST } from '@/services/api'
 import { userKeys } from '@/services/user/user.keys'
 import {
 	applyClaimResults,
@@ -18,6 +22,8 @@ import {
 import type { GiftClaimResult, GiftInbox } from './gifts.interface'
 import { giftsKeys } from './gifts.keys'
 
+const GIFTS_COPY_MS = 10 * 60 * 1000
+
 interface HttpFailure {
 	response?: { status?: number }
 }
@@ -26,13 +32,26 @@ function httpStatus(error: unknown): number | undefined {
 	return (error as HttpFailure | null)?.response?.status
 }
 
-async function fetchGifts(): Promise<GiftInbox> {
-	const client = getMainClient()
+async function fetchGifts({ signal }: { signal: AbortSignal }): Promise<GiftInbox> {
+	const saved = await getFromStorage('giftsCopy')
+
+	if (saved && isFresh(saved.at, nowMs(), GIFTS_COPY_MS)) {
+		return { ...normalizeInbox(saved.value), fetchedAt: saved.at }
+	}
+
+	await whenIdle()
 
 	try {
-		const response = await client.get('/v2/gifts')
+		const response = await getMainClient().get('/v2/gifts', {
+			...QUICK_REQUEST,
+			signal,
+		})
+		const raw = response.data?.data ?? null
+		const at = nowMs()
 
-		return normalizeInbox(response.data?.data)
+		await setToStorage('giftsCopy', { value: raw, at })
+
+		return { ...normalizeInbox(raw), fetchedAt: at }
 	} catch (error) {
 		if (httpStatus(error) === 404) return normalizeInbox(null)
 
@@ -46,7 +65,7 @@ export function useGetGifts({ enabled }: { enabled: boolean }) {
 		queryFn: fetchGifts,
 		enabled,
 		staleTime: 60 * 1000,
-		retry: 1,
+		retry: false,
 		refetchOnWindowFocus: false,
 	})
 }
@@ -89,6 +108,11 @@ async function claimAllGifts(programIds: string[]): Promise<GiftClaimResult[]> {
 	return results
 }
 
+export async function refreshGifts(queryClient: QueryClient) {
+	await removeFromStorage('giftsCopy')
+	await queryClient.invalidateQueries({ queryKey: giftsKeys.inbox })
+}
+
 function refreshAfterClaims(queryClient: QueryClient, results: GiftClaimResult[]) {
 	const refetchInbox = needsInboxRefresh(
 		queryClient.getQueryData<GiftInbox>(giftsKeys.inbox),
@@ -108,8 +132,11 @@ function refreshAfterClaims(queryClient: QueryClient, results: GiftClaimResult[]
 	}
 
 	if (refetchInbox) {
-		queryClient.invalidateQueries({ queryKey: giftsKeys.inbox })
+		refreshGifts(queryClient)
+		return
 	}
+
+	removeFromStorage('giftsCopy')
 }
 
 export function useClaimGift() {

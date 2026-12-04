@@ -101,6 +101,10 @@ async function fetchUserProfile(): Promise<UserProfile> {
 			await removeFromStorage('auth_token')
 			await removeFromStorage('profile')
 			await removeFromStorage('pushPreference')
+			await removeFromStorage('pushRegistration')
+			await removeFromStorage('notificationsFeed')
+			await removeFromStorage('giftsCopy')
+			await removeFromStorage('accountSyncAt')
 		}
 
 		throw error

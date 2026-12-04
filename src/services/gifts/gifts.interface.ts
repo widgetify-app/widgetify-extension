@@ -43,6 +43,7 @@ export interface GiftInboxItem {
 export interface GiftInbox {
 	items: GiftInboxItem[]
 	available: number
+	fetchedAt?: number
 }
 
 export interface GiftClaimResult {

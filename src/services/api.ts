@@ -29,6 +29,10 @@ export const FRESH_REQUEST: AxiosRequestConfig = {
 	fetchOptions: { cache: 'reload' },
 }
 
+export const QUICK_REQUEST: AxiosRequestConfig = {
+	timeout: 10_000,
+}
+
 export function getMainClient(): AxiosInstance {
 	if (instance) {
 		return instance
