@@ -28,16 +28,16 @@ export function GiftPanel({ title, lines, onClose }: GiftPanelProps) {
 			</button>
 			<div className="absolute inset-x-0 bottom-0 hidden h-36 pointer-events-none gift-panel-fade min-[1056px]:[@media(max-height:660px)]:block" />
 			<div className="absolute bottom-4 start-4 text-start min-[1056px]:bottom-5.5 min-[1056px]:start-6 min-[1056px]:w-59">
-				<div className="text-lg font-black leading-tight text-fg-strong whitespace-nowrap min-[1056px]:text-2xl">
+				<p className="text-lg font-black leading-tight text-fg-strong whitespace-nowrap min-[1056px]:text-2xl">
 					{title}
-				</div>
+				</p>
 				{lines.map((line) => (
-					<div
+					<p
 						key={line}
 						className="text-xs leading-relaxed text-fg min-[1056px]:text-sm"
 					>
 						{line}
-					</div>
+					</p>
 				))}
 			</div>
 		</aside>

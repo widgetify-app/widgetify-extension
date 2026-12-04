@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { t } from '@/common/i18n'
 import { cn } from '@/common/utils/cn'
 import type { ResolvedLink } from '@/common/utils/resolve-link'
-import { Spinner } from '@/components/ui'
+import { Button, Spinner } from '@/components/ui'
 import { Icon } from '@/icons'
 import type { GiftInboxItem } from '@/services/gifts/gifts.interface'
 import { GIFT_BOX } from '../constants'
@@ -118,29 +118,28 @@ function RowAction({
 	const retry = view.kind === 'retry'
 
 	return (
-		<button
-			type="button"
+		<Button
+			color={retry ? 'base' : 'brand'}
+			variant={retry ? 'outline' : 'solid'}
+			size="sm"
 			disabled={locked}
 			aria-busy={busy}
 			aria-label={retry ? undefined : t('gifts.row.claimAria', { title })}
 			onClick={onClaim}
-			className={cn(
-				'flex h-9 w-26 cursor-pointer items-center justify-center gap-1.5 rounded-xl text-sm font-bold transition-ui focus-visible:focus-ring disabled:cursor-default @[480px]:w-full',
-				retry
-					? 'border border-line bg-fill-2 text-fg-strong hover:bg-fill-3'
-					: 'bg-brand text-on-brand hover:bg-brand-hover',
-				locked && !busy && 'disabled:opacity-45'
-			)}
-		>
-			{busy ? (
+			loading={busy}
+			loadingText={
 				<>
-					<Spinner size="sm" tone="image" aria-hidden="true" />
+					<Spinner size="sm" tone="current" aria-hidden="true" />
 					<span>{t('gifts.row.pending')}</span>
 				</>
-			) : (
-				<span>{retry ? t('gifts.row.retry') : t('gifts.row.claim')}</span>
+			}
+			className={cn(
+				'h-9 w-26 text-sm font-bold @[480px]:w-full',
+				busy && 'disabled:opacity-100'
 			)}
-		</button>
+		>
+			{retry ? t('gifts.row.retry') : t('gifts.row.claim')}
+		</Button>
 	)
 }
 

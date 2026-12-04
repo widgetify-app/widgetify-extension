@@ -1,5 +1,5 @@
 import { t } from '@/common/i18n'
-import { Icon } from '@/icons'
+import { Button, EmptyState } from '@/components/ui'
 
 export function GiftListSkeleton() {
 	return (
@@ -35,20 +35,17 @@ interface GiftListErrorProps {
 
 export function GiftListError({ onRetry }: GiftListErrorProps) {
 	return (
-		<div className="flex h-57 flex-col items-center justify-center gap-1.5 text-center">
-			<Icon name="alert" size={24} className="text-warning" />
-			<div className="text-lg font-extrabold text-fg-strong">
-				{t('gifts.list.errorTitle')}
-			</div>
-			<div className="text-sm text-fg">{t('gifts.list.errorHint')}</div>
-			<button
-				type="button"
-				onClick={onRetry}
-				className="mt-2 h-9 w-38 cursor-pointer rounded-xl bg-brand text-sm font-bold text-on-brand transition-ui hover:bg-brand-hover focus-visible:focus-ring"
-			>
-				{t('gifts.row.retry')}
-			</button>
-		</div>
+		<EmptyState
+			icon="alert"
+			title={t('gifts.list.errorTitle')}
+			description={t('gifts.list.errorHint')}
+			className="h-57 py-0"
+			action={
+				<Button color="brand" size="sm" onClick={onRetry} className="h-9 w-38">
+					{t('gifts.row.retry')}
+				</Button>
+			}
+		/>
 	)
 }
 
@@ -68,8 +65,8 @@ export function GiftListEmpty({ src, title, hint }: GiftListEmptyProps) {
 				height={88}
 				className="object-contain size-22"
 			/>
-			<div className="text-lg font-extrabold text-fg-strong">{title}</div>
-			<div className="text-sm text-fg">{hint}</div>
+			<p className="text-lg font-extrabold text-fg-strong">{title}</p>
+			<p className="text-sm text-fg">{hint}</p>
 		</div>
 	)
 }

@@ -5,7 +5,7 @@ import { type MessageKey, t } from '@/common/i18n'
 import { openResolvedLink } from '@/common/utils/open-link'
 import type { ResolvedLink } from '@/common/utils/resolve-link'
 import { nowMs } from '@/common/utils/trusted-time'
-import { Modal, Spinner } from '@/components/ui'
+import { Button, Modal, Spinner } from '@/components/ui'
 import { useAuth } from '@/context/auth.context'
 import { useGeneralSetting } from '@/context/general-setting.context'
 import { useGetGifts } from '@/services/gifts/gifts.hook'
@@ -274,11 +274,13 @@ function GiftModalBody({
 					)}
 				</div>
 				{showBottom && (
-					<button
-						type="button"
+					<Button
+						color="brand"
+						size="lg"
+						fullWidth
 						disabled={claims.busy}
 						onClick={claimAllDone ? onClose : claimEvery}
-						className="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand hover:bg-brand-hover text-base font-extrabold text-on-brand transition-ui mt-3 focus-visible:focus-ring disabled:cursor-default disabled:opacity-45 min-[1056px]:mt-4 min-[1056px]:h-13.5 min-[1056px]:text-lg"
+						className="gap-2 mt-3 text-base font-extrabold min-[1056px]:mt-4 min-[1056px]:h-13.5 min-[1056px]:text-lg"
 					>
 						{claims.batchPending && (
 							<Spinner size="md" tone="image" aria-hidden="true" />
@@ -290,7 +292,7 @@ function GiftModalBody({
 										count: formatCount(counts.available),
 									})}
 						</span>
-					</button>
+					</Button>
 				)}
 			</div>
 			<GiftPanel title={copy.title} lines={copy.lines} onClose={onClose} />
