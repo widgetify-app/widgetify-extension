@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Analytics from '@/analytics'
 import { t } from '@/common/i18n'
-import { showToast } from '@/common/toast'
+import { playNativeToastSound, showToast } from '@/common/toast'
 import { callEvent } from '@/common/utils/call-event'
-import { playAlarm } from '@/common/utils/play-alarm'
 import { translateError } from '@/common/utils/translate-error'
 import { AvatarComponent, Button, Chip, ScrollRow } from '@/components/ui'
 import { cn } from '@/common/utils/cn'
@@ -66,7 +65,7 @@ export function ActivityComposer({
 				...(color && { color }),
 			})
 			Analytics.event('friends_activity_posted')
-			playAlarm('done_todo')
+			playNativeToastSound('success')
 			callEvent('closeAllDropdowns')
 			onPublished()
 		} catch (error) {
