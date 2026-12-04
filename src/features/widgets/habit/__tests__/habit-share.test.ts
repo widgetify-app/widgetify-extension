@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { type Habit, HabitComparison } from '@/services/habit/habit.interface'
 import { shiftDay } from '../utils/habit-calendar'
-import { habitShareData } from '../utils/habit-share'
+import { type HabitShareData, habitNickname, habitShareData } from '../utils/habit-share'
 
 const TODAY = '2026-11-14'
 
@@ -26,6 +26,52 @@ function habit(
 		...overrides,
 	} as Habit
 }
+
+function month(
+	doneThisMonth: number,
+	daysSoFar: number,
+	bestStreak = Math.min(doneThisMonth, 3)
+): HabitShareData {
+	return {
+		month: [],
+		levels: [],
+		monthLabel: '',
+		monthName: '',
+		isCurrentMonth: true,
+		doneThisMonth,
+		daysSoFar,
+		streak: 0,
+		bestStreak,
+		goldenDay: null,
+	}
+}
+
+describe('habitNickname', () => {
+	it('gives no nickname to a month with nothing done', () => {
+		expect(habitNickname(month(0, 20))).toBeNull()
+	})
+
+	it('waits for five days before judging the month', () => {
+		expect(habitNickname(month(4, 4, 4))).toBe('justStarted')
+	})
+
+	it('rewards a full month of at least a week', () => {
+		expect(habitNickname(month(7, 7, 7))).toBe('nonStop')
+		expect(habitNickname(month(6, 6, 6))).not.toBe('nonStop')
+	})
+
+	it('rewards a run of two weeks before the share of days', () => {
+		expect(habitNickname(month(15, 25, 14))).toBe('marathon')
+	})
+
+	it('names the month by its share of done days', () => {
+		expect(habitNickname(month(16, 20))).toBe('steady')
+		expect(habitNickname(month(12, 20))).toBe('hardWorking')
+		expect(habitNickname(month(8, 20))).toBe('persistent')
+		expect(habitNickname(month(4, 20))).toBe('sometimes')
+		expect(habitNickname(month(3, 20))).toBe('warmingUp')
+	})
+})
 
 describe('habitShareData', () => {
 	it('exports the preceding Jalali month with its own end-of-month streak', () => {
@@ -134,6 +180,22 @@ describe('habitShareData', () => {
 
 		expect(tied.goldenDay).toBeNull()
 		expect(few.goldenDay).toBeNull()
+	})
+
+	it('grades each day by the logged amount, like the detail chart', () => {
+		const data = habitShareData(
+			habit([
+				[0, 6, true],
+				[1, 4, true],
+				[2, 2, false],
+				[3, 1, false],
+				[5, 0, true],
+			]),
+			TODAY
+		)
+
+		expect(data.levels.slice(17, 23)).toEqual([3, 0, 1, 2, 3, 4])
+		expect(data.levels.slice(23)).toEqual([0, 0, 0, 0, 0, 0, 0])
 	})
 
 	it('marks only days that met the target or were flagged done', () => {

@@ -36,10 +36,17 @@ const CONTENT_TOP = 96
 export const SHARE_CENTER_X = SHARE_WIDTH / 2
 
 const OUTPUT_SCALE = 2.5
-const FONT_STACK = 'Vazir, Tahoma, Arial, sans-serif'
-const EMOJI_STACK =
-	'"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'
-const FONT_WEIGHTS = [400, 500, 700, 800, 900]
+const SHARE_FAMILY = 'Widgetify Share Liana'
+const FONT_STACK = `"${SHARE_FAMILY}", Vazir, Tahoma, Arial, sans-serif`
+const LIANA_URL = 'https://cdn.widgetapp.ir/fonts/liana/Liana-{name}.woff2'
+const LIANA_WEIGHTS: [number, string][] = [
+	[400, 'Regular'],
+	[500, 'Medium'],
+	[700, 'Bold'],
+	[800, 'ExtraBold'],
+	[900, 'Black'],
+]
+let lianaFaces: Promise<unknown> | null = null
 const POSTER_GLOW = { centerY: 134, radius: 560 }
 const TITLE = { centerY: 22, size: 34 }
 const FOOTER = { centerY: 522, edge: 24, logo: 20, gap: 8, size: 13 }
@@ -50,13 +57,29 @@ export function shareFont(weight: number, size: number): string {
 	return `${weight} ${size}px ${FONT_STACK}`
 }
 
-export function shareEmojiFont(size: number): string {
-	return `${size}px ${EMOJI_STACK}`
+function loadLiana() {
+	return Promise.all(
+		LIANA_WEIGHTS.map(async ([weight, name]) => {
+			const face = new FontFace(
+				SHARE_FAMILY,
+				`url(${LIANA_URL.replace('{name}', name)}) format("woff2")`,
+				{ weight: String(weight) }
+			)
+
+			document.fonts.add(await face.load())
+		})
+	)
 }
 
 export async function loadShareFonts() {
+	lianaFaces ??= loadLiana().catch(() => {
+		lianaFaces = null
+	})
+	await lianaFaces
 	await Promise.all(
-		FONT_WEIGHTS.map((weight) => document.fonts.load(shareFont(weight, 16)))
+		LIANA_WEIGHTS.map(([weight]) =>
+			document.fonts.load(shareFont(weight, 16)).catch(() => [])
+		)
 	)
 }
 
@@ -225,7 +248,7 @@ export function drawDivider(
 	ctx.restore()
 }
 
-export interface RankRow {
+interface RankRow {
 	rank: number
 	value: string
 	label: string
@@ -283,10 +306,18 @@ export function drawRanks(
 	})
 }
 
-export async function drawShareFooter(ctx: CanvasRenderingContext2D) {
+export function fillShareBackground(ctx: CanvasRenderingContext2D, color: string) {
+	ctx.fillStyle = color
+	ctx.fillRect(0, -CONTENT_TOP, SHARE_WIDTH, STORY_HEIGHT)
+}
+
+export async function drawShareFooter(
+	ctx: CanvasRenderingContext2D,
+	centerY = FOOTER.centerY
+) {
 	const logo = await loadImage(logoImage)
 	const logoLeft = SHARE_WIDTH - FOOTER.edge - FOOTER.logo
-	const logoTop = FOOTER.centerY - FOOTER.logo / 2
+	const logoTop = centerY - FOOTER.logo / 2
 
 	ctx.save()
 	drawRoundedRect(ctx, logoLeft, logoTop, FOOTER.logo, FOOTER.logo, 6)
@@ -294,23 +325,17 @@ export async function drawShareFooter(ctx: CanvasRenderingContext2D) {
 	ctx.drawImage(logo, logoLeft, logoTop, FOOTER.logo, FOOTER.logo)
 	ctx.restore()
 
-	drawShareText(
-		ctx,
-		t('widgets.canvas.shareBrand'),
-		logoLeft - FOOTER.gap,
-		FOOTER.centerY,
-		{
-			weight: 800,
-			size: FOOTER.size,
-			color: SHARE_LIGHT_INK,
-			align: 'right',
-		}
-	)
+	drawShareText(ctx, t('widgets.canvas.shareBrand'), logoLeft - FOOTER.gap, centerY, {
+		weight: 800,
+		size: FOOTER.size,
+		color: SHARE_LIGHT_INK,
+		align: 'right',
+	})
 
 	ctx.save()
 	ctx.direction = 'ltr'
 	ctx.globalAlpha = 0.7
-	drawShareText(ctx, SHARE_URL, FOOTER.edge, FOOTER.centerY, {
+	drawShareText(ctx, SHARE_URL, FOOTER.edge, centerY, {
 		weight: 700,
 		size: FOOTER.size,
 		color: SHARE_LIGHT_INK,

@@ -2,7 +2,7 @@ import { type Habit, HabitComparison } from '@/services/habit/habit.interface'
 import { dayKey } from './habit-week'
 import { computeHabitStats } from './habit-stats'
 
-type HabitLevel = 0 | 1 | 2 | 3 | 4
+export type HabitLevel = 0 | 1 | 2 | 3 | 4
 
 interface Mark {
 	value: number

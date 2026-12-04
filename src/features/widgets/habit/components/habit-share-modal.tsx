@@ -3,6 +3,7 @@ import jalaliMoment from 'jalali-moment'
 import Analytics from '@/analytics'
 import { getCurrentDate } from '@/common/utils/date-events'
 import { Button, Modal, Spinner } from '@/components/ui'
+import { useAuth } from '@/context/auth.context'
 import { useGeneralSetting } from '@/context/general-setting.context'
 import { WidgetError } from '@/features/widgets/components/widget-error'
 import { useShareCanvas } from '@/features/widgets/hooks/use-share-canvas'
@@ -26,6 +27,8 @@ interface HabitShareModalProps {
 
 export function HabitShareModal({ isOpen, onClose, habit, color }: HabitShareModalProps) {
 	const { selected_timezone: timezone } = useGeneralSetting()
+	const { user } = useAuth()
+	const handle = user?.username
 	const [isCopying, setIsCopying] = useState(false)
 	const [monthsBack, setMonthsBack] = useState(0)
 	const todayKey = toIsoDateKey(getCurrentDate(timezone.value))
@@ -50,12 +53,13 @@ export function HabitShareModal({ isOpen, onClose, habit, color }: HabitShareMod
 	const render = useCallback(
 		(canvas: HTMLCanvasElement) =>
 			renderHabitShareCanvas(canvas, {
-				title: habit.title,
-				emoji: habit.emoji,
 				color,
 				data: habitShareData(habit, todayKey, monthsBack),
+				title: habit.title,
+				emoji: habit.emoji,
+				handle,
 			}),
-		[habit, color, todayKey, monthsBack]
+		[habit, color, todayKey, monthsBack, handle]
 	)
 	const { image, previewRef, failed, retry } = useShareCanvas(render, isOpen)
 	const isReady = Boolean(image)
