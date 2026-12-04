@@ -6,17 +6,17 @@ import { GiftsSection } from './components/gifts-section'
 
 export const RewardsTab = () => {
 	const { user } = useAuth()
-	const { data } = useGetReferrals({
-		enabled: user?.phone !== null || (user?.email !== null && user?.verified),
-	})
-
-	const code = data?.code || ''
+	const canInvite = user?.phone !== null || (user?.email !== null && user?.verified)
+	const { data, isLoading } = useGetReferrals({ enabled: canInvite })
 
 	return (
 		<div className="flex flex-col h-full gap-4 *:shrink-0">
 			<GiftsSection />
 			<RequireVerification mode="preview">
-				<ReferralCodeSection code={code} />
+				<ReferralCodeSection
+					code={data?.code}
+					loading={isLoading || !canInvite}
+				/>
 			</RequireVerification>
 		</div>
 	)

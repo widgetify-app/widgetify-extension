@@ -127,10 +127,9 @@ export const setting = {
 	'setting.profileHeader.userFallback': 'کاربر',
 	'setting.profileHeader.uploadFromDevice': 'بارگذاری از دستگاه',
 	'setting.profileHeader.pickFromGallery': 'انتخاب از گالری',
-	'setting.referral.copiedToast': 'کد دعوت کپی شد',
+	'setting.referral.title': 'کد دعوت',
+	'setting.referral.copied': 'کپی شد',
 	'setting.referral.copyError': 'نتونستیم کد رو کپی کنیم',
-	'setting.referral.yourCodeTitle': 'کد دعوتت',
-	'setting.referral.codeLabel': 'کد دعوت',
 	'setting.referral.copyButton': 'کپی کد',
 	'setting.referral.shareHint':
 		'با فرستادن این کد برای دوستات، هم خودت و هم دوستت ویج‌کوین میگیرید',
