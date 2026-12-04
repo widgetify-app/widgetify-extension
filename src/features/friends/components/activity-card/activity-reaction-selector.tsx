@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { t } from '@/common/i18n'
-import { showToast } from '@/common/toast'
+import { playNativeToastSound, showToast } from '@/common/toast'
 import { callEvent } from '@/common/utils/call-event'
 import { cn } from '@/common/utils/cn'
-import { playAlarm } from '@/common/utils/play-alarm'
 import { translateError } from '@/common/utils/translate-error'
 import { Dropdown } from '@/components/ui'
 import { safeAwait } from '@/services/api'
@@ -55,7 +54,7 @@ export function ActivityReactionSelector({
 			return
 		}
 		setSelectedReaction(reactionKey)
-		playAlarm('reaction')
+		playNativeToastSound('info')
 		callEvent('closeAllDropdowns')
 	}
 
