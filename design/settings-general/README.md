@@ -12,7 +12,7 @@ The «عمومی» tab of the settings dialog (`src/features/setting/general/gen
 
 ## Notes
 
-- The push switch card stays. It only exists for a signed in user on Chrome or Edge, so every option must also look complete without it.
+- The push switch moved to the notifications tab (`design/notification-settings/`), so «رفتار» holds only lite mode.
 - City keeps opening the city modal and the time zone keeps its `SelectBox`; only their layout changes.
 - Rows are 56px or taller. Cards use `surface-2` with a `surface-3` border and `rounded-2xl`, no shadow. Nothing overlaps content, so no glass check beyond the normal tab.
 - Copy is a draft until approved: the shortened lite mode hint and the push hint. The «جدید» badge next to storage is dropped in the board.

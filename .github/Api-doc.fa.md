@@ -97,8 +97,10 @@
 | `POST /v2/notifications/read` | بله | `{ ids: string[] }` | |
 | `POST /v2/notifications/surfaces/{id}/dismiss` | بله | | |
 | `POST /v2/notifications/surfaces/dismiss` | بله | `{ ids: string[] }` (۱ تا ۱۰۰) | `{ data: { dismissed } }`، برای «خواندن همه» |
-| `GET /v2/notifications/preferences` | بله | | `{ data: { pushEnabled, mutedKinds, quietFrom, quietTo } }`، افزونه `pushEnabled` را می‌خواند (`src/services/push/push-preferences.hook.ts`) |
-| `PATCH /v2/notifications/preferences` | بله | `{ pushEnabled: boolean }` | همان شکل |
+| `GET /v2/notifications/preferences` | بله | | `{ data: { pushEnabled, mutedKinds, quietFrom, quietTo } }`، افزونه `pushEnabled` را می‌خواند (`src/services/push/push-preferences.hook.ts`) و تب تنظیمات اعلان‌ها همه‌ی شکل را (`src/services/notification-settings/notification-preferences.hook.ts`) |
+| `PATCH /v2/notifications/preferences` | بله | هر کدام از `{ pushEnabled, mutedKinds, quietFrom, quietTo }` (`quietFrom`/`quietTo` به شکل `HH:mm` یا `null`) | همان شکل |
+| `GET /v2/notifications/reminders` | بله | | `{ data: { items: [{ kind, enabled, time, tz }] } }`، تب ردیف `mood.daily` را می‌خواند (`src/services/notification-settings/reminders.hook.ts`) |
+| `PUT /v2/notifications/reminders/{kind}` | بله | `{ enabled?: boolean, time?: 'HH:mm' }` | |
 | `PUT /v2/push/subscriptions` | بله | `{ installationId, token, platform: 'EXTENSION', appVersion }` | توکن وب فایربیس همین مرورگر |
 | `DELETE /v2/push/subscriptions/{installationId}` | بله | | |
 

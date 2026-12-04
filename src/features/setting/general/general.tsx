@@ -5,7 +5,6 @@ import { TimezoneSettings } from './components/timezone-settings'
 import { StorageUsage } from './components/storage-usage'
 import { useGeneralSetting } from '@/context/general-setting.context'
 import Analytics from '@/analytics'
-import { PushSetting } from '@/features/push/push-setting'
 
 export function GeneralSettingTab() {
 	const { isOptimalMode, updateSetting } = useGeneralSetting()
@@ -32,7 +31,6 @@ export function GeneralSettingTab() {
 						onToggle={toggleOptimal}
 					/>
 				</SettingRow>
-				<PushSetting />
 			</SettingsGroup>
 			<StorageUsage />
 		</div>

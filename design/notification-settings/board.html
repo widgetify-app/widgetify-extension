@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنظیمات اعلان‌ها</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;900&display=swap">
+<style>
+:root {
+  --ink: 70, 70, 71;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --fg-strong: #464647;
+  --fg: rgba(var(--ink), .9);
+  --fg-muted: rgba(var(--ink), .7);
+  --fg-faint: rgba(var(--ink), .5);
+  --fill: rgba(var(--ink), .05);
+  --fill-2: rgba(var(--ink), .1);
+  --fill-3: rgba(var(--ink), .2);
+  --line: rgba(var(--ink), .15);
+  --brand: #536dfe;
+  --brand-fill: rgba(83, 109, 254, .1);
+  --stage: #aebbd6;
+  --board: #eef1f6;
+  --font: "Vazirmatn", "Vazir", Tahoma, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);font-family:var(--font);color:var(--fg-strong);padding:32px;display:flex;flex-direction:column;gap:40px}
+h1{margin:0;font-size:18px;font-weight:700}
+h2{margin:0 0 4px;font-size:14px;font-weight:700}
+.note{margin:0 0 12px;font-size:12px;line-height:1.7;color:var(--fg-muted);max-width:760px}
+.row-of{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.stage{background:var(--stage);border-radius:24px;padding:24px}
+.page{width:560px;max-width:100%;background:var(--surface);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.page.small{width:420px}
+.head{display:flex;flex-direction:column;gap:2px;padding-bottom:4px}
+.head b{font-size:18px;font-weight:700}
+.head span{font-size:12px;color:var(--fg-muted)}
+.card{background:var(--surface-2);border:1px solid var(--surface-3);border-radius:16px;overflow:hidden}
+.group{font-size:12px;font-weight:700;color:var(--fg-muted);padding:0 4px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.r{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px}
+.r .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.r .lbl{font-size:14px;font-weight:500;line-height:1.4}
+.r .hint{font-size:12px;font-weight:300;color:var(--fg-muted);line-height:1.6}
+.r .range{font-size:12px;font-weight:300;color:var(--fg-muted)}
+.toggle{width:44px;height:24px;border-radius:9999px;background:var(--brand);position:relative;flex-shrink:0}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:9999px;background:#fff}
+.toggle.off{background:var(--fill-3)}
+.toggle.off::after{left:auto;right:2px}
+.toggle.dim{opacity:.5}
+.sk{background:var(--fill-2);border-radius:9999px}
+.btn{height:32px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:var(--fg-strong)}
+.small-note{font-size:12px;color:var(--fg-muted);padding:0 4px;line-height:1.7}
+.tabs{display:flex;flex-direction:column;gap:4px;width:180px;flex-shrink:0}
+.tab{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9999px;font-size:13px;color:var(--fg-muted)}
+.tab.on{background:var(--brand-fill);color:var(--brand);font-weight:600}
+.tab svg{width:20px;height:20px}
+.gtitle{font-size:12px;color:var(--fg-faint);padding:0 14px 6px}
+.wide{width:820px;display:flex;flex-direction:row;gap:16px}
+.wide .page{padding:0;width:auto;flex:1}
+</style>
+</head>
+<body>
+
+<header>
+<h1>تنظیمات اعلان‌ها · تایید شده</h1>
+<p class="note">یه تب تازه به اسم «اعلان‌ها» توی گروه «تنظیمات»، کنار «عمومی». گزینه‌ها همون گزینه‌های نسخه‌ی موبایلن (پوش، یادآوری روزانه، مناسبت‌ها، ساعت سکوت) به‌اضافه‌ی صدای اعلان جزیره‌ای. زبان طراحی همون گزینه‌ی الفِ تب عمومیه: گروه با عنوان کوچک، ردیف بدون خط، کلید سمت چپ. کارت گرادیانی موبایل اینجا نمیاد چون تنظیمات افزونه همه ردیفن. متن‌ها از موبایل اومدن، متن‌های تازه پیش‌نویس‌اند</p>
+</header>
+
+<section>
+<h2>۱ · جای تب توی منوی تنظیمات</h2>
+<p class="note">بعد از «عمومی» و قبل از «حریم خصوصی»، با آیکن زنگوله‌ای که الان توی نوار اعلان‌ها هست. ردیف «اعلان‌ها روی این مرورگر» از تب عمومی برمی‌داره و میاد اینجا، پس گروه «رفتار» توی عمومی فقط حالت بهینه رو داره</p>
+<div class="stage"><div class="page wide">
+<div class="tabs">
+<div class="gtitle">تنظیمات</div>
+<div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>عمومی</div>
+<div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>اعلان‌ها</div>
+<div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>حریم خصوصی</div>
+<div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>ظاهر</div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px;padding:8px 0">
+<div class="head" style="border-bottom:1px solid var(--surface-3);padding-bottom:12px"><b>اعلان‌ها</b><span>چی بیاد، کی بیاد و با صدا یا بی‌صدا</span></div>
+<div class="small-note">محتوای تب، تصویر ۲ رو ببین</div>
+</div>
+</div></div>
+</section>
+
+<section>
+<h2>۲ · کاربر واردشده، کروم یا اج (همه‌ی گزینه‌ها)</h2>
+<p class="note">سه گروه. «روی این مرورگر» چیزهاییه که فقط به همین مرورگر ربط داره: پوش (همون کلید فعلی، بدون تغییر رفتار) و صدای اعلان جزیره‌ای که توی حافظه‌ی خود افزونه ذخیره میشه. «چی برات بیاد» و «ساعت سکوت» تنظیم‌های حسابن و روی همه‌ی دستگاه‌ها یکی‌ان، درست مثل موبایل. وقتی ساعت سکوت روشنه، بازه زیر عنوانش میاد</p>
+<div class="row-of">
+<div class="stage"><div class="page">
+<div class="head"><b>اعلان‌ها</b><span>چی بیاد، کی بیاد و با صدا یا بی‌صدا</span></div>
+<div class="stack">
+<div class="group">روی این مرورگر</div>
+<div class="card">
+<div class="r"><div class="txt"><span class="lbl">اعلان‌ها روی این مرورگر</span><span class="hint">مناسبت‌ها و یادآوری‌ها رو همون لحظه می‌گیری</span></div><span class="toggle"></span></div>
+<div class="r"><div class="txt"><span class="lbl">صدای اعلان</span><span class="hint">وقتی یه اعلان تازه بالای صفحه میاد، یه صدای کوتاه پخش میشه</span></div><span class="toggle"></span></div>
+</div>
+</div>
+<div class="stack">
+<div class="group">چی برات بیاد</div>
+<div class="card">
+<div class="r"><div class="txt"><span class="lbl">حالت امروز رو ثبت کن</span><span class="hint">هر روز یه یادآوری کوتاه</span></div><span class="toggle off"></span></div>
+<div class="r"><div class="txt"><span class="lbl">مناسبت‌های روزانه</span><span class="hint">مناسبت‌های هر روز رو برات می‌فرستیم</span></div><span class="toggle"></span></div>
+</div>
+</div>
+<div class="stack">
+<div class="group">ساعت سکوت</div>
+<div class="card">
+<div class="r"><div class="txt"><span class="lbl">اعلانی نمیاد</span><span class="range">از ۲۳:۰۰ تا ۷:۰۰</span></div><span class="toggle"></span></div>
+</div>
+</div>
+</div></div>
+</div>
+</section>
+
+<section>
+<h2>۳ · حالت‌های دیگه</h2>
+<p class="note">الف: وارد نشده یا فایرفاکس (بدون پوش). تنظیم‌های حساب بدون ورود معنی ندارن، پس فقط صدای اعلان می‌مونه و یه خط کوتاه که برای بقیه باید وارد بشی. ب: در حال گرفتن تنظیم‌ها از سرور، اسکلت جای کلیدها. ج: سرور جواب نداد، یه ردیف با دکمه‌ی «دوباره»، صدای اعلان همچنان کار می‌کنه</p>
+<div class="row-of">
+<div class="stage"><div class="page small">
+<div class="group" style="color:var(--fg-strong)">الف · وارد نشده</div>
+<div class="stack">
+<div class="group">روی این مرورگر</div>
+<div class="card">
+<div class="r"><div class="txt"><span class="lbl">صدای اعلان</span><span class="hint">وقتی یه اعلان تازه بالای صفحه میاد، یه صدای کوتاه پخش میشه</span></div><span class="toggle off"></span></div>
+</div>
+</div>
+<div class="small-note">برای یادآوری، مناسبت‌ها و ساعت سکوت وارد حسابت شو</div>
+</div></div>
+
+<div class="stage"><div class="page small">
+<div class="group" style="color:var(--fg-strong)">ب · در حال بارگذاری</div>
+<div class="stack">
+<div class="group">چی برات بیاد</div>
+<div class="card">
+<div class="r"><div class="txt"><span class="sk" style="width:120px;height:12px"></span><span class="sk" style="width:180px;height:10px;margin-top:6px"></span></div><span class="sk" style="width:44px;height:24px"></span></div>
+<div class="r"><div class="txt"><span class="sk" style="width:100px;height:12px"></span><span class="sk" style="width:160px;height:10px;margin-top:6px"></span></div><span class="sk" style="width:44px;height:24px"></span></div>
+</div>
+</div>
+</div></div>
+
+<div class="stage"><div class="page small">
+<div class="group" style="color:var(--fg-strong)">ج · خطا</div>
+<div class="card">
+<div class="r"><div class="txt"><span class="hint" style="font-size:13px">نتونستیم تنظیم‌ها رو بیاریم</span></div><button class="btn">دوباره</button></div>
+</div>
+</div></div>
+</div>
+</section>
+
+<section>
+<h2>یادداشت‌ها</h2>
+<p class="note">همه‌ی ردیف‌ها از SettingsGroup و SettingRow و ToggleSwitch خود افزونه ساخته میشن، بدون جزء تازه. تغییر هر کلید سرور فورا نشون داده میشه و اگه ذخیره نشد برمی‌گرده با پیام «ذخیره نشد، دوباره امتحان کن». ساعت سکوت مثل موبایل فقط روشن و خاموشه و بازه‌ی پیش‌فرض ۲۳ تا ۷ رو می‌فرسته؛ انتخاب ساعت دلخواه توی موبایل هم نیست. یادآوری «حالت امروز» توی موبایل برای ثبت حال روزه که افزونه نداره؛ اگه نمی‌خوای اینجا باشه بگو تا ردیفش حذف بشه</p>
+</section>
+
+</body>
+</html>
