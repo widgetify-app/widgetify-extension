@@ -12,7 +12,7 @@ The corner card, the modal and the settings section for gifts (Gift and Incentiv
 | `components/gift-row.tsx`, `gift-reward.tsx`, `gift-tab-list.tsx`, `gift-panel.tsx`, `gift-list-states.tsx` | Parts of the modal |
 | `hooks/use-gift-card-state.ts` | Inbox + dismissals + open modals → does the card show |
 | `utils/gift-card-store.ts` | One store per page: the device-only list of closed gifts (`giftsDismissed`) and whether the card was shown |
-| `hooks/use-gift-claims.ts` | One claim or Claim All at a time, with analytics; never retries by itself |
+| `hooks/use-gift-claims.ts` | One claim or Claim All at a time, with analytics; never retries by itself. A claim that succeeds (or one of Claim All) plays the synthesized success sound once (`playNativeToastSound('success')`, Web Audio, no file) |
 | `hooks/use-gifts-section.ts` | Everything the settings section shows and does, with toasts |
 | `utils/` | Pure rules, each tested in `__tests__/` |
 
