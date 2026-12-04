@@ -97,8 +97,10 @@ Source: `src/services/user`, `src/services/extension`, `src/services/profile`, `
 | `POST /v2/notifications/read` | yes | `{ ids: string[] }` | |
 | `POST /v2/notifications/surfaces/{id}/dismiss` | yes | | |
 | `POST /v2/notifications/surfaces/dismiss` | yes | `{ ids: string[] }` (1 to 100) | `{ data: { dismissed } }`, used by «mark all as read» |
-| `GET /v2/notifications/preferences` | yes | | `{ data: { pushEnabled, mutedKinds, quietFrom, quietTo } }`, the extension reads `pushEnabled` (`src/services/push/push-preferences.hook.ts`) |
-| `PATCH /v2/notifications/preferences` | yes | `{ pushEnabled: boolean }` | the same shape |
+| `GET /v2/notifications/preferences` | yes | | `{ data: { pushEnabled, mutedKinds, quietFrom, quietTo } }`, the extension reads `pushEnabled` (`src/services/push/push-preferences.hook.ts`) and the whole shape for the notifications settings tab (`src/services/notification-settings/notification-preferences.hook.ts`) |
+| `PATCH /v2/notifications/preferences` | yes | any of `{ pushEnabled, mutedKinds, quietFrom, quietTo }` (`quietFrom`/`quietTo` as `HH:mm` or `null`) | the same shape |
+| `GET /v2/notifications/reminders` | yes | | `{ data: { items: [{ kind, enabled, time, tz }] } }`, the tab reads the `mood.daily` row (`src/services/notification-settings/reminders.hook.ts`) |
+| `PUT /v2/notifications/reminders/{kind}` | yes | `{ enabled?: boolean, time?: 'HH:mm' }` | |
 | `PUT /v2/push/subscriptions` | yes | `{ installationId, token, platform: 'EXTENSION', appVersion }` | the Firebase web token of this browser |
 | `DELETE /v2/push/subscriptions/{installationId}` | yes | | |
 
