@@ -136,10 +136,6 @@ export const setting = {
 		'با فرستادن این کد برای دوستات، هم خودت و هم دوستت ویج‌کوین میگیرید',
 	'setting.rewards.verifyRequiredHint': 'برای دیدن این بخش اول حسابت رو تایید کن',
 	'setting.rewards.verifyAccount': 'تأیید حساب',
-	'setting.rewards.tasksTitle': 'ماموریت‌ها',
-	'setting.rewards.coinLabel': 'ویج‌کوین',
-	'setting.rewards.emptyTitle': 'فعلا ماموریتی نیست',
-	'setting.rewards.emptyHint': 'به‌زودی ماموریت‌های تازه میان',
 	'setting.vipBanner.title': 'فراتر از یک تب ساده؛ با نسخه پرو',
 	'setting.vipBanner.body':
 		'والپیپرهای ویدیویی، ابعاد و مدل‌های اختصاصی ویجت‌ها و امکانات ویژه گالری',

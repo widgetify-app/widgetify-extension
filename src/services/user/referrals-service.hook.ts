@@ -14,21 +14,8 @@ interface UserReferrals {
 	totalCount: number
 }
 
-export interface Task {
-	task: string
-	reward_coin: string
-	isDone: boolean
-	icon: string
-	button?: {
-		label: string
-		type: 'link'
-		url: string
-	}
-}
-
 interface ReferralsResponse extends UserReferrals {
 	code: string
-	tasks: Task[]
 }
 
 interface GetReferralsParams {
