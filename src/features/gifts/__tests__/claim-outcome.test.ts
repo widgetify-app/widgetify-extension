@@ -8,6 +8,7 @@ import type {
 } from '@/services/gifts/gifts.interface'
 import {
 	describeClaims,
+	isNewClaim,
 	refusalChipText,
 	rowViewOf,
 	summarizeClaimAll,
@@ -323,5 +324,14 @@ describe('describeClaims', () => {
 
 	it('says nothing for nothing', () => {
 		expect(describeClaims([], items, false)).toEqual([])
+	})
+})
+
+describe('isNewClaim', () => {
+	it('is true only for a grant made by this claim', () => {
+		expect(isNewClaim('CLAIMED')).toBe(true)
+		expect(isNewClaim('ALREADY_CLAIMED')).toBe(false)
+		expect(isNewClaim('RETRY_LATER')).toBe(false)
+		expect(isNewClaim('LIMIT_REACHED')).toBe(false)
 	})
 })

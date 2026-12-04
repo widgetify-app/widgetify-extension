@@ -4,10 +4,7 @@ import { playNativeToastSound } from '@/common/toast'
 import { useClaimAllGifts, useClaimGift } from '@/services/gifts/gifts.hook'
 import type { GiftClaimResult } from '@/services/gifts/gifts.interface'
 import type { GiftSource } from '../types'
-
-function isClaimed(result: GiftClaimResult): boolean {
-	return result.status === 'CLAIMED' || result.status === 'ALREADY_CLAIMED'
-}
+import { isNewClaim } from '../utils/claim-outcome'
 
 function celebrate() {
 	playNativeToastSound('success')
@@ -36,7 +33,7 @@ export function useGiftClaims(source: GiftSource) {
 					retryLater(programId)
 				)
 
-				if (isClaimed(result)) {
+				if (isNewClaim(result.status)) {
 					celebrate()
 					Analytics.event('gifts_claimed', { source })
 				} else {
@@ -67,12 +64,12 @@ export function useGiftClaims(source: GiftSource) {
 					programIds.map(retryLater)
 				)
 
-				if (results.some(isClaimed)) celebrate()
+				if (results.some((entry) => isNewClaim(entry.status))) celebrate()
 
 				Analytics.event('gifts_claim_all', {
 					source,
 					total: results.length,
-					claimed: results.filter((entry) => entry.status === 'CLAIMED').length,
+					claimed: results.filter((entry) => isNewClaim(entry.status)).length,
 				})
 
 				return results

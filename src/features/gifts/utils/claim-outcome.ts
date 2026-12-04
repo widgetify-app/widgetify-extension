@@ -22,6 +22,10 @@ export type RowView =
 	| { kind: 'refused'; reason: RefusalReason }
 	| { kind: 'unavailable'; reason: 'LIMIT_REACHED' | 'ENDED' }
 
+export function isNewClaim(status: GiftClaimStatus): boolean {
+	return status === 'CLAIMED'
+}
+
 function isRefusal(status: GiftClaimStatus | undefined): status is RefusalReason {
 	return status === 'LIMIT_REACHED' || status === 'ENDED' || status === 'NOT_AVAILABLE'
 }
