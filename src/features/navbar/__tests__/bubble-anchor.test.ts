@@ -11,7 +11,7 @@ import {
 	TAIL_MIN_FROM_EDGE,
 } from '../utils/bubble-anchor'
 
-const BAR_TOP_GAP = 12
+const BAR_TOP_GAP = 6
 
 function openAnchor(
 	viewportWidth: number,

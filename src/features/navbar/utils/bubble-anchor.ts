@@ -8,7 +8,7 @@ const STACK_GAP = 10
 const GIFT_CARD_HEIGHT = 92
 const PROMO_BASE_HEIGHT = 132
 
-const TAIL_GAP = 12
+const TAIL_GAP = 6
 const PICTURE_MIN_HEIGHT = 64
 
 interface AnchorInput {

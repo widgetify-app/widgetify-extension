@@ -1,9 +1,10 @@
 import { Motion as motion } from '@/common/motion'
 
-const OUTLINE = 'M0 1 C8.5 1 10.9 5.6 14 12.5 Q17 19.4 20 12.5 C23.1 5.6 25.5 1 34 1'
-const FILL = 'M0 0 H34 V1 C25.5 1 23.1 5.6 20 12.5 Q17 19.4 14 12.5 C10.9 5.6 8.5 1 0 1 Z'
+const OUTLINE = 'M0 1 C7 1 9 4.6 11.5 10.3 Q14 16 16.5 10.3 C19 4.6 21 1 28 1'
+const FILL = 'M0 0 H28 V1 C21 1 19 4.6 16.5 10.3 Q14 16 11.5 10.3 C9 4.6 7 1 0 1 Z'
 
-const TAIL_WIDTH = 34
+const TAIL_WIDTH = 28
+const TAIL_HEIGHT = 16
 
 export function BubbleTail({ fromStart }: { fromStart: number }) {
 	return (
@@ -13,7 +14,7 @@ export function BubbleTail({ fromStart }: { fromStart: number }) {
 			animate={{ right: fromStart - TAIL_WIDTH / 2 }}
 			transition={{ type: 'spring', stiffness: 420, damping: 36 }}
 			className="absolute pointer-events-none"
-			style={{ top: 'calc(100% - 1px)', width: TAIL_WIDTH, height: 20 }}
+			style={{ top: 'calc(100% - 1px)', width: TAIL_WIDTH, height: TAIL_HEIGHT }}
 		>
 			<div
 				className="absolute inset-0 bg-glass-modal"
@@ -22,8 +23,8 @@ export function BubbleTail({ fromStart }: { fromStart: number }) {
 			<svg
 				aria-hidden="true"
 				width={TAIL_WIDTH}
-				height={20}
-				viewBox="0 0 34 20"
+				height={TAIL_HEIGHT}
+				viewBox="0 0 28 16"
 				fill="none"
 				className="absolute inset-0 bubble-tail-stroke"
 				strokeWidth={1}

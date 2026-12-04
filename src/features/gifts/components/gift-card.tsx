@@ -13,7 +13,7 @@ export function GiftCard({ title, hint, onOpen, onClose }: GiftCardProps) {
 	return (
 		<div
 			role="status"
-			className="relative border shadow-xl rounded-widget border-line bg-glass-modal transition-ui hover:border-fg-faint"
+			className="relative border shadow-xl rounded-widget border-line bg-glass-modal transition-ui hover:border-brand-muted"
 		>
 			<button
 				type="button"
