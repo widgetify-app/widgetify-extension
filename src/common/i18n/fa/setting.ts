@@ -188,6 +188,7 @@ export const setting = {
 	'setting.appearance.tabTitleHint':
 		'اسمی که روی تب مرورگرت میبینی، تا بین تب‌ها زود پیداش کنی',
 	'setting.tabManager.sectionsAria': 'بخش‌های تنظیمات',
+	'setting.tabManager.newBadge': 'جدید',
 	'setting.timezone.label': 'منطقه‌ی زمانی',
 	'setting.timezone.loadError': 'نتونستیم فهرست منطقه‌های زمانی رو بیاریم',
 	'setting.timezone.placeholder': 'انتخاب منطقه زمانی...',

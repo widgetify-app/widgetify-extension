@@ -17,6 +17,7 @@ import { RewardsTab } from './account/rewards/rewards'
 import { ConnectionPlatformsTab } from './components/connections-tab'
 import { VipTab } from './vip/vip'
 import { Icon } from '@/icons'
+import { FEATURE_INTRO_IDS } from '@/context/feature-intro.context'
 
 interface SettingModalProps {
 	isOpen: boolean
@@ -56,6 +57,7 @@ const tabs: TabItem[] = [
 				description: t('setting.tab.rewardsHint'),
 				needAuth: true,
 				icon: <Icon name="gift" size={20} />,
+				newIntro: FEATURE_INTRO_IDS.settingsTabRewards,
 				element: <RewardsTab />,
 			},
 		],
@@ -75,6 +77,7 @@ const tabs: TabItem[] = [
 				value: 'notifications',
 				description: t('setting.tab.notificationsHint'),
 				icon: <Icon name="notification" size={20} />,
+				newIntro: FEATURE_INTRO_IDS.settingsTabNotifications,
 				element: <NotificationsSettingTab />,
 			},
 			{

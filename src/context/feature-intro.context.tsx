@@ -13,9 +13,11 @@ import { addSeenIntro, normalizeSeenIntros } from './utils/feature-intros'
 
 export const FEATURE_INTRO_IDS = {
 	bookmarkGroupOpen: 'bookmark-group-open',
+	settingsTabNotifications: 'settings-tab-notifications',
+	settingsTabRewards: 'settings-tab-rewards',
 } as const
 
-type FeatureIntroId = (typeof FEATURE_INTRO_IDS)[keyof typeof FEATURE_INTRO_IDS]
+export type FeatureIntroId = (typeof FEATURE_INTRO_IDS)[keyof typeof FEATURE_INTRO_IDS]
 
 interface FeatureIntroStore {
 	load: () => Promise<string[]>
@@ -64,18 +66,37 @@ export function FeatureIntroProvider({ children }: { children: ReactNode }) {
 	)
 }
 
-export function useFeatureIntro(id: FeatureIntroId) {
+function useFeatureIntroContext() {
 	const context = useContext(FeatureIntroContext)
 	if (!context)
 		throw new Error('useFeatureIntro must be used within FeatureIntroProvider')
 
-	const { seen, markSeen } = context
+	return context
+}
+
+export function useFeatureIntro(id: FeatureIntroId) {
+	const { seen, markSeen } = useFeatureIntroContext()
 	const isUnseen = seen !== null && !seen.includes(id)
 
 	const dismiss = useCallback(() => {
 		Analytics.event('feature_intro_dismissed', { id })
 		markSeen(id)
 	}, [id, markSeen])
+
+	return { isUnseen, dismiss }
+}
+
+export function useFeatureIntros() {
+	const { seen, markSeen } = useFeatureIntroContext()
+
+	const isUnseen = (id: FeatureIntroId) => seen !== null && !seen.includes(id)
+
+	const dismiss = (id: FeatureIntroId) => {
+		if (!isUnseen(id)) return
+
+		Analytics.event('feature_intro_dismissed', { id })
+		markSeen(id)
+	}
 
 	return { isUnseen, dismiss }
 }

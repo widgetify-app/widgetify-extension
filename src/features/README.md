@@ -74,6 +74,7 @@ The «اعلان‌ها» tab (`setting/notifications/notifications.tsx`), with 
 
 - «روی این مرورگر» holds the push row and the island sound. The sound is `notificationSound` in `generalSettings` (on by default); `IslandNotification` plays `island_chime` only when it is on.
 - The other groups are account settings and show only for a signed in user: the `mood.daily` reminder (`/v2/notifications/reminders`), daily occasions (the `occasion.daily` kind in `mutedKinds`) and quiet hours (23:00 to 07:00, on or off). Each switch changes at once and rolls back with a toast if the server refuses. Requests: `services/notification-settings/`.
+- A settings tab with `newIntro` shows a «جدید» badge until the first click on it. The ids live in `FEATURE_INTRO_IDS` and the clicked ones are saved in `seenFeatureIntros` (event `feature_intro_dismissed`). «اعلان‌ها» and the rewards tab use it.
 - `setting/notifications/utils/notification-options.ts` is pure and tested in `setting/notifications/__tests__/`.
 - Events: `notification_sound_toggled`, `notification_reminder_toggled`, `notification_occasions_toggled`, `notification_quiet_toggled` (each with `on`), `notification_settings_save_failed`.
 
