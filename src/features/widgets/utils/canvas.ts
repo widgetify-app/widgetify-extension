@@ -38,20 +38,6 @@ function hexToRgb(hex: string) {
 	}
 }
 
-export function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
-	let result = text
-
-	while (result.length > 0 && ctx.measureText(result).width > maxWidth) {
-		result = result.slice(0, -1)
-	}
-
-	if (result !== text) {
-		return `${result.trim()}…`
-	}
-
-	return result
-}
-
 export async function copyCanvasToClipboard(
 	canvas: HTMLCanvasElement | null
 ): Promise<boolean> {
