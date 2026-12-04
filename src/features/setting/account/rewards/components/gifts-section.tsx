@@ -1,15 +1,8 @@
-import { useState } from 'react'
 import { ConfigKey } from '@/common/constants/config-keys'
 import { t } from '@/common/i18n'
 import { cn } from '@/common/utils/cn'
-import { Button } from '@/components/ui'
-import {
-	type EarlierRow,
-	formatCount,
-	GIFT_BOX,
-	type SectionCard,
-	useGiftsSection,
-} from '@/features/gifts/gifts'
+import { Button, EmptyState } from '@/components/ui'
+import { formatCount, type SectionCard, useGiftsSection } from '@/features/gifts/gifts'
 import { Icon } from '@/icons'
 
 function SectionHeader({ action }: { action?: React.ReactNode }) {
@@ -131,77 +124,6 @@ function CardTile({
 	)
 }
 
-function EarlierList({ rows }: { rows: EarlierRow[] }) {
-	const [open, setOpen] = useState(false)
-
-	return (
-		<div className="flex flex-col gap-1.5">
-			<button
-				type="button"
-				aria-expanded={open}
-				onClick={() => setOpen((current) => !current)}
-				className="flex items-center w-full gap-2 px-3.5 cursor-pointer h-10 rounded-xl bg-fill text-start focus-visible:focus-ring"
-			>
-				<img
-					src={GIFT_BOX.unavailable}
-					alt={t('gifts.section.earlierImageAlt')}
-					width={20}
-					height={20}
-					className="object-contain size-5 shrink-0"
-				/>
-				<span className="text-xs font-semibold text-fg">
-					{t('gifts.section.earlier', { count: formatCount(rows.length) })}
-				</span>
-				<span className="flex-1" />
-				<Icon
-					name={open ? 'chevronDown' : 'chevronLeft'}
-					size={16}
-					className="text-fg"
-				/>
-			</button>
-			{open && (
-				<div className="flex flex-col gap-1">
-					{rows.map((row) => (
-						<div
-							key={row.programId}
-							className={cn(
-								'flex h-10 items-center gap-2.5 rounded-xl px-3',
-								row.justClaimed ? 'bg-success-fill' : 'bg-fill'
-							)}
-						>
-							<img
-								src={row.boxSrc}
-								alt={
-									row.box === 'open'
-										? t('gifts.section.earlierOpenImageAlt')
-										: t('gifts.section.earlierImageAlt')
-								}
-								width={24}
-								height={24}
-								className="object-contain size-6 shrink-0"
-							/>
-							<span className="min-w-0 text-xs font-semibold truncate text-fg">
-								{row.title}
-							</span>
-							<span className="flex-1" />
-							<span className="inline-flex items-center gap-1.5 text-2xs text-fg whitespace-nowrap">
-								{row.justClaimed && (
-									<Icon
-										name="check"
-										size={14}
-										className="text-success"
-									/>
-								)}
-								{row.detail}
-							</span>
-						</div>
-					))}
-				</div>
-			)}
-		</div>
-	)
-}
-
 export function GiftsSection() {
 	const section = useGiftsSection()
 	const { model } = section
@@ -257,6 +179,23 @@ export function GiftsSection() {
 		)
 	}
 
+	if (section.status === 'empty') {
+		return (
+			<section
+				aria-label={t('gifts.section.title')}
+				className="flex flex-col gap-3"
+			>
+				<SectionHeader />
+				<EmptyState
+					icon="giftBox"
+					title={t('gifts.section.emptyTitle')}
+					description={t('gifts.list.emptyAvailableHint')}
+					className="py-8 border rounded-2xl border-surface-3 bg-surface-2"
+				/>
+			</section>
+		)
+	}
+
 	return (
 		<section aria-label={t('gifts.section.title')} className="flex flex-col gap-3">
 			<SectionHeader
@@ -277,21 +216,18 @@ export function GiftsSection() {
 					)
 				}
 			/>
-			{model.cards.length > 0 && (
-				<div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
-					{model.cards.map((card) => (
-						<CardTile
-							key={card.programId}
-							card={card}
-							busy={section.pendingId === card.programId}
-							locked={section.busy}
-							onOpen={() => section.open(card.programId)}
-							onClaim={() => section.claim(card.programId)}
-						/>
-					))}
-				</div>
-			)}
-			{model.earlier.length > 0 && <EarlierList rows={model.earlier} />}
+			<div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
+				{model.cards.map((card) => (
+					<CardTile
+						key={card.programId}
+						card={card}
+						busy={section.pendingId === card.programId}
+						locked={section.busy}
+						onOpen={() => section.open(card.programId)}
+						onClaim={() => section.claim(card.programId)}
+					/>
+				))}
+			</div>
 		</section>
 	)
 }

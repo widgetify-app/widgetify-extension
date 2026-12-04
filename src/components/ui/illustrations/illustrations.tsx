@@ -498,6 +498,44 @@ const arts = {
 			/>
 		</>
 	),
+	giftBox: (
+		<>
+			<Blob as="rect" x="13" y="31" width="38" height="23" rx="6" round={4} />
+			<Blob
+				as="rect"
+				tone="deep"
+				x="9"
+				y="23"
+				width="46"
+				height="11"
+				rx="5"
+				round={3}
+			/>
+			<rect
+				className="fill-on-brand"
+				opacity="0.85"
+				x="28.5"
+				y="23"
+				width="7"
+				height="31"
+			/>
+			<Blob
+				as="path"
+				tone="soft"
+				d="M32 22c-3-7-12-10-13.5-4.5C17 22.5 25 23 32 22Z"
+				round={2}
+			/>
+			<Blob
+				as="path"
+				tone="soft"
+				d="M32 22c3-7 12-10 13.5-4.5C47 22.5 39 23 32 22Z"
+				round={2}
+			/>
+			<Blob as="circle" tone="deep" cx="32" cy="21.5" r="3.6" round={2} />
+			<Shine cx={19} cy={42} rx={1.6} ry={4.4} />
+			<Shine cx={16} cy={27.5} rx={1.2} ry={2.4} rotate={70} />
+		</>
+	),
 	news: newspaper,
 	outlineNewspaper: newspaper,
 	users: (

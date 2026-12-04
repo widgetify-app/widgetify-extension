@@ -6,12 +6,11 @@ import { GiftModal } from './components/gift-modal'
 import { useGiftCardState } from './hooks/use-gift-card-state'
 import { useGiftDayRefresh } from './hooks/use-gift-day-refresh'
 
-export { GIFT_BOX } from './constants'
 export { useGiftBubble } from './hooks/use-gift-bubble'
 export { useGiftCardState } from './hooks/use-gift-card-state'
 export { useGiftsSection } from './hooks/use-gifts-section'
 export { formatCount } from './utils/reward-text'
-export type { EarlierRow, SectionCard } from './utils/section-model'
+export type { SectionCard } from './utils/section-model'
 
 export function GiftsHost() {
 	const { isAuthenticated } = useAuth()

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { showToast } from '@/common/toast'
 import { callEvent } from '@/common/utils/call-event'
-import { nowMs } from '@/common/utils/trusted-time'
 import { useAuth } from '@/context/auth.context'
 import { useGeneralSetting } from '@/context/general-setting.context'
 import { useGetGifts } from '@/services/gifts/gifts.hook'
@@ -30,13 +29,7 @@ export function useGiftsSection() {
 	const items = withSnapshots(liveItems, snapshots)
 	const phase = inboxPhase(data !== undefined, isError)
 	const permanentPro = user?.isVip === true && !user.vipExpiresAt
-	const model = buildSection(
-		items,
-		outcomes,
-		new Date(nowMs()),
-		timezone.value,
-		permanentPro
-	)
+	const model = buildSection(items, outcomes, timezone.value, permanentPro)
 
 	const status = !isAuthenticated
 		? 'hidden'
@@ -44,8 +37,8 @@ export function useGiftsSection() {
 			? 'loading'
 			: phase === 'failed'
 				? 'error'
-				: items.length === 0
-					? 'hidden'
+				: model.cards.length === 0
+					? 'empty'
 					: 'ready'
 
 	const record = (results: GiftClaimResult[]) => {

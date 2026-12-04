@@ -78,13 +78,6 @@ export const gifts = {
 	'gifts.toast.later': 'الان نشد، چند لحظه بعد دوباره امتحان کن',
 
 	'gifts.section.title': 'هدیه‌ها',
+	'gifts.section.emptyTitle': 'الان هدیه‌ای برای گرفتن نداری',
 	'gifts.section.open': 'باز کردن هدیه، {title}',
-	'gifts.section.earlier': '{count} هدیه‌ی قبلی',
-	'gifts.section.earlierClaimedToday': 'گرفتی امروز · {reward}',
-	'gifts.section.earlierClaimedOn': 'گرفتی {date} · {reward}',
-	'gifts.section.earlierClaimedTodayAgain': 'گرفتی امروز · {reward}، فردا دوباره',
-	'gifts.section.earlierFull': 'ظرفیتش پر شد',
-	'gifts.section.earlierEnded': 'مهلتش {date} تموم شد',
-	'gifts.section.earlierImageAlt': 'هدیه‌ای که دیگه قابل دریافت نیست',
-	'gifts.section.earlierOpenImageAlt': 'جعبه‌ی هدیه‌ی باز',
 } as const
