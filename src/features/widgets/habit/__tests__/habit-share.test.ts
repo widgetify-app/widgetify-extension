@@ -72,6 +72,70 @@ describe('habitShareData', () => {
 		expect(data.doneThisMonth).toBe(4)
 	})
 
+	it('names the month without the year', () => {
+		expect(habitShareData(habit([]), TODAY).monthName).toBe('آبان')
+		expect(habitShareData(habit([]), TODAY, 1).monthName).toBe('مهر')
+	})
+
+	it('finds the longest run of done days inside the month', () => {
+		const data = habitShareData(
+			habit([
+				[0, 4, true],
+				[2, 4, true],
+				[3, 4, true],
+				[4, 4, true],
+				[5, 4, true],
+				[30, 4, true],
+				[31, 4, true],
+				[32, 4, true],
+				[33, 4, true],
+				[34, 4, true],
+			]),
+			TODAY
+		)
+
+		expect(data.bestStreak).toBe(4)
+		expect(data.streak).toBe(1)
+	})
+
+	it('names the weekday with the most done days when it clearly leads', () => {
+		const data = habitShareData(
+			habit([
+				[0, 4, true],
+				[7, 4, true],
+				[14, 4, true],
+				[1, 4, true],
+			]),
+			TODAY
+		)
+
+		expect(data.goldenDay).toBe('شنبه')
+	})
+
+	it('names no weekday when it leads by a tie or by fewer than three days', () => {
+		const tied = habitShareData(
+			habit([
+				[0, 4, true],
+				[7, 4, true],
+				[14, 4, true],
+				[1, 4, true],
+				[8, 4, true],
+				[15, 4, true],
+			]),
+			TODAY
+		)
+		const few = habitShareData(
+			habit([
+				[0, 4, true],
+				[7, 4, true],
+			]),
+			TODAY
+		)
+
+		expect(tied.goldenDay).toBeNull()
+		expect(few.goldenDay).toBeNull()
+	})
+
 	it('marks only days that met the target or were flagged done', () => {
 		const data = habitShareData(
 			habit([

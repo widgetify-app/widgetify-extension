@@ -25,7 +25,7 @@ interface MoodShareModalProps {
 }
 
 export function MoodShareModal({ isOpen, onClose }: MoodShareModalProps) {
-	const { user, isAuthenticated } = useAuth()
+	const { isAuthenticated } = useAuth()
 	const [isCopying, setIsCopying] = useState(false)
 	const [monthsBack, setMonthsBack] = useState(0)
 	const [thisMonth] = useState(() => currentJalaliMonth(new Date()))
@@ -43,8 +43,6 @@ export function MoodShareModal({ isOpen, onClose }: MoodShareModalProps) {
 		setMonthsBack(monthsBack + step)
 	}
 
-	const name = user?.name
-	const avatar = user?.avatar || undefined
 	const render = useCallback(
 		async (canvas: HTMLCanvasElement) => {
 			if (!statsData) return
@@ -52,11 +50,9 @@ export function MoodShareModal({ isOpen, onClose }: MoodShareModalProps) {
 				stats: statsData,
 				year: period.year,
 				month: period.month,
-				userName: name,
-				userAvatar: avatar,
 			})
 		},
-		[statsData, period.year, period.month, name, avatar]
+		[statsData, period.year, period.month]
 	)
 	const canRender = Boolean(isAuthenticated && statsData && !isError)
 	const { image, previewRef, failed, retry } = useShareCanvas(

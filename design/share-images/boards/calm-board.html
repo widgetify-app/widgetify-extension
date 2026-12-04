@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تصویر اشتراک عادت و حال · نسخه‌ی آروم</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root {
+  --paper: #f7f8fc;
+  --ink: #1f2240;
+  --brand: #536dfe;
+  --excited: #00d390;
+  --happy: #7c8df0;
+  --normal: #fcb700;
+  --sad: #ff627d;
+  --board: #e4e7ee;
+  --font: "Vazirmatn", Tahoma, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; padding: 32px; background: var(--board); font-family: var(--font); color: #2a2a30; display: flex; flex-direction: column; gap: 40px }
+h1 { margin: 0; font-size: 20px; font-weight: 800 }
+h2 { margin: 0 0 4px; font-size: 15px; font-weight: 800 }
+.note { margin: 0 0 14px; font-size: 12.5px; line-height: 1.8; color: #5b5b66; max-width: 900px }
+.row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start }
+.cap { font-size: 12px; font-weight: 700; color: #5b5b66; margin-top: 8px; text-align: center }
+.frame { width: 360px; height: 640px; border-radius: 18px; overflow: hidden; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,.12) }
+.c { width: 432px; height: 768px; position: absolute; top: 0; right: 0; transform: scale(.8333); transform-origin: top right; background: var(--paper); color: var(--ink); font-family: var(--font) }
+.c > * { position: absolute; right: 24px; left: 24px }
+.safe { height: 96px; top: 0; right: 0 !important; left: 0 !important; background: repeating-linear-gradient(45deg, rgba(31,34,64,.035) 0 6px, transparent 6px 12px) }
+.safe.bottom { top: 608px; height: 160px }
+.top { top: 96px; height: 32px; display: flex; align-items: center; justify-content: space-between }
+.who { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700 }
+.ava { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,#8a94a8,#3c4252) }
+.when { font-size: 13px; font-weight: 700; opacity: .6 }
+.foot { top: 584px; height: 24px; display: flex; align-items: center; justify-content: space-between }
+.foot .brand { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700 }
+.foot .mascot { width: 28px; height: 24px; border-radius: 12px 12px 9px 9px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(31,34,64,.18); position: relative }
+.foot .mascot::before, .foot .mascot::after { content: ""; position: absolute; top: 9px; width: 3px; height: 5px; border-radius: 2px; background: var(--ink) }
+.foot .mascot::before { right: 9px } .foot .mascot::after { left: 9px }
+.foot .url { font-size: 12px; font-weight: 600; opacity: .5 }
+.thread { top: 420px; height: 30px }
+.facts { top: 480px; height: 24px; font-size: 15px; font-weight: 700; opacity: .7; display: flex; align-items: center; gap: 10px }
+.facts b { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 5px }
+.pill { top: 530px; height: 36px; display: flex; justify-content: center }
+.pill span { background: #fff; border-radius: 999px; padding: 0 18px; display: flex; align-items: center; font-size: 15px; font-weight: 800 }
+.cal-head { top: 96px; height: 54px; display: flex; align-items: center; justify-content: space-between }
+.cal-head .m { font-size: 52px; font-weight: 900; line-height: 1 }
+.cal-head .y { font-size: 20px; font-weight: 500; opacity: .5; margin-right: 8px }
+.cal { top: 160px; display: flex; justify-content: center }
+.cal .g { display: grid; grid-template-columns: repeat(7, 40px); gap: 6px }
+.cal .wd { font-size: 12px; font-weight: 700; opacity: .4; text-align: center; height: 16px }
+.cal .d { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800 }
+.swatches { display: flex; gap: 10px; justify-content: center; margin-top: 10px }
+.swatches i { width: 22px; height: 22px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12) }
+.swatches i.on { box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 0 0 2px var(--board), 0 0 0 4px #2a2a30 }
+</style>
+</head>
+<body>
+
+<header>
+<h1>تصویر اشتراک عادت و حال · نسخه‌ی آروم</h1>
+<p class="note">بعد از رد شدن گزینه‌های A، B و C (شلوغ و زیادی شبیه رفرنس‌ها): از رفرنس‌ها فقط ایده برداشته شده، نه شکل. کاغذ روشن، یه رنگ اصلی (رنگ عادت یا حال غالب)، بدون کاشی و براقی و کارت کج، و یه ایده‌ی اصلی توی هر تصویر. بوم‌ها اندازه‌ی واقعی ۴۳۲ در ۷۶۸ هستن و کوچیک نشون داده شدن؛ نوارهای راه‌راه بالا و پایین محدوده‌ی امن استوری‌ان و توی خروجی نیستن. متن‌ها پیش‌نویس‌ان. سر مسکات توی پاورقی جای‌نگهداره و با سر خود مسکات عوض میشه</p>
+</header>
+
+<section>
+<h2>ایده ۱ · یادداشت ماه</h2>
+<p class="note">از رفرنس‌ها: یه عدد بزرگ قهرمان تصویره و یه عنوان ماهانه که آدم دوست داره پست کنه. فرقش: کاشی و کارتی نیست؛ تصویر یه جمله‌ست که درشت روی کاغذ نوشته شده و ماه یه رشته‌ی نقطه‌ست که روزهای پشت‌سرهم با یه خط به هم وصل میشن</p>
+<div class="row">
+<div><div class="frame" id="n1"></div><div class="swatches"><i class="on" style="background:#f7f8fc"></i><i style="background:#eef1ff"></i><i style="background:#eceefe"></i></div><div class="cap">عادت · ماه جاری</div></div>
+<div><div class="frame" id="n2"></div><div class="cap">حال ماه</div></div>
+<div><div class="frame" id="n3"></div><div class="cap">عادت · ماه قبل، رنگ صورتی عادت</div></div>
+<div><div class="frame" id="n4"></div><div class="cap">عادت · ماه خالی</div></div>
+</div>
+</section>
+
+<section>
+<h2>ایده ۲ · برگ تقویم</h2>
+<p class="note">از رفرنس‌ها: نقشه‌ی روزها و آیین ماهانه. فرقش: نقشه میشه یه برگ تقویم دیواری فارسی، هفته از شنبه با شماره‌ی واقعی روزها، و تنها تصویر بزرگ همینه. آمار اضافه‌ای نیست، فقط یه جمله و یه خط زیرش</p>
+<div class="row">
+<div><div class="frame" id="k1"></div><div class="cap">عادت · ماه جاری</div></div>
+<div><div class="frame" id="k2"></div><div class="cap">حال ماه</div></div>
+<div><div class="frame" id="k3"></div><div class="cap">عادت · ماه خالی</div></div>
+</div>
+</section>
+
+<section>
+<h2>برای هر دو ایده</h2>
+<p class="note">یه رندرکننده برای هر دو: سربرگ، جمله‌ی اصلی، تصویر ماه، یه خط آمار و پاورقی؛ فقط تصویر ماه بین دو ایده فرق می‌کنه. سه دایره‌ی زیر پیش‌نمایش فقط پس‌زمینه رو عوض می‌کنن: کاغذی، آسمونی و رنگ خودش (۱۰٪ رنگ اصلی). جمله‌ی «پای {اسم عادت} موندم» با هر اسمی جور درمیاد و اسم بلند کوچیک میشه تا جا بشه. ماه قبلی که خالیه اصلا قابل اشتراک نیست و پیام «این ماه چیزی ثبت نشده» میاد. لقب‌ها همون جدول قبلی‌ان</p>
+</section>
+
+<script>
+const fa = (n) => new Intl.NumberFormat('fa-IR', { useGrouping: false }).format(n);
+const mood = { excited:'#00d390', happy:'#7c8df0', normal:'#fcb700', sad:'#ff627d' };
+const word = { excited:'عالی', happy:'خوب', normal:'خسته', sad:'ناراحت' };
+const moodLog = ['happy','excited','happy','normal','sad','happy','happy','excited','normal','happy','excited','normal','happy'];
+
+const frame = (id, inner, bg) => { document.getElementById(id).innerHTML = `<div class="c" style="${bg ? `background:${bg}` : ''}"><div class="safe"></div><div class="safe bottom"></div>${inner}
+  <div class="foot"><span class="brand"><span class="mascot"></span>ویجتیفای</span><span class="url" dir="ltr">widgetify.ir</span></div></div>`; };
+const headerRow = (when) => `<div class="top"><span class="who"><span class="ava"></span>سجاد</span><span class="when">${when}</span></div>`;
+
+function thread(days, joinColor) {
+  const pitch = 12.8, r = 4.5, w = 384;
+  let s = `<svg class="thread" viewBox="0 0 ${w} 30" width="${w}" height="30">`;
+  days.forEach((d, i) => {
+    const cx = w - (i * pitch + r + 3), cy = 15;
+    if (joinColor && d.done && days[i+1] && days[i+1].done) s += `<line x1="${cx}" y1="${cy}" x2="${cx - pitch}" y2="${cy}" stroke="${joinColor}" stroke-width="3"/>`;
+  });
+  days.forEach((d, i) => {
+    const cx = w - (i * pitch + r + 3), cy = 15;
+    if (d.color) s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${d.color}"/>`;
+    else s += `<circle cx="${cx}" cy="${cy}" r="${r - .75}" fill="none" stroke="#1f2240" stroke-opacity="${d.future ? .1 : .25}" stroke-width="1.5"/>`;
+  });
+  return s + '</svg>';
+}
+
+function habitNote(id, o) {
+  const days = Array.from({length:30}, (_, i) => i >= o.today ? {future:true} : (o.done(i) ? {done:true, color:o.accent} : {}));
+  const hero = o.empty
+    ? `<div style="top:200px;font-size:40px;font-weight:900;color:${o.accent}">امروز شروعش کن</div>
+       <div style="top:262px;font-size:20px;font-weight:700;opacity:.7">📚 کتاب خوندن</div>`
+    : `<div style="top:176px;font-size:20px;font-weight:700">${o.lead}</div>
+       <div style="top:196px;font-size:150px;font-weight:900;line-height:1;color:${o.accent}">${o.count}</div>
+       <div style="top:346px;font-size:26px;font-weight:800;white-space:nowrap">روز پای کتاب خوندن موندم <span style="font-size:24px">📚</span></div>`;
+  frame(id, `${headerRow(o.when)}${hero}${thread(days, o.empty ? null : o.accent)}
+    ${o.empty ? '' : `<div class="facts">${o.facts}</div><div class="pill"><span style="box-shadow:inset 0 0 0 1px ${o.accent}">لقبم این ماه: ${o.nick}</span></div>`}`);
+}
+
+habitNote('n1', { when:'آذر ۱۴۰۵', lead:'این ماه', count:'۱۰', accent:'#536dfe', today:13, done:(i)=>![2,6,9].includes(i), facts:'بهترین زنجیره ۸ روز · الان ۴ روز پشت‌سرهم', nick:'سخت‌کوش' });
+habitNote('n3', { when:'آبان ۱۴۰۵', lead:'آبان', count:'۲۵', accent:'#ff4fa3', today:30, done:(i)=>![3,8,12,17,18].includes(i), facts:'بهترین زنجیره ۱۱ روز از ۳۰ روز', nick:'پایه‌ثابت' });
+habitNote('n4', { when:'آذر ۱۴۰۵', accent:'#536dfe', today:13, done:()=>false, empty:true });
+
+(() => {
+  const days = Array.from({length:30}, (_, i) => i < moodLog.length ? {color: mood[moodLog[i]]} : {future:true});
+  const ranks = [['happy',6],['excited',3],['normal',3],['sad',1]];
+  frame('n2', `${headerRow('آذر ۱۴۰۵')}
+    <div style="top:176px;font-size:20px;font-weight:700">آذر بیشتر وقتا</div>
+    <div style="top:200px;font-size:120px;font-weight:900;line-height:1.05;color:${mood.happy}">خوب</div>
+    <div style="top:334px;font-size:20px;font-weight:700">بودم، ۶ روز از ۱۳ روزی که ثبت کردم</div>
+    ${thread(days, null)}
+    <div class="facts">${ranks.map(r => `<span><b style="background:${mood[r[0]]}"></b>${word[r[0]]} ${fa(r[1])}</span>`).join('<span>·</span>')}</div>
+    <div class="pill"><span style="box-shadow:inset 0 0 0 1px ${mood.happy}">لقبم این ماه: یه حال خوب ساده</span></div>`);
+})();
+
+function calendar(cellFor) {
+  const offset = 1;
+  let g = '<div class="g">' + ['ش','ی','د','س','چ','پ','ج'].map(w => `<div class="wd">${w}</div>`).join('');
+  for (let i = 0; i < offset; i++) g += '<div></div>';
+  for (let d = 1; d <= 30; d++) g += cellFor(d);
+  return `<div class="cal">${g}</div></div>`;
+}
+const calHead = `<div class="cal-head"><span><span class="m">آذر</span><span class="y">۱۴۰۵</span></span><span class="ava" style="width:36px;height:36px"></span></div>`;
+
+function habitCal(id, o) {
+  const cell = (d) => {
+    if (d > 13) return `<div class="d" style="opacity:.15">${fa(d)}</div>`;
+    const ring = d === 13 ? `box-shadow:inset 0 0 0 2px ${o.accent};` : '';
+    if (o.done(d)) return `<div class="d" style="background:${o.accent};color:#fff;${ring}">${fa(d)}</div>`;
+    return `<div class="d" style="color:rgba(31,34,64,.45);${ring}">${fa(d)}</div>`;
+  };
+  frame(id, `${calHead}${calendar(cell)}
+    <div style="top:476px;font-size:22px;font-weight:800;text-align:center">${o.line}</div>
+    ${o.sub ? `<div style="top:524px;font-size:14px;font-weight:700;opacity:.65;text-align:center">${o.sub}</div>` : ''}`);
+}
+habitCal('k1', { accent:'#536dfe', done:(d)=>![3,7,10].includes(d), line:'<span style="color:#536dfe">۱۰</span> روز پای کتاب خوندن موندم', sub:'بهترین زنجیره ۸ روز · لقبم: سخت‌کوش' });
+habitCal('k3', { accent:'#536dfe', done:()=>false, line:'امروز اولین روزش رو تیک بزن', sub:'' });
+
+(() => {
+  const cell = (d) => d <= moodLog.length
+    ? `<div class="d" style="background:${mood[moodLog[d-1]]};color:#fff">${fa(d)}</div>`
+    : `<div class="d" style="opacity:.15">${fa(d)}</div>`;
+  frame('k2', `${calHead}${calendar(cell)}
+    <div style="top:476px;font-size:22px;font-weight:800;text-align:center">آذر بیشتر وقتا <span style="color:${mood.happy}">خوب</span> بودم</div>
+    <div style="top:524px;font-size:14px;font-weight:700;opacity:.65;text-align:center">خوب ۶ · عالی ۳ · خسته ۳ · ناراحت ۱</div>`);
+})();
+</script>
+</body>
+</html>

@@ -1,17 +1,19 @@
-import flameImage from '@/assets/images/share/flame.webp'
 import { t } from '@/common/i18n'
-import { drawRoundedRect, fitText, mixColor } from '@/features/widgets/utils/canvas'
+import { fitText, mixColor } from '@/features/widgets/utils/canvas'
 import {
-	drawShareBackground,
+	type CollectibleCard,
+	drawCollectible,
+	drawDivider,
+	drawPoster,
+	drawRanks,
 	drawShareFooter,
-	drawShareGloss,
-	drawShareGlow,
 	drawShareText,
-	loadImage,
-	loadShareAvatar,
+	drawSideText,
 	loadShareFonts,
-	loadShareGloss,
+	posterInk,
 	prepareShareCanvas,
+	type RankRow,
+	readableInk,
 	SHARE_CENTER_X,
 	SHARE_LIGHT_INK,
 	shareEmojiFont,
@@ -19,267 +21,176 @@ import {
 	toPersianDigits,
 } from '@/features/widgets/utils/share-card'
 import { DEFAULT_HABIT_COLOR } from '../constants'
-import type { HabitShareData, ShareDayState } from './habit-share'
+import type { HabitShareData } from './habit-share'
 
-const NIGHT = '#15151c'
-const QUIET_INK = '#9a9aa5'
-const OPEN_DAY = '#24242e'
-const FUTURE_DAY = '#2e2e3a'
-const GLOW_STRENGTH = 0.55
-const NUMBER_LIGHTNESS = 0.25
-const CARD = { left: 48, top: 48, width: 336, height: 448, radius: 26 }
-const CARD_GLOW = { centerY: 180, radius: 180 }
-const HEADER_CENTER_Y = 84.2
-const PERSON = {
-	avatarCenterX: 84.2,
-	ring: 15.2,
-	white: 13.2,
-	picture: 11,
-	nameLeft: 107.4,
+const CARD: CollectibleCard = {
+	centerX: SHARE_CENTER_X,
+	centerY: 221,
+	width: 236,
+	height: 330,
+	radius: 24,
+	edge: 3,
+	angle: -4,
 }
-const TITLE_RIGHT = 356
-const HEADER_SIZE = 13.6
-const FLAME = { top: 128, size: 80, faded: 0.4 }
-const STREAK = { centerY: 258, size: 80 }
-const LABEL = { centerY: 316, size: 21.6 }
-const BEADS = { top: 351, right: 329.2, radius: 8.8, step: 23.2, perRow: 10 }
-const MONTH_LINE_CENTER_Y = 464
+const FACE = { right: 18, left: 34, top: 18 }
+const DISC = { radius: 64, ring: 5, emoji: 64 }
+const NAME = { fromBottom: 92, largest: 28, smallest: 18 }
+const DIVIDER_FROM_BOTTOM = 70
+const STAT = { labelFromBottom: 54, valueFromBottom: 32, gap: 96 }
+const SIDE = { x: 14, size: 10.5 }
+const RANKS = { top: 420, step: 32 }
 const DEFAULT_EMOJI = '🎯'
 
 interface RenderHabitShareCanvasOptions {
 	title: string
 	emoji: string | null
 	color: string | undefined
-	userName: string | undefined
-	userAvatar: string | undefined
 	data: HabitShareData
 }
 
-function deviceScale(ctx: CanvasRenderingContext2D): number {
-	return ctx.getTransform().a
+function fittingNameSize(ctx: CanvasRenderingContext2D, name: string, width: number) {
+	let size = NAME.largest
+
+	ctx.font = shareFont(900, size)
+
+	while (size > NAME.smallest && ctx.measureText(name).width > width) {
+		size -= 1
+		ctx.font = shareFont(900, size)
+	}
+
+	return size
 }
 
-function fillCircle(
+function drawStat(
 	ctx: CanvasRenderingContext2D,
-	centerX: number,
-	centerY: number,
-	radius: number,
-	color: string
+	label: string,
+	value: string,
+	right: number,
+	bottom: number,
+	ink: string
 ) {
-	ctx.fillStyle = color
-	ctx.beginPath()
-	ctx.arc(centerX, centerY, radius, 0, Math.PI * 2)
-	ctx.fill()
-}
-
-function drawCard(ctx: CanvasRenderingContext2D, accent: string) {
-	const scale = deviceScale(ctx)
-
 	ctx.save()
-	ctx.shadowColor = '#00000040'
-	ctx.shadowBlur = 20 * scale
-	ctx.shadowOffsetY = 12 * scale
-	ctx.fillStyle = NIGHT
-	drawRoundedRect(ctx, CARD.left, CARD.top, CARD.width, CARD.height, CARD.radius)
-	ctx.fill()
-	ctx.restore()
-
-	const glow = ctx.createRadialGradient(
-		SHARE_CENTER_X,
-		CARD_GLOW.centerY,
-		0,
-		SHARE_CENTER_X,
-		CARD_GLOW.centerY,
-		CARD_GLOW.radius
-	)
-
-	glow.addColorStop(0, `${mixColor(accent, NIGHT, GLOW_STRENGTH)}cc`)
-	glow.addColorStop(0.7, `${NIGHT}00`)
-
-	ctx.save()
-	drawRoundedRect(ctx, CARD.left, CARD.top, CARD.width, CARD.height, CARD.radius)
-	ctx.clip()
-	ctx.fillStyle = glow
-	ctx.fillRect(CARD.left, CARD.top, CARD.width, CARD.height)
-	ctx.restore()
-}
-
-async function drawPerson(
-	ctx: CanvasRenderingContext2D,
-	name: string,
-	avatar: string,
-	accent: string
-) {
-	const person = name.trim() || t('widgets.canvas.userFallback')
-	const picture = await loadShareAvatar(avatar, person)
-	const centerX = PERSON.avatarCenterX
-
-	fillCircle(ctx, centerX, HEADER_CENTER_Y, PERSON.ring, accent)
-	fillCircle(ctx, centerX, HEADER_CENTER_Y, PERSON.white, SHARE_LIGHT_INK)
-
-	ctx.save()
-	ctx.beginPath()
-	ctx.arc(centerX, HEADER_CENTER_Y, PERSON.picture, 0, Math.PI * 2)
-	ctx.clip()
-
-	ctx.drawImage(
-		picture,
-		centerX - PERSON.picture,
-		HEADER_CENTER_Y - PERSON.picture,
-		PERSON.picture * 2,
-		PERSON.picture * 2
-	)
-
-	ctx.restore()
-
-	ctx.font = shareFont(700, HEADER_SIZE)
-
-	drawShareText(
-		ctx,
-		fitText(ctx, person, SHARE_CENTER_X - PERSON.nameLeft - 8),
-		PERSON.nameLeft,
-		HEADER_CENTER_Y,
-		{ weight: 700, size: HEADER_SIZE, color: SHARE_LIGHT_INK, align: 'left' }
-	)
-}
-
-function drawTitle(ctx: CanvasRenderingContext2D, title: string, emoji: string) {
-	ctx.font = shareFont(700, HEADER_SIZE)
-
-	const name = fitText(ctx, title, TITLE_RIGHT - SHARE_CENTER_X - 28)
-
-	drawShareText(ctx, name, TITLE_RIGHT, HEADER_CENTER_Y, {
-		weight: 700,
-		size: HEADER_SIZE,
-		color: QUIET_INK,
+	ctx.globalAlpha = 0.8
+	drawShareText(ctx, label, right, bottom - STAT.labelFromBottom, {
+		weight: 800,
+		size: 10,
+		color: ink,
 		align: 'right',
 	})
+	ctx.restore()
 
-	const nameWidth = ctx.measureText(name).width
-
-	ctx.font = shareEmojiFont(HEADER_SIZE)
-	ctx.textAlign = 'right'
-	ctx.textBaseline = 'middle'
-	ctx.fillText(emoji, TITLE_RIGHT - nameWidth - 5, HEADER_CENTER_Y)
+	drawShareText(ctx, value, right, bottom - STAT.valueFromBottom, {
+		weight: 900,
+		size: 20,
+		color: ink,
+		align: 'right',
+	})
 }
 
-function drawStreak(
+function drawCardFace(
 	ctx: CanvasRenderingContext2D,
-	accent: string,
-	flame: HTMLImageElement,
-	streak: number,
-	isCurrentMonth: boolean
+	left: number,
+	top: number,
+	options: { title: string; emoji: string; accent: string; data: HabitShareData }
 ) {
-	const hasStreak = streak > 0
+	const { data, accent } = options
+	const width = CARD.width - CARD.edge * 2
+	const height = CARD.height - CARD.edge * 2
+	const right = left + width - FACE.right
+	const bottom = top + height
+	const ink = readableInk(accent)
+	const discX = left + FACE.left + (width - FACE.left - FACE.right) / 2
+	const discY = top + FACE.top + DISC.radius
 
 	ctx.save()
-	ctx.globalAlpha = hasStreak ? 1 : FLAME.faded
+	ctx.globalAlpha = 0.55
+	ctx.fillStyle = SHARE_LIGHT_INK
+	ctx.beginPath()
+	ctx.arc(discX, discY, DISC.radius + DISC.ring, 0, Math.PI * 2)
+	ctx.fill()
+	ctx.restore()
 
-	ctx.drawImage(
-		flame,
-		SHARE_CENTER_X - FLAME.size / 2,
-		FLAME.top,
-		FLAME.size,
-		FLAME.size
+	ctx.fillStyle = mixColor(accent, SHARE_LIGHT_INK, 0.9)
+	ctx.beginPath()
+	ctx.arc(discX, discY, DISC.radius, 0, Math.PI * 2)
+	ctx.fill()
+
+	ctx.font = shareEmojiFont(DISC.emoji)
+	ctx.textAlign = 'center'
+	ctx.textBaseline = 'middle'
+	ctx.fillText(options.emoji, discX, discY + 4)
+
+	const nameWidth = width - FACE.left - FACE.right
+	const nameSize = fittingNameSize(ctx, options.title, nameWidth)
+
+	ctx.font = shareFont(900, nameSize)
+	drawShareText(
+		ctx,
+		fitText(ctx, options.title, nameWidth),
+		right,
+		bottom - NAME.fromBottom,
+		{ weight: 900, size: nameSize, color: ink, align: 'right' }
 	)
 
-	ctx.restore()
+	drawDivider(ctx, left + FACE.left, right, bottom - DIVIDER_FROM_BOTTOM, 1.5, ink)
 
-	drawShareText(ctx, toPersianDigits(streak), SHARE_CENTER_X, STREAK.centerY, {
-		weight: 900,
-		size: STREAK.size,
-		color: mixColor(accent, SHARE_LIGHT_INK, NUMBER_LIGHTNESS),
-		align: 'center',
-	})
+	const percent =
+		data.daysSoFar > 0 ? Math.round((data.doneThisMonth / data.daysSoFar) * 100) : 0
 
-	const label =
-		hasStreak || !isCurrentMonth
-			? t('widgets.habit.share.canvas.streakLine')
-			: t('widgets.habit.share.canvas.startToday')
+	drawStat(
+		ctx,
+		t('widgets.habit.share.canvas.streak'),
+		t('widgets.canvas.shareDays', { count: toPersianDigits(data.streak) }),
+		right,
+		bottom,
+		ink
+	)
+	drawStat(
+		ctx,
+		t('widgets.habit.share.canvas.done'),
+		t('widgets.canvas.sharePercent', { value: toPersianDigits(percent) }),
+		right - STAT.gap,
+		bottom,
+		ink
+	)
 
-	drawShareText(ctx, label, SHARE_CENTER_X, LABEL.centerY, {
-		weight: 900,
-		size: LABEL.size,
-		color: SHARE_LIGHT_INK,
-		align: 'center',
-	})
+	drawSideText(
+		ctx,
+		t('widgets.habit.share.canvas.side', { month: data.monthLabel }),
+		left + SIDE.x,
+		top + height / 2,
+		SIDE.size,
+		ink
+	)
 }
 
-function drawDoneBead(
-	ctx: CanvasRenderingContext2D,
-	centerX: number,
-	centerY: number,
-	accent: string,
-	gloss: HTMLImageElement
-) {
-	const scale = deviceScale(ctx)
+function rankRows(data: HabitShareData): RankRow[] {
+	const rows: RankRow[] = [
+		{
+			rank: 1,
+			value: t('widgets.canvas.shareDays', {
+				count: toPersianDigits(data.doneThisMonth),
+			}),
+			label: t('widgets.habit.share.canvas.rank.done'),
+		},
+		{
+			rank: 2,
+			value: t('widgets.canvas.shareDays', {
+				count: toPersianDigits(data.bestStreak),
+			}),
+			label: t('widgets.habit.share.canvas.rank.best'),
+		},
+	]
 
-	ctx.save()
-	ctx.shadowColor = `${accent}73`
-	ctx.shadowBlur = 8 * scale
-	ctx.shadowOffsetY = 2 * scale
-	fillCircle(ctx, centerX, centerY, BEADS.radius, accent)
-	ctx.restore()
-
-	drawShareGloss(ctx, gloss, centerX, centerY, BEADS.radius)
-}
-
-function drawBead(
-	ctx: CanvasRenderingContext2D,
-	state: ShareDayState,
-	centerX: number,
-	centerY: number,
-	accent: string,
-	gloss: HTMLImageElement
-) {
-	if (state === 'done') {
-		drawDoneBead(ctx, centerX, centerY, accent, gloss)
-
-		return
+	if (data.goldenDay) {
+		rows.push({
+			rank: 3,
+			value: t('widgets.habit.share.canvas.weekdays', { day: data.goldenDay }),
+			label: t('widgets.habit.share.canvas.rank.golden'),
+		})
 	}
 
-	if (state === 'future') {
-		ctx.strokeStyle = FUTURE_DAY
-		ctx.lineWidth = 1.2
-		ctx.setLineDash([2.4, 2.4])
-		ctx.beginPath()
-		ctx.arc(centerX, centerY, BEADS.radius - 0.6, 0, Math.PI * 2)
-		ctx.stroke()
-		ctx.setLineDash([])
-
-		return
-	}
-
-	fillCircle(ctx, centerX, centerY, BEADS.radius, OPEN_DAY)
-}
-
-function drawMonth(
-	ctx: CanvasRenderingContext2D,
-	data: HabitShareData,
-	accent: string,
-	gloss: HTMLImageElement
-) {
-	data.month.forEach((state, index) => {
-		const column = index % BEADS.perRow
-		const row = Math.floor(index / BEADS.perRow)
-		const centerX = BEADS.right - column * BEADS.step - BEADS.radius
-		const centerY = BEADS.top + row * BEADS.step + BEADS.radius
-
-		drawBead(ctx, state, centerX, centerY, accent, gloss)
-	})
-
-	const line = t('widgets.habit.share.canvas.monthLine', {
-		month: data.monthLabel,
-		count: toPersianDigits(data.doneThisMonth),
-		total: toPersianDigits(data.daysSoFar),
-	})
-
-	drawShareText(ctx, line, SHARE_CENTER_X, MONTH_LINE_CENTER_Y, {
-		weight: 700,
-		size: 12,
-		color: QUIET_INK,
-		align: 'center',
-	})
+	return rows
 }
 
 export async function renderHabitShareCanvas(
@@ -293,19 +204,40 @@ export async function renderHabitShareCanvas(
 	const accent = options.color || DEFAULT_HABIT_COLOR
 	const title = options.title || t('widgets.habit.share.canvas.myHabit')
 	const emoji = options.emoji || DEFAULT_EMOJI
+	const { data } = options
+	const ink = posterInk(accent)
 
-	const [flame, gloss] = await Promise.all([
-		loadImage(flameImage),
-		loadShareGloss(),
-		loadShareFonts(),
-	])
+	await loadShareFonts()
 
-	drawShareBackground(ctx, accent)
-	await drawShareGlow(ctx)
-	drawCard(ctx, accent)
-	await drawPerson(ctx, options.userName ?? '', options.userAvatar ?? '', accent)
-	drawTitle(ctx, title, emoji)
-	drawStreak(ctx, accent, flame, options.data.streak, options.data.isCurrentMonth)
-	drawMonth(ctx, options.data, accent, gloss)
-	await drawShareFooter(ctx, SHARE_LIGHT_INK)
+	drawPoster(
+		ctx,
+		accent,
+		t('widgets.habit.share.canvas.title', { month: data.monthName })
+	)
+
+	drawCollectible(
+		ctx,
+		CARD,
+		[mixColor(accent, SHARE_LIGHT_INK, 0.08), mixColor(accent, '#000000', 0.25)],
+		(left, top) => drawCardFace(ctx, left, top, { title, emoji, accent, data })
+	)
+
+	if (data.doneThisMonth === 0 && data.isCurrentMonth) {
+		drawShareText(
+			ctx,
+			t('widgets.habit.share.canvas.startToday'),
+			SHARE_CENTER_X,
+			RANKS.top,
+			{
+				weight: 900,
+				size: 22,
+				color: ink,
+				align: 'center',
+			}
+		)
+	} else {
+		drawRanks(ctx, rankRows(data), RANKS.top, RANKS.step, ink)
+	}
+
+	await drawShareFooter(ctx)
 }
