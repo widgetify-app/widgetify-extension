@@ -3,7 +3,6 @@
 	--animate-widget-wiggle-b: widget-wiggle-alt 0.48s ease-in-out -0.15s infinite
 		alternate;
 	--animate-widget-wiggle-c: widget-wiggle 0.52s ease-in-out -0.3s infinite alternate;
-	--animate-bounce-slow: bounce-slow 2.8s ease-in-out infinite;
 	--animate-pet-tooltip-in: pet-tooltip-in 0.3s ease-out;
 	--animate-pet-tooltip-pulse: pet-tooltip-pulse 2s ease-in-out infinite;
 	--animate-pet-tooltip-wiggle: pet-tooltip-wiggle 1.5s ease-in-out infinite;
@@ -29,19 +28,6 @@
 		100% {
 			transform: rotate(-0.3deg);
 			transform-origin: 50% 10%;
-		}
-	}
-
-	@keyframes bounce-slow {
-		0%,
-		100% {
-			transform: translateY(-10%);
-			animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-		}
-
-		50% {
-			transform: translateY(0);
-			animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
 		}
 	}
 

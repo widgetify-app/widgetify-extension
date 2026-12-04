@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اطلاعات پروفایل</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap">
+<style>
+:root {
+  --ink: 70, 70, 71;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --fg-strong: #464647;
+  --fg: rgba(var(--ink), .9);
+  --fg-muted: rgba(var(--ink), .7);
+  --fg-faint: rgba(var(--ink), .5);
+  --fill: rgba(var(--ink), .05);
+  --fill-2: rgba(var(--ink), .1);
+  --line: rgba(var(--ink), .15);
+  --brand: #536dfe;
+  --brand-fill: rgba(83, 109, 254, .1);
+  --stage: #aebbd6;
+  --board: #eef1f6;
+  --font: "Vazirmatn", "Vazir", Tahoma, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);font-family:var(--font);color:var(--fg-strong);padding:32px;display:flex;flex-direction:column;gap:40px}
+h1{margin:0;font-size:18px;font-weight:700}
+h2{margin:0 0 4px;font-size:14px;font-weight:700}
+.note{margin:0 0 12px;font-size:12px;line-height:1.7;color:var(--fg-muted);max-width:820px}
+.note b{color:var(--fg-strong)}
+.row-of{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.stage{background:var(--stage);border-radius:24px;padding:24px}
+.page{width:600px;max-width:100%;background:var(--surface);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.page.small{width:460px}
+.label{font-size:12px;font-weight:700;color:var(--fg-strong)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group-head{display:flex;flex-direction:column;gap:2px}
+.group-head b{font-size:14px;font-weight:700}
+.group-head span{font-size:12px;font-weight:300;color:var(--fg-muted);line-height:1.7}
+.list{display:flex;flex-direction:column;padding:6px;border:1px solid var(--surface-3);border-radius:16px;background:var(--surface-2)}
+.row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:12px;cursor:pointer}
+.row.hover{background:var(--fill)}
+.row.static{cursor:default}
+.stack{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.k{font-size:12px;font-weight:400;color:var(--fg-muted)}
+.v{font-size:14px;font-weight:600;color:var(--fg-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v.ltr{direction:ltr;text-align:right}
+.add{font-size:14px;font-weight:600;color:var(--brand)}
+.why{font-size:12px;font-weight:300;color:var(--fg-faint);white-space:nowrap}
+.chev{width:16px;height:16px;color:var(--fg-faint);flex-shrink:0}
+.tags{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden}
+.tag{height:24px;padding:0 8px;border-radius:9999px;background:var(--fill-2);color:var(--fg);font-size:11px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap}
+.one{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+.one .k{width:136px;flex-shrink:0}
+.one .v,.one .add{flex:1;min-width:0;text-align:left}
+.one .v.ltr{text-align:left}
+.one .tags{flex:1;justify-content:flex-end}
+.legend{font-size:11px;color:var(--fg-faint)}
+</style>
+</head>
+<body>
+
+<header>
+<h1>اطلاعات پروفایل · دو گزینه</h1>
+<p class="note">هر دو گزینه: آیکن‌های رنگی توی مربع حذف میشن، برچسب‌ها خواناتر میشن (۱۲ پیکسل، <b>fg-muted</b>، بدون opacity)، کل ردیف دکمه‌ست و یه فلش کوچیک ته ردیف داره، جای «-» و نقطه‌ی قرمز چشمک‌زن برای فیلد خالی «اضافه کن» به رنگ برند میاد، علایق برچسب ساده‌ن (دکمه نیستن) و جنسیت «آقا» نوشته میشه نه «آقا هستم». ردیفی که عوض نمیشه فلش نداره و دلیلش رو کم‌رنگ میگه. مودال‌های ویرایش همون مودال‌های الانن. داده‌ها نمونه‌ن</p>
+</header>
+
+<section>
+<h2>گزینه الف · دو گروه، ردیف دوخطی (تایید شده)</h2>
+<p class="note">«حساب» چیزهایی که باهاشون وارد میشی، «درباره من» چیزهایی که پروفایلت رو می‌سازن، با یه خط که میگه دوستات چی می‌بینن. برچسب بالای مقدار میاد، پس چشم لازم نیست عرض کامل ردیف رو طی کنه. ارتفاع هر ردیف ۵۶ پیکسل</p>
+<div class="row-of">
+<div class="stage"><div class="page">
+
+<div class="group">
+<div class="group-head"><b>حساب</b><span>با این‌ها وارد ویجتیفای میشی</span></div>
+<div class="list">
+<button class="row"><div class="stack"><span class="k">نام کاربری (یوزرنیم)</span><span class="v ltr">sara.mohammadi</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<div class="row static"><div class="stack"><span class="k">ایمیل</span><span class="v ltr">sara.mohammadi@example.com</span></div><span class="why">با این وارد میشی</span></div>
+<div class="row static"><div class="stack"><span class="k">شماره موبایل</span><span class="v ltr">۰۹۱۲۳۴۵۶۷۸۹</span></div><span class="why">با این وارد میشی</span></div>
+</div>
+</div>
+
+<div class="group">
+<div class="group-head"><b>درباره من</b><span>دوستات شهر و تولدت رو روی کارت پروفایلت می‌بینن</span></div>
+<div class="list">
+<button class="row hover"><div class="stack"><span class="k">نام و نام خانوادگی</span><span class="v">سارا محمدی</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row"><div class="stack"><span class="k">جنسیت</span><span class="v">خانم</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row"><div class="stack"><span class="k">تاریخ تولد</span><span class="v">۲۳ خرداد ۱۳۷۸</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row"><div class="stack"><span class="k">شغل</span><span class="v">برنامه‌نویس / توسعه‌دهنده نرم‌افزار</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row"><div class="stack"><span class="k">علایق</span><div class="tags"><span class="tag">برنامه‌نویسی</span><span class="tag">فیلم و سریال</span><span class="tag">کتاب</span><span class="tag">+۲</span></div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row"><div class="stack"><span class="k">شهر</span><span class="v">خوزستان، دزفول</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+</div>
+</div>
+<span class="legend">ردیف «نام و نام خانوادگی» در حالت hover کشیده شده (fill)؛ شماره‌ی ثبت‌شده مثل ایمیل عوض نمیشه</span>
+
+</div></div>
+
+<div class="stage"><div class="page small">
+<div class="label">کاربر تازه، فیلدهای خالی</div>
+<div class="group">
+<div class="group-head"><b>حساب</b><span>با این‌ها وارد ویجتیفای میشی</span></div>
+<div class="list">
+<button class="row"><div class="stack"><span class="k">نام کاربری (یوزرنیم)</span><span class="add">اضافه کن</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<div class="row static"><div class="stack"><span class="k">ایمیل</span><span class="v ltr">new.user@example.com</span></div><span class="why">با این وارد میشی</span></div>
+<button class="row"><div class="stack"><span class="k">شماره موبایل</span><span class="add">اضافه کن</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+</div>
+</div>
+<div class="group">
+<div class="group-head"><b>درباره من</b><span>دوستات شهر و تولدت رو روی کارت پروفایلت می‌بینن</span></div>
+<div class="list">
+<button class="row"><div class="stack"><span class="k">تاریخ تولد</span><span class="add">اضافه کن</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row"><div class="stack"><span class="k">علایق</span><span class="add">اضافه کن</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row"><div class="stack"><span class="k">شهر</span><span class="add">اضافه کن</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+</div>
+</div>
+<span class="legend">برای کوتاهی فقط چند ردیف کشیده شده</span>
+</div></div>
+</div>
+</section>
+
+<section>
+<h2>گزینه ب · یه لیست، سبک‌تر (رد شده)</h2>
+<p class="note">همون یه لیست الان و همون ترتیب، فقط بدون آیکن. برچسب سمت راست با عرض ثابت، مقدار سمت چپ، ارتفاع ردیف ۴۸ پیکسل. تغییر کمتری توی کد داره ولی گروه‌بندی و توضیح «کی چی می‌بینه» رو نداره</p>
+<div class="row-of">
+<div class="stage"><div class="page">
+<div class="list">
+<button class="row" style="min-height:48px"><div class="one"><span class="k">نام و نام خانوادگی</span><span class="v">سارا محمدی</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row" style="min-height:48px"><div class="one"><span class="k">نام کاربری (یوزرنیم)</span><span class="v ltr">sara.mohammadi</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<div class="row static" style="min-height:48px"><div class="one"><span class="k">ایمیل</span><span class="v ltr">sara.mohammadi@example.com</span></div><span class="chev"></span></div>
+<button class="row hover" style="min-height:48px"><div class="one"><span class="k">شماره موبایل</span><span class="add">اضافه کن</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row" style="min-height:48px"><div class="one"><span class="k">جنسیت</span><span class="v">خانم</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row" style="min-height:48px"><div class="one"><span class="k">تاریخ تولد</span><span class="v">۲۳ خرداد ۱۳۷۸</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row" style="min-height:48px"><div class="one"><span class="k">شغل</span><span class="v">برنامه‌نویس / توسعه‌دهنده نرم‌افزار</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row" style="min-height:48px"><div class="one"><span class="k">علایق</span><div class="tags"><span class="tag">برنامه‌نویسی</span><span class="tag">فیلم و سریال</span><span class="tag">+۳</span></div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="row" style="min-height:48px"><div class="one"><span class="k">شهر</span><span class="add">اضافه کن</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+</div>
+<span class="legend">ایمیل فلش نداره چون عوض نمیشه؛ «شماره موبایل» در حالت hover</span>
+</div></div>
+</div>
+</section>
+
+</body>
+</html>

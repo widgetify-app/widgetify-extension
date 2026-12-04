@@ -7,7 +7,6 @@ export * from './badge/badge'
 export * from './badge/badge.variants'
 export * from './badge/vip-badge'
 export * from './badge/vip-badge.variants'
-export * from './badge/floating-badge'
 
 export * from './bottom-sheet/bottom-sheet'
 
