@@ -52,6 +52,34 @@
 		var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
 }
 
+@utility bubble-tail-stroke {
+	stroke: var(--glass-edge-stroke, var(--color-line));
+}
+
+@utility gift-panel-art {
+	background: radial-gradient(
+		circle at 52% 45%,
+		var(--color-brand-fill-2) 0%,
+		var(--color-brand-fill) 100%
+	);
+}
+
+@utility gift-banner-art {
+	background: radial-gradient(
+		circle at 30% 45%,
+		var(--color-brand-fill-2) 0%,
+		var(--color-brand-fill) 100%
+	);
+}
+
+@utility gift-panel-fade {
+	background: linear-gradient(
+		to bottom,
+		transparent,
+		var(--glass-modal-bg, var(--color-surface)) 65%
+	);
+}
+
 @utility backdrop-glass {
 	backdrop-filter: var(--glass-filter, none);
 }

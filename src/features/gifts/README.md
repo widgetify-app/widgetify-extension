@@ -1,0 +1,41 @@
+# gifts
+
+The corner card, the modal and the settings section for gifts (Gift and Incentive Release 1). The boards are in `design/gift-inbox/`; the API is in `.github/Api-doc.md` ("Connections, rewards and activity"). The server decides every claim.
+
+## Files
+
+| File | Does |
+|---|---|
+| `gifts.tsx` | Entry. `GiftsHost` (mounted by the navbar) draws the modal and listens to `openGifts` (`source: 'card'` from the card). `useGiftBubble` gives the navbar's bubble host the card to show (the host positions it, see Bubbles in `src/features/README.md`). Re-exports `useGiftCardState` (the mobile promo), `useGiftsSection` and its row types (the settings section), `GIFT_BOX` |
+| `components/gift-card.tsx` | The corner card, 300px, above the bottom bar |
+| `components/gift-modal.tsx` | The modal: tabs, rows, «دریافت همه», the panel text. Built on `Modal` with `bare` |
+| `components/gift-row.tsx`, `gift-reward.tsx`, `gift-tab-list.tsx`, `gift-panel.tsx`, `gift-list-states.tsx` | Parts of the modal |
+| `hooks/use-gift-card-state.ts` | Inbox + dismissals + open modals → does the card show |
+| `utils/gift-card-store.ts` | One store per page: the device-only list of closed gifts (`giftsDismissed`) and whether the card was shown |
+| `hooks/use-gift-claims.ts` | One claim or Claim All at a time, with analytics; never retries by itself |
+| `hooks/use-gifts-section.ts` | Everything the settings section shows and does, with toasts |
+| `utils/` | Pure rules, each tested in `__tests__/` |
+
+## Rules
+
+- **Card.** Shows for a signed in person when the inbox loaded without error and at least one `AVAILABLE` gift is not hidden, and no modal is open. The X dismisses the shown gifts. Closing the modal dismisses every gift that was `AVAILABLE` then. A dismissed gift is hidden, and returns once inside the last 24 hours before `endsAt` if it was dismissed before that window began (`utils/gift-card-rule.ts`). A gift never dismissed shows. A dismissal stamped in the future counts as made now. Saving drops ids no longer in the inbox. The modal never opens by itself.
+- **Mobile promo.** It may show together with the card (stacked, gift in front) and comes forward when the card is closed. It waits while the inbox of a signed in person loads. Card and promo read one shared store (`utils/gift-card-store.ts`).
+- **Closing the modal** dismisses the gifts that are `AVAILABLE` in the cache at that moment. A gift that arrived by a refetch while the modal was open, on a tab the person never looked at, counts as seen.
+- **Stale errors.** An error is shown only when there is no data (`utils/inbox-phase.ts`); a failed background refetch keeps the list.
+- **Rows stay.** The item as it was when a claim was sent is kept (`withSnapshots`), so a gift the server stops listing after a refusal keeps its row or card with its answer.
+- **Tabs.** «قابل دریافت» is `AVAILABLE`, «گرفته‌شده» `CLAIMED`, «تموم‌شده» `UNAVAILABLE` and `EXPIRED`. A gift claimed or refused while the modal is open keeps its row, in its place, until the tab changes or the modal closes (`rowsForTab`).
+- **Claims.** While one claim or Claim All runs, every claim button is disabled. 404 not available, 410 ended, 409 full, anything else (503, 429, no answer) is «الان نشد» with «دوباره». A success is written into the cached inbox and the profile is refetched, so coins and Pro refresh.
+- **Permanent Pro.** The profile marks it as `isVip` with no `vipExpiresAt`. Before the claim the row shows only the coins and says so. After the claim the grant's `vipEffect` decides what the panel and the toast say.
+- **Instruction link.** Rendered only when `resolveLink` (`common/utils/resolve-link.ts`) turns it into an in-app action; a web address shows the text only. Following it closes the modal first.
+- **Settings.** `src/features/setting/account/rewards/components/gifts-section.tsx` shows nothing when signed out or when there are no gifts. A card's art or title fires `openGifts` with its id; its button claims in place.
+- **Look.** The modal is theme based: the standard modal surface (`bg-glass-modal` through `Modal` with `bare`), text, fill, line, brand and status tokens only. The mascot panel and the narrow banner use the `gift-panel-art` and `gift-banner-art` utilities (a brand tint over the surface), and `gift-panel-fade` fades the panel to the surface on short windows. No literal colour anywhere.
+
+- **Daily gifts** (owner, 2026-12-03). `repeat: 'DAILY'` gives the coins once per Tehran day, with no end unless staff set one. Dismissing a daily gift on the card hides it until the next Tehran day (`utils/gift-card-rule.ts`, `utils/tehran-day.ts`); it has no 24-hour reminder. A daily gift that is full today is `UNAVAILABLE` with `nextAt` and stays on the «تموم‌شده» tab; the card never counts it. A null or invalid `endsAt` means no end, an unknown `repeat` means once. `hooks/use-gift-day-refresh.ts` arms one timer for the next Tehran day (or an earlier `nextAt`), capped at 6 hours, and refetches the inbox when it fires or when the tab becomes visible after the time passed; there is no polling. Row texts come from `utils/row-meta.ts`.
+
+## Events
+
+`gifts_card_shown`, `gifts_card_closed`, `gifts_modal_opened` (`source`: `card` or `settings`), `gifts_claimed`, `gifts_claim_failed` (`reason`), `gifts_claim_all` (`total`, `claimed`) and `gifts_link_opened`. No personal data.
+
+## Tests
+
+`__tests__/` covers the pure files; `src/__tests__/gifts-map.test.ts` covers the mapping in `src/services/gifts/gifts-map.ts` (inbox, HTTP statuses, 30 per Claim All request).

@@ -3,17 +3,19 @@ import { cva } from 'class-variance-authority'
 export const modalBoxVariants = cva(
 	[
 		'modal-box',
-		'bg-glass-modal',
 		'overflow-hidden',
 		'max-h-[calc(100dvh-1rem)]',
 		'md:max-h-[calc(100dvh-2rem)]',
+		'bg-glass-modal',
 		'rounded-widget',
-		'p-3',
-		'md:p-4',
 		'shadow-lg',
 	],
 	{
 		variants: {
+			bare: {
+				true: ['p-0'],
+				false: ['p-3', 'md:p-4'],
+			},
 			size: {
 				sm: ['w-[calc(100vw-2rem)]', 'max-w-sm', 'min-h-[180px]'],
 				md: ['w-[calc(100vw-2rem)]', 'max-w-md', 'min-h-[200px]'],
@@ -24,6 +26,7 @@ export const modalBoxVariants = cva(
 		},
 		defaultVariants: {
 			size: 'md',
+			bare: false,
 		},
 	}
 )

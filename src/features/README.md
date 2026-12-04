@@ -4,7 +4,7 @@ One folder per product feature. Widgets are features too and live in `widgets/` 
 
 ## What is here
 
-`explorer`, `friends`, `market`, `mini-apps`, `mobile-promo`, `navbar`, `push`, `release-notes`, `setting`, `widgets`. `src/features/` holds only feature folders, nothing loose.
+`explorer`, `friends`, `gifts`, `market`, `mini-apps`, `mobile-promo`, `navbar`, `push`, `release-notes`, `setting`, `widgets`. `src/features/` holds only feature folders, nothing loose.
 
 ## Rules
 
@@ -81,13 +81,22 @@ Push notifications in Chrome and Edge, none on Firefox. Design: `design/push/`.
 
 ## Mobile promo: the download card
 
-A card with a QR code that asks signed in people to install the mobile version (the Android app or its PWA). The design is `design/mobile-promo/`. The entry is `src/features/mobile-promo/mobile-promo.tsx` (`MobilePromo`, mounted by the navbar), with `src/features/mobile-promo/components/mobile-promo-card.tsx`, `src/features/mobile-promo/components/qr-code.tsx` and, in `utils/`, `src/features/mobile-promo/utils/show-rule.ts`, `src/features/mobile-promo/utils/qr.ts` and `src/features/mobile-promo/utils/mobile-promo-url.ts`.
+A card with a QR code that asks signed in people to install the mobile version (the Android app or its PWA). The design is `design/mobile-promo/`. The entry is `src/features/mobile-promo/mobile-promo.tsx` (`useMobilePromoBubble`: decides when it shows and hands the card to the navbar's bubble host), with `src/features/mobile-promo/components/mobile-promo-card.tsx`, `src/features/mobile-promo/components/qr-code.tsx` and, in `utils/`, `src/features/mobile-promo/utils/show-rule.ts`, `src/features/mobile-promo/utils/qr.ts` and `src/features/mobile-promo/utils/mobile-promo-url.ts`.
 
 - It shows only to a signed in person whose profile says `mobileV2.linked` is false. The Android app and the PWA count the same, so either one hides it for good. A profile without `mobileV2` (an older server or an old cache) counts as not linked.
-- It hides while any modal is open (an open `dialog`, found by `src/features/mobile-promo/hooks/use-modal-open.ts` and `src/features/mobile-promo/utils/modal-open.ts`) and comes back when the last one closes. `mobile_promo_shown` is sent once per page load, not on every return.
+- It hides while any modal is open (an open `dialog`, found by `useModalOpen` in `src/hooks/use-modal-open.ts`, shared with the gift card) and comes back when the last one closes. `mobile_promo_shown` is sent once per page load, not on every return.
 - **The server decides when it is live.** The profile carries `mobilePromoReleased` (`GET /extension/@me`, the switch is the `MOBILE_PROMO_RELEASED` constant in the API's extension module). Anything but `true`, including a profile without the field, hides the card. No extra request.
 - It waits 2 days after the person closes it (`MOBILE_PROMO_COOLDOWN_MS`). The close time is saved as `mobilePromoClosedAt`. Nothing is saved when it is only shown, and a close time in the future counts as never closed.
 - The QR code opens `https://widgetify.ir/apps`, drawn with `qrcode-generator` at the highest error correction, always black on a white tile with a 4 module quiet zone, in every theme, or phones cannot read it.
 - The picture is content, not chrome: `src/assets/images/mobile-promo/phones.webp`, three screens of the v2 app with fake data. How it is made is in `design/mobile-promo/README.md`.
 - A link under the text, «بدون اسکن، بازش کن», opens the same address in a new tab for people who cannot scan.
+- It may show together with the gift card (they stack, see Bubbles below). While the gift inbox of a signed in person is still loading it waits (`giftsPending`), so it does not jump; once the gift card is closed the promo comes forward.
 - Events: `mobile_promo_shown`, `mobile_promo_closed` and `mobile_promo_link_opened`. Tests: `mobile-promo/__tests__/` (the show rule, and the QR matrix).
+
+## Bubbles from the bottom bar
+
+`navbar/components/navbar-cards.tsx` is the one place that positions the gift card and the mobile promo card (owner approved, boards K5 to K9 in `design/gift-inbox/`). The features decide when their card shows and give the host a card (`useGiftBubble`, `useMobilePromoBubble`); the host anchors a bubble to the bar: with the bar open its start edge is 14px past the bar's start edge and the tail points at the logo centre; with it closed the bubble is centred over the handle; in canvas edit mode there are none. The anchor is computed from the real elements (`navbar/hooks/use-bubble-anchor.ts`, measured again on resize and when the bar finishes moving) by the pure `navbar/utils/bubble-anchor.ts`. With both cards the gift is in front and the promo is a 54px peek behind it; hover (mouse), focus or a press opens both, with the promo above (`navbar/utils/bubble-stack.ts`). The tail is a translucent clipped copy of the modal surface with a stroked outline: no overlap with the card except one hidden row.
+
+## Gifts
+
+The corner card, the modal and the settings section for gifts. The guide is `src/features/gifts/README.md`; the approved boards are in `design/gift-inbox/`.

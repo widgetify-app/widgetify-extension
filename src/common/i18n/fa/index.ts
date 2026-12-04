@@ -6,6 +6,7 @@ import { error } from './error'
 import { explorer } from './explorer'
 import { friends } from './friends'
 import { gallery } from './gallery'
+import { gifts } from './gifts'
 import { home } from './home'
 import { market } from './market'
 import { miniApps } from './mini-apps'
@@ -28,6 +29,7 @@ export const fa = {
 	...explorer,
 	...friends,
 	...gallery,
+	...gifts,
 	...home,
 	...market,
 	...miniApps,

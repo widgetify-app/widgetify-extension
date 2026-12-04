@@ -1,18 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import Analytics from '@/analytics'
 import { getFromStorage, setToStorage } from '@/common/storage'
 import { useAuth } from '@/context/auth.context'
+import { useGiftCardState } from '@/features/gifts/gifts'
+import { useModalOpen } from '@/hooks/use-modal-open'
 import { useGetUserProfile } from '@/services/user/user-service.hook'
 import { MobilePromoCard } from './components/mobile-promo-card'
-import { useModalOpen } from './hooks/use-modal-open'
 import { shouldShowMobilePromo } from './utils/show-rule'
 
-export function MobilePromo() {
+interface MobilePromoBubbleOptions {
+	pictureHeight: number
+	onCollapse?: () => void
+	cardId?: string
+}
+
+export function useMobilePromoBubble():
+	| ((options: MobilePromoBubbleOptions) => ReactNode)
+	| null {
 	const { isAuthenticated } = useAuth()
 	const { data: profile } = useGetUserProfile({ enabled: isAuthenticated })
 	const [closedAt, setClosedAt] = useState<number | null | undefined>(undefined)
 	const [open, setOpen] = useState(true)
 	const modalOpen = useModalOpen()
+	const gifts = useGiftCardState()
 	const announced = useRef(false)
 
 	useEffect(() => {
@@ -28,6 +38,7 @@ export function MobilePromo() {
 			profileLoaded: profile !== undefined,
 			linked: profile?.mobileV2?.linked === true,
 			modalOpen,
+			giftsPending: gifts.pending,
 			closedAt: closedAt ?? undefined,
 			now: Date.now(),
 		})
@@ -47,5 +58,12 @@ export function MobilePromo() {
 		setOpen(false)
 	}
 
-	return <MobilePromoCard onClose={close} />
+	return ({ pictureHeight, onCollapse, cardId }) => (
+		<MobilePromoCard
+			onClose={close}
+			pictureHeight={pictureHeight}
+			onCollapse={onCollapse}
+			id={cardId}
+		/>
+	)
 }

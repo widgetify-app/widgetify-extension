@@ -9,6 +9,7 @@ const ready = {
 	profileLoaded: true,
 	linked: false,
 	modalOpen: false,
+	giftsPending: false,
 	closedAt: undefined,
 	now: NOW,
 }
@@ -34,6 +35,17 @@ describe('shouldShowMobilePromo', () => {
 	it('stays hidden while a modal is open and comes back when it closes', () => {
 		expect(shouldShowMobilePromo({ ...ready, modalOpen: true })).toBe(false)
 		expect(shouldShowMobilePromo({ ...ready, modalOpen: false })).toBe(true)
+	})
+
+	it('waits while the gifts are still loading and comes when they are known', () => {
+		expect(shouldShowMobilePromo({ ...ready, giftsPending: true })).toBe(false)
+		expect(shouldShowMobilePromo({ ...ready, giftsPending: false })).toBe(true)
+	})
+
+	it('still waits for the gifts after a close when the cooldown is over', () => {
+		const due = { ...ready, closedAt: NOW - MOBILE_PROMO_COOLDOWN_MS }
+
+		expect(shouldShowMobilePromo({ ...due, giftsPending: true })).toBe(false)
 	})
 
 	it('waits two days after the close and then shows again', () => {

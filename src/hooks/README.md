@@ -7,6 +7,7 @@ React hooks used by two or more unrelated areas. Nothing else lives here.
 | File | Does |
 |---|---|
 | `use-infinite-scroll.ts` | Loads the next page when the end of a list is visible |
+| `use-modal-open.ts` | `useModalOpen`: true while any `dialog[open]` is on the page. The mobile promo and the gift card hide behind it |
 
 ## Rules
 
