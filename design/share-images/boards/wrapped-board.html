@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تصویر اشتراک عادت و حال · مثل Wrapped</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap">
+<style>
+:root {
+  --night: #0e0e12;
+  --tile-dark: #1a1a21;
+  --ink: #ffffff;
+  --ink-dark: #111114;
+  --muted: rgba(255,255,255,.6);
+  --faint: rgba(255,255,255,.12);
+  --lime: #d4ff3f;
+  --pink: #ff4fa3;
+  --lavender: #c9b6ff;
+  --orange: #ff6a2b;
+  --blue: #2f45ff;
+  --habit: #536dfe;
+  --excited: #00d390;
+  --happy: #7c8df0;
+  --normal: #fcb700;
+  --sad: #ff627d;
+  --board: #e9ecf2;
+  --font: "Vazirmatn", Tahoma, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; padding: 32px; background: var(--board); font-family: var(--font); color: #2a2a30; display: flex; flex-direction: column; gap: 40px }
+h1 { margin: 0; font-size: 20px; font-weight: 800 }
+h2 { margin: 0 0 4px; font-size: 15px; font-weight: 800 }
+.note { margin: 0 0 14px; font-size: 12.5px; line-height: 1.8; color: #5b5b66; max-width: 900px }
+.row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start }
+.cap { font-size: 12px; font-weight: 700; color: #5b5b66; margin-top: 8px; text-align: center }
+
+.story { width: 360px; height: 640px; border-radius: 18px; overflow: hidden; position: relative; background: var(--night); color: var(--ink); padding: 56px 18px 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.18) }
+.n { font-weight: 900; line-height: .95; font-feature-settings: "ss01" }
+
+/* Option A · bento */
+.head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px }
+.ava { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg,#8a94a8,#3c4252); flex-shrink: 0 }
+.head .t { font-size: 28px; font-weight: 900; line-height: 1.1 }
+.head .sub { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--muted) }
+.chip { background: var(--ink); color: var(--ink-dark); border-radius: 999px; padding: 1px 8px; font-size: 10.5px; font-weight: 800 }
+.grid2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 8px }
+.grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px }
+.tile { border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-height: 0 }
+.tile .lab { font-size: 10.5px; font-weight: 800; letter-spacing: .2px; opacity: .85 }
+.tile.dark { background: var(--tile-dark); color: var(--ink) }
+.tile.lime { background: var(--lime); color: var(--ink-dark) }
+.tile.pink { background: var(--pink); color: var(--ink-dark) }
+.tile.lav { background: var(--lavender); color: var(--ink-dark) }
+.tile.orange { background: var(--orange); color: var(--ink-dark) }
+.tile.blue { background: var(--blue); color: var(--ink) }
+.tile.outline { border: 1.5px solid rgba(255,255,255,.7); flex-direction: row; align-items: center; justify-content: space-between; padding: 9px 14px }
+.bars { display: flex; align-items: flex-end; gap: 4px; margin-top: auto }
+.bars i { display: block; width: 14px; border-radius: 3px; background: rgba(17,17,20,.85) }
+.bars i.off { background: rgba(17,17,20,.2) }
+.pix { display: grid; gap: 4px }
+.pix i { display: block; aspect-ratio: 1; border-radius: 3px; background: var(--faint) }
+.pix i.fut { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) }
+.stack { display: flex; height: 12px; border-radius: 4px; overflow: hidden; gap: 2px }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10.5px; font-weight: 700; color: var(--muted) }
+.legend b { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-left: 5px; vertical-align: -1px }
+.foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--muted) }
+.logo { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 800 }
+.logo i { width: 18px; height: 18px; border-radius: 6px; background: var(--habit); display: inline-block }
+
+/* Option B · collectible card */
+.poster { padding-top: 64px; align-items: center; gap: 0 }
+.poster .title { font-size: 30px; font-weight: 900; margin-bottom: 22px }
+.card { width: 214px; height: 300px; border-radius: 22px; position: relative; padding: 3px; transform: rotate(-4deg) }
+.card .face { position: absolute; inset: 3px; border-radius: 19px; overflow: hidden; padding: 16px 30px 14px 16px; display: flex; flex-direction: column }
+.card .side { position: absolute; top: 16px; bottom: 16px; left: 8px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9.5px; font-weight: 800; letter-spacing: .5px; opacity: .8 }
+.card .disc { width: 118px; height: 118px; border-radius: 50%; align-self: center; display: grid; place-items: center; font-size: 58px; box-shadow: 0 0 0 4px rgba(255,255,255,.55) }
+.card .name { font-size: 26px; font-weight: 900; margin-top: auto; line-height: 1.1 }
+.card hr { border: 0; height: 1.5px; background: rgba(255,255,255,.75); margin: 8px 0 6px }
+.card .stats { display: flex; gap: 18px }
+.card .stats div { display: flex; flex-direction: column }
+.card .stats span { font-size: 9px; font-weight: 800; opacity: .8 }
+.card .stats strong { font-size: 18px; font-weight: 900 }
+.ranks { margin-top: 30px; display: flex; flex-direction: column; gap: 10px; align-items: center }
+.ranks div { display: flex; gap: 12px; align-items: baseline; font-size: 19px; font-weight: 900 }
+.ranks em { font-style: normal; font-size: 15px; font-weight: 500; opacity: .7; min-width: 14px }
+.ranks small { font-size: 12px; font-weight: 700; opacity: .7 }
+.mini { width: 128px; height: 176px; border-radius: 16px; padding: 2.5px; position: absolute }
+.mini .face { position: absolute; inset: 2.5px; border-radius: 14px; padding: 10px 20px 8px 10px; display: flex; flex-direction: column; overflow: hidden }
+.mini .side { position: absolute; top: 10px; bottom: 10px; left: 5px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 7.5px; font-weight: 800; opacity: .8 }
+.mini .face-dot { width: 62px; height: 62px; border-radius: 50%; align-self: center; position: relative; box-shadow: 0 0 0 3px rgba(255,255,255,.55) }
+.mini .face-dot::before, .mini .face-dot::after { content: ""; position: absolute; top: 22px; width: 6px; height: 10px; border-radius: 3px; background: var(--ink-dark) }
+.mini .face-dot::before { right: 20px } .mini .face-dot::after { left: 20px }
+.mini .mouth { position: absolute; left: 50%; top: 38px; width: 20px; height: 9px; transform: translateX(-50%); border: 3px solid var(--ink-dark); border-top: 0; border-radius: 0 0 12px 12px }
+.mini .mouth.flat { height: 0; border-radius: 2px; border-width: 3px 0 0; top: 42px }
+.mini .face-dot.sm::before, .mini .face-dot.sm::after { top: 15px; width: 5px; height: 8px } border: 3px solid var(--ink-dark); border-bottom: 0; border-radius: 12px 12px 0 0; top: 40px }
+.mini .name { font-size: 17px; font-weight: 900; margin-top: auto }
+
+/* Option C · one shared report card, drawn at the real 432×768 and scaled */
+.frame { width: 360px; height: 640px; border-radius: 18px; overflow: hidden; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,.18) }
+.c { width: 432px; height: 768px; position: absolute; top: 0; right: 0; transform: scale(.8333); transform-origin: top right; background: #0f0f14; color: #fff; font-family: var(--font) }
+.c > * { position: absolute }
+.c .safe { left: 0; right: 0; height: 96px; top: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 6px, transparent 6px 12px) }
+.c .safe.bottom { top: 608px; height: 160px }
+.c .ava { right: 24px; top: 100px; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg,#8a94a8,#3c4252) }
+.c .ht { right: 84px; top: 92px; font-size: 30px; font-weight: 900; line-height: 1.3 }
+.c .hs { right: 84px; top: 132px; font-size: 15px; font-weight: 800; color: rgba(255,255,255,.85); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.c .hl { left: 24px; top: 104px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px }
+.c .handle { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.6) }
+.c .pill { background: #fff; color: #111114; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 800 }
+.c .tile { border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column }
+.c .lab { font-size: 13px; font-weight: 800 }
+.c .lab.s { font-size: 11px; color: rgba(255,255,255,.6) }
+.c .num { font-weight: 900; line-height: 1 }
+.c .dark { background: #1c1c24 }
+.c .paper { background: #f4f4f0; color: #111114 }
+.c .sq { display: flex; gap: 5px; margin-top: auto }
+.c .sq i { width: 15px; height: 15px; border-radius: 4px; background: currentColor }
+.c .sq i.off { opacity: .25 }
+.c .strip { display: grid; grid-template-columns: repeat(16, 19px); gap: 4px 3px; margin-top: auto; justify-content: start }
+.c .strip i { width: 19px; height: 19px; border-radius: 5px; background: rgba(255,255,255,.12) }
+.c .strip i.fut { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16) }
+.c .nick { right: 24px; width: 384px; top: 532px; height: 44px; border: 1.5px solid #fff; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px }
+.c .foot { right: 24px; width: 384px; top: 588px; height: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.6) }
+.c .foot .logo i { width: 20px; height: 20px; border-radius: 6px }
+.c .rank { display: grid; grid-template-columns: 14px 52px 1fr 46px; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; height: 19px }
+.c .rank em { font-style: normal; font-weight: 500; color: rgba(255,255,255,.5) }
+.c .rank b { height: 10px; border-radius: 3px; display: block }
+.c .rank span:last-child { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.7); text-align: left }
+.swatches { display: flex; gap: 10px; justify-content: center; margin-top: 10px }
+.swatches i { width: 24px; height: 24px; border-radius: 50%; display: block }
+.swatches i.on { box-shadow: 0 0 0 2px var(--board), 0 0 0 4px #2a2a30 }
+.legend-note { font-size: 11.5px; color: #5b5b66; text-align: center; margin-top: 4px }
+table.rules { border-collapse: collapse; font-size: 12px; color: #3a3a44; margin-top: 6px }
+table.rules td, table.rules th { border-bottom: 1px solid #d5d9e2; padding: 5px 10px; text-align: right }
+table.rules th { font-weight: 800 }
+.mini hr { border: 0; height: 1px; background: rgba(255,255,255,.75); margin: 4px 0 }
+.mini .stats { display: flex; gap: 12px; font-size: 12px; font-weight: 900 }
+.mini .stats span { display: block; font-size: 7px; font-weight: 800; opacity: .8 }
+</style>
+</head>
+<body>
+
+<header>
+<h1>تصویر اشتراک عادت و حال · مثل Wrapped</h1>
+<p class="note">جای کارت تیره با مهره‌های براق و صحنه‌ی مسکات، دو مسیر از ترندهای git-wrapped و Spotify Wrapped: عدد بزرگ، تایپ پررنگ، رنگ تخت. هر دو ۱۰۸۰ در ۱۹۲۰ (اینجا ۳۶۰ در ۶۴۰)، محتوا داخل محدوده‌ی امن استوری. همه‌ی عددها از داده‌ای میاد که الان داریم: زنجیره، روزهای انجام‌شده، درصد، بهترین زنجیره‌ی ماه، روز طلایی هفته (روزی از هفته که بیشتر انجام شده یا حالِ بهتر داشته) و تعداد هر حال. متن‌ها پیش‌نویس‌ان</p>
+</header>
+
+<section>
+<h2>گزینه الف · بنتو (مثل git-wrapped)</h2>
+<p class="note">کاشی‌های رنگی با یه عدد بزرگ توی هر کدوم، یه شبکه‌ی پیکسلی از روزهای ماه و یه «لقب» آخرش مثل Power Level. پنج رنگ ثابت کاشی‌ها همیشه همین‌ان تا تصویرها کنار هم یه خانواده باشن؛ رنگ عادت فقط توی شبکه‌ی ماه و کاشی اسم عادت میاد</p>
+<div class="row">
+
+<div>
+<div class="story" id="habitA">
+  <div class="head">
+    <div class="ava"></div>
+    <div>
+      <div class="t">آذر من</div>
+      <div class="sub"><span dir="ltr">@sajjadmrx</span><span class="chip">۷۷٪ روزها</span></div>
+    </div>
+  </div>
+  <div class="grid2" style="height:184px">
+    <div class="tile lime">
+      <span class="lab">زنجیره</span>
+      <span class="n" style="font-size:68px">۴</span>
+      <span style="font-size:12px;font-weight:800">روز پشت‌سرهم</span>
+      <div class="bars"><i style="height:14px"></i><i style="height:14px"></i><i class="off" style="height:14px"></i><i style="height:14px"></i><i style="height:14px"></i><i style="height:14px"></i><i style="height:14px"></i></div>
+    </div>
+    <div class="tile pink">
+      <span class="lab">انجام دادم</span>
+      <span class="n" style="font-size:56px;margin-top:6px">۱۰</span>
+      <span style="font-size:12px;font-weight:800;margin-top:auto">از ۱۳ روز</span>
+    </div>
+  </div>
+  <div class="grid3" style="height:116px">
+    <div class="tile lav"><span class="lab">بهترین زنجیره</span><span class="n" style="font-size:32px;margin-top:auto">۸ روز</span></div>
+    <div class="tile orange"><span class="lab">روز طلایی</span><span class="n" style="font-size:30px;margin-top:auto">شنبه</span></div>
+    <div class="tile blue"><span class="lab">عادت</span><span style="font-size:22px;margin-top:auto">📚</span><span style="font-size:13px;font-weight:900">کتاب خوندن</span></div>
+  </div>
+  <div class="tile dark" style="gap:8px">
+    <div style="display:flex;justify-content:space-between"><span class="lab">آذر ۱۴۰۵</span><span class="lab" style="opacity:.6">هر خونه یه روز</span></div>
+    <div class="pix" id="habitPix" style="grid-template-columns:repeat(15,1fr)"></div>
+  </div>
+  <div class="tile outline"><span class="lab" style="font-size:11px">لقب این ماه</span><span style="font-size:17px;font-weight:900">پایه‌ثابت</span></div>
+  <div class="foot"><span class="logo"><i></i>ویجتیفای</span><span dir="ltr">widgetify.ir</span></div>
+</div>
+<div class="cap">عادت · ماه جاری</div>
+</div>
+
+<div>
+<div class="story">
+  <div class="head">
+    <div class="ava"></div>
+    <div>
+      <div class="t">حال آذرم</div>
+      <div class="sub"><span dir="ltr">@sajjadmrx</span><span class="chip">۱۳ روز ثبت کردم</span></div>
+    </div>
+  </div>
+  <div class="grid2" style="height:184px">
+    <div class="tile" style="background:var(--happy);color:var(--ink-dark)">
+      <span class="lab">بیشتر وقتا</span>
+      <span class="n" style="font-size:60px;margin-top:4px">خوب</span>
+      <span style="font-size:12px;font-weight:800;margin-top:auto">۶ روز از ۱۳ روز</span>
+    </div>
+    <div class="tile orange">
+      <span class="lab">روز طلایی</span>
+      <span class="n" style="font-size:40px;margin-top:6px">جمعه</span>
+      <span style="font-size:11px;font-weight:800;margin-top:auto">حالم از همه بهتر بود</span>
+    </div>
+  </div>
+  <div class="tile dark" style="gap:8px">
+    <div style="display:flex;justify-content:space-between"><span class="lab">حال‌ها</span><span style="font-size:15px;font-weight:900">خوب</span></div>
+    <div class="stack"><span style="flex:6;background:var(--happy)"></span><span style="flex:3;background:var(--excited)"></span><span style="flex:3;background:var(--normal)"></span><span style="flex:1;background:var(--sad)"></span></div>
+    <div class="legend"><span><b style="background:var(--happy)"></b>خوب ۴۶٪</span><span><b style="background:var(--excited)"></b>عالی ۲۳٪</span><span><b style="background:var(--normal)"></b>خسته ۲۳٪</span><span><b style="background:var(--sad)"></b>ناراحت ۸٪</span></div>
+  </div>
+  <div class="tile dark" style="gap:8px">
+    <div style="display:flex;justify-content:space-between"><span class="lab">آذر ۱۴۰۵</span><span class="lab" style="opacity:.6">هر خونه یه روز</span></div>
+    <div class="pix" id="moodPix" style="grid-template-columns:repeat(15,1fr)"></div>
+  </div>
+  <div class="tile outline"><span class="lab" style="font-size:11px">لقب این ماه</span><span style="font-size:17px;font-weight:900">یه حال خوب ساده</span></div>
+  <div class="foot"><span class="logo"><i></i>ویجتیفای</span><span dir="ltr">widgetify.ir</span></div>
+</div>
+<div class="cap">حال ماه · ماه جاری</div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>گزینه ب · کارت کلکسیونی (مثل Spotify Wrapped)</h2>
+<p class="note">پس‌زمینه‌ی گرادیان تیره از رنگ عادت (یا رنگ حال غالب)، یه کارت کج با لبه‌ی رنگین‌کمونی و نوشته‌ی عمودی کنارش، و یه فهرست رتبه‌دار زیرش. برای حال، چهار کارت کوچیک به ترتیب تعداد روزها، با صورتک‌های ساده‌ی تخت به جای مسکات</p>
+<div class="row">
+
+<div>
+<div class="story poster" style="background:radial-gradient(120% 70% at 50% 30%, #3a46b8 0%, #1b1f4d 55%, #0e0e12 100%)">
+  <div class="title" style="color:#c9d0ff">آذر من</div>
+  <div class="card" style="background:linear-gradient(160deg,#ffd36b,#b6f0ff 35%,#8d7bff 65%,#9be7c4)">
+    <div class="face" style="background:linear-gradient(180deg,#5b6cff 0%,#3b3fc4 100%)">
+      <div class="side">ویجتیفای · آذر ۱۴۰۵ · عادت</div>
+      <div class="disc" style="background:#eef1ff">📚</div>
+      <div class="name">کتاب خوندن</div>
+      <hr>
+      <div class="stats"><div><span>زنجیره</span><strong>۴ روز</strong></div><div><span>انجام</span><strong>۷۷٪</strong></div></div>
+    </div>
+  </div>
+  <div class="ranks" style="color:#c9d0ff">
+    <div><em>۱</em>۱۰ روز <small>انجام دادم</small></div>
+    <div><em>۲</em>۸ روز <small>بهترین زنجیره</small></div>
+    <div><em>۳</em>شنبه‌ها <small>روز طلایی</small></div>
+  </div>
+  <div class="foot" style="width:100%"><span class="logo"><i></i>ویجتیفای</span><span dir="ltr">widgetify.ir</span></div>
+</div>
+<div class="cap">عادت · ماه جاری</div>
+</div>
+
+<div>
+<div class="story poster" style="background:radial-gradient(120% 70% at 50% 30%, #3b3f8f 0%, #1c1d45 55%, #0e0e12 100%)">
+  <div class="title" style="color:#d4d8ff">حال‌های آذرم</div>
+  <div style="position:relative;width:300px;height:340px;margin-top:-6px">
+    <div class="mini" style="top:0;right:16px;transform:rotate(4deg);background:linear-gradient(160deg,#ffd36b,#b6f0ff 35%,#8d7bff 65%,#9be7c4)">
+      <div class="face" style="background:var(--happy)"><div class="side">۱ · حال آذر</div><svg viewBox="0 0 60 60" width="62" height="62" style="align-self:center;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.55)"><circle cx="30" cy="30" r="30" fill="#eef1ff"/><rect x="19" y="20" width="6" height="10" rx="3" fill="#111114"/><rect x="35" y="20" width="6" height="10" rx="3" fill="#111114"/><path d="M21 37 Q30 45 39 37" fill="none" stroke="#111114" stroke-width="3.5" stroke-linecap="round"/></svg><div class="name">خوب</div><hr><div class="stats"><div><span>روز</span>۶</div><div><span>سهم</span>۴۶٪</div></div></div>
+    </div>
+    <div class="mini" style="top:14px;left:12px;transform:rotate(-3deg);background:linear-gradient(160deg,#ffd36b,#b6f0ff 35%,#8d7bff 65%,#9be7c4)">
+      <div class="face" style="background:var(--excited)"><div class="side">۲ · حال آذر</div><svg viewBox="0 0 60 60" width="62" height="62" style="align-self:center;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.55)"><circle cx="30" cy="30" r="30" fill="#eafff6"/><rect x="19" y="20" width="6" height="10" rx="3" fill="#111114"/><rect x="35" y="20" width="6" height="10" rx="3" fill="#111114"/><path d="M19 36 Q30 49 41 36" fill="none" stroke="#111114" stroke-width="3.5" stroke-linecap="round"/></svg><div class="name">عالی</div><hr><div class="stats"><div><span>روز</span>۳</div><div><span>سهم</span>۲۳٪</div></div></div>
+    </div>
+    <div class="mini" style="top:186px;right:40px;transform:rotate(-2deg);width:112px;height:150px;background:linear-gradient(160deg,#ffd36b,#b6f0ff 35%,#8d7bff 65%,#9be7c4)">
+      <div class="face" style="background:var(--normal)"><div class="side">۳ · حال آذر</div><svg viewBox="0 0 60 60" width="50" height="50" style="align-self:center;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.55)"><circle cx="30" cy="30" r="30" fill="#fff8e1"/><rect x="19" y="20" width="6" height="10" rx="3" fill="#111114"/><rect x="35" y="20" width="6" height="10" rx="3" fill="#111114"/><path d="M22 41 L38 41" fill="none" stroke="#111114" stroke-width="3.5" stroke-linecap="round"/></svg><div class="name">خسته</div><hr><div class="stats"><div><span>روز</span>۳</div><div><span>سهم</span>۲۳٪</div></div></div>
+    </div>
+    <div class="mini" style="top:196px;left:38px;transform:rotate(3deg);width:112px;height:150px;background:linear-gradient(160deg,#ffd36b,#b6f0ff 35%,#8d7bff 65%,#9be7c4)">
+      <div class="face" style="background:var(--sad)"><div class="side">۴ · حال آذر</div><svg viewBox="0 0 60 60" width="50" height="50" style="align-self:center;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.55)"><circle cx="30" cy="30" r="30" fill="#ffeef1"/><rect x="19" y="20" width="6" height="10" rx="3" fill="#111114"/><rect x="35" y="20" width="6" height="10" rx="3" fill="#111114"/><path d="M22 44 Q30 36 38 44" fill="none" stroke="#111114" stroke-width="3.5" stroke-linecap="round"/></svg><div class="name">ناراحت</div><hr><div class="stats"><div><span>روز</span>۱</div><div><span>سهم</span>۸٪</div></div></div>
+    </div>
+  </div>
+  <div class="ranks" style="color:#d4d8ff;margin-top:14px;gap:4px">
+    <div><em>۱</em>خوب <small>۶ روز</small></div>
+    <div><em>۲</em>عالی <small>۳ روز</small></div>
+    <div><em>۳</em>خسته <small>۳ روز</small></div>
+    <div><em>۴</em>ناراحت <small>۱ روز</small></div>
+  </div>
+  <div class="foot" style="width:100%"><span class="logo"><i></i>ویجتیفای</span><span dir="ltr">widgetify.ir</span></div>
+</div>
+<div class="cap">حال ماه · ماه جاری</div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>گزینه ج · کارنامه‌ی ماه (پیشنهاد Opus)</h2>
+<p class="note">یه چیدمان برای هر دو تصویر: سربرگ، یه کاشی بزرگ به رنگ عادت (یا حال غالب) کنار یه کاشی کاغذی، سه کاشی کوچیک تیره، نوار روزهای ماه، لقب و پاورقی. فقط یه رنگ اصلی و بقیه خنثی، بدون براقی و سایه. اندازه‌ها روی بوم واقعی ۴۳۲ در ۷۶۸ کشیده شدن؛ نوارهای راه‌راه بالا و پایین محدوده‌ی امن استوری‌ان و توی خروجی نیستن. حال‌ها به جای نوار سهم، یه فهرست رتبه‌دار دارن (از Spotify)</p>
+<div class="row">
+<div><div class="frame" id="cHabit"></div><div class="swatches"><i class="on" style="background:#536dfe"></i><i style="background:#d4ff3f"></i><i style="background:#ff4fa3"></i><i style="background:#ff6a2b"></i><i style="background:#2f45ff"></i><i style="background:#c9b6ff"></i></div><div class="cap">عادت · رنگ خود عادت</div></div>
+<div><div class="frame" id="cHabitLime"></div><div class="swatches"><i style="background:#536dfe"></i><i class="on" style="background:#d4ff3f"></i><i style="background:#ff4fa3"></i><i style="background:#ff6a2b"></i><i style="background:#2f45ff"></i><i style="background:#c9b6ff"></i></div><div class="cap">عادت · رنگ لیمویی از دایره‌ها</div></div>
+<div><div class="frame" id="cMood"></div><div class="swatches"><i class="on" style="background:#0f0f14"></i><i style="background:#f4f1ea;box-shadow:inset 0 0 0 1px #ccc"></i><i style="background:#1b1f4d"></i></div><div class="cap">حال ماه · دایره‌ها رنگ پس‌زمینه رو عوض می‌کنن</div></div>
+</div>
+<div class="row" style="margin-top:22px">
+<div><div class="frame" id="cHabitPast"></div><div class="cap">عادت · ماه قبل</div></div>
+<div><div class="frame" id="cHabitEmpty"></div><div class="cap">عادت · ماه جاری، هنوز هیچ روزی</div></div>
+<div style="max-width:380px">
+<h2 style="margin-top:4px">لقب‌ها</h2>
+<p class="note" style="margin:0">اولین ردیفی که بخونه برنده‌ست. «برگشتم» و «آخرهفته‌ای» از پیشنهاد Opus فعلا کنار گذاشته شدن چون منطق و حالت‌های لبه‌ی زیادی دارن</p>
+<table class="rules">
+<tr><th>عادت</th><th>شرط</th></tr>
+<tr><td>(بدون لقب)</td><td>هیچ روزی انجام نشده</td></tr>
+<tr><td>تازه شروع کردم</td><td>کمتر از ۵ روز از ماه گذشته</td></tr>
+<tr><td>بی‌وقفه</td><td>همه‌ی روزها، حداقل ۷ روز</td></tr>
+<tr><td>ماراتنی</td><td>بهترین زنجیره ۱۴ روز یا بیشتر</td></tr>
+<tr><td>پایه‌ثابت</td><td>۸۰٪ یا بیشتر</td></tr>
+<tr><td>سخت‌کوش</td><td>۶۰٪ تا ۷۹٪</td></tr>
+<tr><td>پیگیر</td><td>۴۰٪ تا ۵۹٪</td></tr>
+<tr><td>گاه‌به‌گاه</td><td>۲۰٪ تا ۳۹٪</td></tr>
+<tr><td>تازه گرم شدم</td><td>کمتر از ۲۰٪</td></tr>
+<tr><th>حال</th><th>شرط</th></tr>
+<tr><td>تازه شروع کردم</td><td>کمتر از ۵ روز ثبت</td></tr>
+<tr><td>همه‌جور حالی داشتم</td><td>هر چهار حال ۱۵٪ یا بیشتر</td></tr>
+<tr><td>باتری صد درصد</td><td>عالی ۵۰٪ یا بیشتر</td></tr>
+<tr><td>یه حال خوب ساده</td><td>عالی و خوب با هم ۷۰٪ یا بیشتر</td></tr>
+<tr><td>خسته ولی سرپا</td><td>خسته بیشترینه</td></tr>
+<tr><td>روزای ابری</td><td>ناراحت بیشترینه</td></tr>
+</table>
+<p class="note" style="margin-top:8px">کنار پیش‌نمایش حال یه سوییچ «لقب رو نشون نده» هست، چون ماه سخت رو همه دوست ندارن با لقب پست کنن</p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>برای هر دو گزینه</h2>
+<p class="note">پنجره‌ی اشتراک و دکمه‌های کپی و دانلود و انتخاب ماه همون می‌مونه. ماه خالی: عددها صفر میشن و لقب «امروز شروعش کن» یا «هنوز چیزی ثبت نکردی» میاد. ماه‌های قبل: «آذر من» میشه «آبان من» و زنجیره‌ی آخر همون ماه نشون داده میشه. یوزرنیم فقط وقتی هست میاد. ایموجی عادت همونیه که کاربر انتخاب کرده</p>
+</section>
+
+<script>
+const habit = Array.from({length:30},(_,i)=> i>=13 ? 'fut' : ([2,6,9].includes(i) ? 'off' : 'on'));
+const hp = document.getElementById('habitPix');
+habit.forEach(s => { const i = document.createElement('i'); if (s==='on') i.style.background='var(--habit)'; if (s==='fut') i.className='fut'; hp.appendChild(i) });
+const moods = ['happy','excited','happy','normal','sad','happy','happy','excited','normal','happy','excited','normal','happy'];
+const mp = document.getElementById('moodPix');
+for (let d=0; d<30; d++) { const i = document.createElement('i'); if (d<moods.length) i.style.background=`var(--${moods[d]})`; else i.className='fut'; mp.appendChild(i) }
+
+const strip = (cells) => `<div class="strip">${cells.map(c => c.fut ? '<i class="fut"></i>' : `<i style="${c.color ? `background:${c.color}` : ''}"></i>`).join('')}</div>`;
+const common = (o) => `
+  <div class="safe"></div><div class="safe bottom"></div>
+  <div class="ava"></div>
+  <div class="ht">${o.title}</div>
+  ${o.sub ? `<div class="hs">${o.sub}</div>` : ''}
+  <div class="hl"><span class="handle" dir="ltr">@sajjadmrx</span><span class="pill">${o.pill}</span></div>
+  ${o.nick ? `<div class="nick"><span class="lab s">لقب این ماه</span><span style="font-size:20px;font-weight:900">${o.nick}</span></div>` : ''}
+  <div class="foot"><span class="logo"><i style="background:#536dfe;display:inline-block"></i>ویجتیفای</span><span dir="ltr">widgetify.ir</span></div>`;
+
+function habitCard(id, o) {
+  const days = Array.from({length:30}, (_, i) => i >= o.today ? {fut:true} : {color: o.done(i) ? o.accent : null});
+  const last7 = days.slice(Math.max(0, o.today-7), o.today).map(d => d.color ? '<i></i>' : '<i class="off"></i>').join('');
+  document.getElementById(id).innerHTML = `<div class="c">${common(o)}
+    <div class="tile" style="right:24px;top:164px;width:232px;height:168px;background:${o.accent};color:${o.ink}">
+      <span class="lab">${o.streakLabel}</span>
+      <span class="num" style="font-size:80px;margin-top:4px">${o.streak}</span>
+      <span style="font-size:14px;font-weight:700">${o.streakLine}</span>
+      <div class="sq" style="color:${o.ink}">${last7}</div>
+    </div>
+    <div class="tile paper" style="left:24px;top:164px;width:140px;height:168px">
+      <span class="lab">انجام دادم</span>
+      <span class="num" style="font-size:64px;margin-top:10px">${o.doneCount}</span>
+      <span style="font-size:13px;font-weight:700;margin-top:auto">${o.doneOf}</span>
+    </div>
+    ${o.small.map((s, i) => `<div class="tile dark" style="right:${24 + i*132}px;top:344px;width:120px;height:76px;padding:10px 14px">
+      <span class="lab s">${s[0]}</span><span class="num" style="font-size:28px;margin-top:auto;color:${o.numColor}">${s[1]}</span></div>`).join('')}
+    <div class="tile dark" style="right:24px;top:432px;width:384px;height:88px;padding:12px 16px">
+      <div style="display:flex;justify-content:space-between"><span class="lab s">${o.month}</span><span class="lab s">هر خونه یه روز</span></div>
+      ${strip(days)}
+    </div>
+  </div>`;
+}
+
+const doneSet = (i) => ![2,6,9].includes(i);
+habitCard('cHabit', { title:'آذر من', sub:'📚 کتاب خوندن', pill:'۱۳ از ۳۰ روز', accent:'#536dfe', ink:'#ffffff', numColor:'#8f9fff',
+  streakLabel:'زنجیره', streak:'۴', streakLine:'روز پشت‌سرهم', doneCount:'۱۰', doneOf:'از ۱۳ روز', today:13, done:doneSet,
+  small:[['بهترین زنجیره','۸ روز'],['درصد','۷۷٪'],['روز طلایی','شنبه']], month:'آذر ۱۴۰۵', nick:'سخت‌کوش' });
+habitCard('cHabitLime', { title:'آذر من', sub:'📚 کتاب خوندن', pill:'۱۳ از ۳۰ روز', accent:'#d4ff3f', ink:'#111114', numColor:'#d4ff3f',
+  streakLabel:'زنجیره', streak:'۴', streakLine:'روز پشت‌سرهم', doneCount:'۱۰', doneOf:'از ۱۳ روز', today:13, done:doneSet,
+  small:[['بهترین زنجیره','۸ روز'],['درصد','۷۷٪'],['روزهای خالی','۳']], month:'آذر ۱۴۰۵', nick:'سخت‌کوش' });
+habitCard('cHabitPast', { title:'آبان من', sub:'📚 کتاب خوندن', pill:'کل ماه: ۲۵ از ۳۰', accent:'#ff4fa3', ink:'#111114', numColor:'#ff4fa3',
+  streakLabel:'زنجیره‌ی آخر ماه', streak:'۱۱', streakLine:'روز پشت‌سرهم', doneCount:'۲۵', doneOf:'از ۳۰ روز', today:30, done:(i)=>![3,8,12,17,18].includes(i),
+  small:[['بهترین زنجیره','۱۱ روز'],['درصد','۸۳٪'],['روز طلایی','دوشنبه']], month:'آبان ۱۴۰۵', nick:'پایه‌ثابت' });
+habitCard('cHabitEmpty', { title:'آذر من', sub:'📚 کتاب خوندن', pill:'۱۳ از ۳۰ روز', accent:'#536dfe', ink:'#ffffff', numColor:'#8f9fff',
+  streakLabel:'زنجیره', streak:'۰', streakLine:'امروز شروعش کن', doneCount:'۰', doneOf:'از ۱۳ روز', today:13, done:()=>false,
+  small:[['بهترین زنجیره','۰ روز'],['درصد','۰٪'],['روزهای خالی','۱۳']], month:'آذر ۱۴۰۵', nick:'' });
+
+(() => {
+  const mood = { excited:'#00d390', happy:'#7c8df0', normal:'#fcb700', sad:'#ff627d' };
+  const log = ['happy','excited','happy','normal','sad','happy','happy','excited','normal','happy','excited','normal','happy'];
+  const days = Array.from({length:30}, (_, i) => i < log.length ? {color: mood[log[i]]} : {fut:true});
+  const ranks = [['۱','خوب',mood.happy,6],['۲','عالی',mood.excited,3],['۳','خسته',mood.normal,3],['۴','ناراحت',mood.sad,1]];
+  document.getElementById('cMood').innerHTML = `<div class="c">${common({ title:'حال آذرم', pill:'۱۳ روز ثبت کردم', nick:'یه حال خوب ساده' })}
+    <div class="tile" style="right:24px;top:164px;width:232px;height:136px;background:${mood.happy};color:#111114">
+      <span class="lab">بیشتر وقتا</span>
+      <span class="num" style="font-size:64px;margin-top:4px">خوب</span>
+      <span style="font-size:13px;font-weight:800;margin-top:auto">۶ روز از ۱۳ روز</span>
+    </div>
+    <div class="tile paper" style="left:24px;top:164px;width:140px;height:136px">
+      <span class="lab">حال خوب</span>
+      <span class="num" style="font-size:48px;margin-top:8px">۶۹٪</span>
+      <span style="font-size:13px;font-weight:700;margin-top:auto">از روزها</span>
+    </div>
+    <div class="tile dark" style="right:24px;top:312px;width:384px;height:112px;padding:12px 16px;gap:6px;justify-content:center">
+      ${ranks.map(r => `<div class="rank"><em>${r[0]}</em><span>${r[1]}</span><span><b style="background:${r[2]};width:${r[3]/6*100}%"></b></span><span>${['','۱','۲','۳','۴','۵','۶'][r[3]]} روز</span></div>`).join('')}
+    </div>
+    <div class="tile dark" style="right:24px;top:436px;width:384px;height:84px;padding:12px 16px">
+      <div style="display:flex;justify-content:space-between"><span class="lab s">آذر ۱۴۰۵</span><span class="lab s">هر خونه یه روز</span></div>
+      ${strip(days)}
+    </div>
+  </div>`;
+})();
+</script>
+</body>
+</html>

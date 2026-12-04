@@ -1,34 +1,17 @@
-import critter1 from '@/assets/images/share/avatars/critter-1.svg'
-import critter2 from '@/assets/images/share/avatars/critter-2.svg'
-import critter3 from '@/assets/images/share/avatars/critter-3.svg'
-import critter4 from '@/assets/images/share/avatars/critter-4.svg'
-import critter5 from '@/assets/images/share/avatars/critter-5.svg'
-import critter6 from '@/assets/images/share/avatars/critter-6.svg'
-import critter7 from '@/assets/images/share/avatars/critter-7.svg'
-import critter8 from '@/assets/images/share/avatars/critter-8.svg'
-import critter9 from '@/assets/images/share/avatars/critter-9.svg'
-import critter10 from '@/assets/images/share/avatars/critter-10.svg'
-import glossImage from '@/assets/images/share/share-gloss.webp'
-import glowImage from '@/assets/images/share/share-glow.webp'
 import logoImage from '@/assets/images/share/logo.webp'
 import { t } from '@/common/i18n'
-import { drawRoundedRect } from './canvas'
-
-const CRITTERS = [
-	critter1,
-	critter2,
-	critter3,
-	critter4,
-	critter5,
-	critter6,
-	critter7,
-	critter8,
-	critter9,
-	critter10,
-]
+import { drawRoundedRect, mixColor } from './canvas'
 
 export const SHARE_LIGHT_INK = '#ffffff'
-export const SHARE_DARK_INK = '#1f2240'
+export const SHARE_DARK_INK = '#111114'
+const SHARE_NIGHT = '#0e0e12'
+
+const HOLO_STOPS: [number, string][] = [
+	[0, '#ffd36b'],
+	[0.35, '#b6f0ff'],
+	[0.65, '#8d7bff'],
+	[1, '#9be7c4'],
+]
 
 const persianNumber = new Intl.NumberFormat('fa-IR', { useGrouping: false })
 
@@ -36,7 +19,7 @@ export function toPersianDigits(value: number): string {
 	return persianNumber.format(value)
 }
 
-export function loadImage(src: string): Promise<HTMLImageElement> {
+function loadImage(src: string): Promise<HTMLImageElement> {
 	return new Promise((resolve, reject) => {
 		const image = new Image()
 
@@ -56,10 +39,12 @@ const OUTPUT_SCALE = 2.5
 const FONT_STACK = 'Vazir, Tahoma, Arial, sans-serif'
 const EMOJI_STACK =
 	'"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'
-const FONT_WEIGHTS = [400, 700, 800, 900]
-const FOOTER_CENTER_Y = 522
-const FOOTER_LOGO_SIZE = 20
-const FOOTER_GAP = 6
+const FONT_WEIGHTS = [400, 500, 700, 800, 900]
+const POSTER_GLOW = { centerY: 134, radius: 560 }
+const TITLE = { centerY: 22, size: 34 }
+const FOOTER = { centerY: 522, edge: 24, logo: 20, gap: 8, size: 13 }
+const SHARE_URL = 'widgetify.ir'
+const RANK = { gap: 12, rankSize: 17, valueSize: 22, labelSize: 14 }
 
 export function shareFont(weight: number, size: number): string {
 	return `${weight} ${size}px ${FONT_STACK}`
@@ -91,6 +76,10 @@ export function prepareShareCanvas(
 	return ctx
 }
 
+function deviceScale(ctx: CanvasRenderingContext2D): number {
+	return ctx.getTransform().a
+}
+
 export function drawShareText(
 	ctx: CanvasRenderingContext2D,
 	text: string,
@@ -105,69 +94,227 @@ export function drawShareText(
 	ctx.fillText(text, x, y)
 }
 
-export function drawShareBackground(ctx: CanvasRenderingContext2D, color: string) {
-	ctx.fillStyle = color
+export function readableInk(color: string): string {
+	const value = Number.parseInt(color.replace('#', '').padEnd(6, '0').slice(0, 6), 16)
+	const red = (value >> 16) & 255
+	const green = (value >> 8) & 255
+	const blue = value & 255
+	const luminance = (red * 299 + green * 587 + blue * 114) / 1000
+
+	return luminance > 170 ? SHARE_DARK_INK : SHARE_LIGHT_INK
+}
+
+export function posterInk(accent: string): string {
+	return mixColor(accent, SHARE_LIGHT_INK, 0.72)
+}
+
+export function drawPoster(ctx: CanvasRenderingContext2D, accent: string, title: string) {
+	const glow = ctx.createRadialGradient(
+		SHARE_CENTER_X,
+		POSTER_GLOW.centerY,
+		0,
+		SHARE_CENTER_X,
+		POSTER_GLOW.centerY,
+		POSTER_GLOW.radius
+	)
+
+	glow.addColorStop(0, mixColor(accent, SHARE_NIGHT, 0.45))
+	glow.addColorStop(0.55, mixColor(accent, SHARE_NIGHT, 0.8))
+	glow.addColorStop(1, SHARE_NIGHT)
+
+	ctx.fillStyle = glow
 	ctx.fillRect(0, -CONTENT_TOP, SHARE_WIDTH, STORY_HEIGHT)
+
+	drawShareText(ctx, title, SHARE_CENTER_X, TITLE.centerY, {
+		weight: 900,
+		size: TITLE.size,
+		color: posterInk(accent),
+		align: 'center',
+	})
 }
 
-export async function drawShareGlow(ctx: CanvasRenderingContext2D) {
-	const glow = await loadImage(glowImage)
-
-	ctx.drawImage(glow, 0, -CONTENT_TOP, SHARE_WIDTH, STORY_HEIGHT)
-}
-
-export function loadShareGloss(): Promise<HTMLImageElement> {
-	return loadImage(glossImage)
-}
-
-export function drawShareGloss(
-	ctx: CanvasRenderingContext2D,
-	gloss: HTMLImageElement,
-	centerX: number,
-	centerY: number,
+export interface CollectibleCard {
+	centerX: number
+	centerY: number
+	width: number
+	height: number
 	radius: number
+	edge: number
+	angle: number
+}
+
+export function drawCollectible(
+	ctx: CanvasRenderingContext2D,
+	card: CollectibleCard,
+	face: [string, string],
+	drawFace: (left: number, top: number) => void
 ) {
-	ctx.drawImage(gloss, centerX - radius, centerY - radius, radius * 2, radius * 2)
-}
-
-export async function loadShareAvatar(
-	avatar: string,
-	name: string
-): Promise<HTMLImageElement> {
-	if (avatar.startsWith('https://')) {
-		const picture = await loadImage(avatar).catch(() => null)
-		if (picture) return picture
-	}
-
-	let hash = 0
-
-	for (const char of name) {
-		hash = (hash * 31 + (char.codePointAt(0) ?? 0)) % 2147483647
-	}
-
-	return loadImage(CRITTERS[hash % CRITTERS.length])
-}
-
-export async function drawShareFooter(ctx: CanvasRenderingContext2D, ink: string) {
-	const logo = await loadImage(logoImage)
-	const text = t('widgets.canvas.shareFooter')
-
-	ctx.font = shareFont(700, 11)
-
-	const total = FOOTER_LOGO_SIZE + FOOTER_GAP + ctx.measureText(text).width
-	const logoLeft = SHARE_WIDTH / 2 + total / 2 - FOOTER_LOGO_SIZE
-	const logoTop = FOOTER_CENTER_Y - FOOTER_LOGO_SIZE / 2
+	const { width, height, radius, edge } = card
+	const left = -width / 2
+	const top = -height / 2
+	const scale = deviceScale(ctx)
 
 	ctx.save()
-	drawRoundedRect(ctx, logoLeft, logoTop, FOOTER_LOGO_SIZE, FOOTER_LOGO_SIZE, 6)
-	ctx.clip()
-	ctx.drawImage(logo, logoLeft, logoTop, FOOTER_LOGO_SIZE, FOOTER_LOGO_SIZE)
+	ctx.translate(card.centerX, card.centerY)
+	ctx.rotate((card.angle * Math.PI) / 180)
+
+	const holo = ctx.createLinearGradient(left, top, left + width * 0.6, top + height)
+	for (const [offset, color] of HOLO_STOPS) holo.addColorStop(offset, color)
+
+	ctx.save()
+	ctx.shadowColor = '#00000066'
+	ctx.shadowBlur = 24 * scale
+	ctx.shadowOffsetY = 12 * scale
+	ctx.fillStyle = holo
+	drawRoundedRect(ctx, left, top, width, height, radius)
+	ctx.fill()
 	ctx.restore()
 
-	drawShareText(ctx, text, logoLeft - FOOTER_GAP, FOOTER_CENTER_Y, {
-		weight: 700,
-		size: 11,
-		color: ink,
-		align: 'right',
+	const shade = ctx.createLinearGradient(0, top, 0, top + height)
+	shade.addColorStop(0, face[0])
+	shade.addColorStop(1, face[1])
+
+	ctx.fillStyle = shade
+	drawRoundedRect(
+		ctx,
+		left + edge,
+		top + edge,
+		width - edge * 2,
+		height - edge * 2,
+		radius - edge
+	)
+	ctx.fill()
+
+	drawFace(left + edge, top + edge)
+	ctx.restore()
+}
+
+export function drawSideText(
+	ctx: CanvasRenderingContext2D,
+	text: string,
+	x: number,
+	centerY: number,
+	size: number,
+	color: string
+) {
+	ctx.save()
+	ctx.translate(x, centerY)
+	ctx.rotate(-Math.PI / 2)
+	ctx.globalAlpha = 0.8
+	drawShareText(ctx, text, 0, 0, {
+		weight: 800,
+		size,
+		color,
+		align: 'center',
 	})
+	ctx.restore()
+}
+
+export function drawDivider(
+	ctx: CanvasRenderingContext2D,
+	left: number,
+	right: number,
+	y: number,
+	width: number,
+	color: string
+) {
+	ctx.save()
+	ctx.globalAlpha = 0.75
+	ctx.fillStyle = color
+	ctx.fillRect(left, y, right - left, width)
+	ctx.restore()
+}
+
+export interface RankRow {
+	rank: number
+	value: string
+	label: string
+}
+
+export function drawRanks(
+	ctx: CanvasRenderingContext2D,
+	rows: RankRow[],
+	top: number,
+	step: number,
+	color: string
+) {
+	rows.forEach((row, index) => {
+		const centerY = top + index * step
+		const rank = toPersianDigits(row.rank)
+
+		ctx.font = shareFont(500, RANK.rankSize)
+		const rankWidth = ctx.measureText(rank).width
+		ctx.font = shareFont(900, RANK.valueSize)
+		const valueWidth = ctx.measureText(row.value).width
+		ctx.font = shareFont(700, RANK.labelSize)
+		const labelWidth = ctx.measureText(row.label).width
+
+		const total = rankWidth + valueWidth + labelWidth + RANK.gap * 2
+		let right = SHARE_CENTER_X + total / 2
+
+		ctx.save()
+		ctx.globalAlpha = 0.7
+		drawShareText(ctx, rank, right, centerY, {
+			weight: 500,
+			size: RANK.rankSize,
+			color,
+			align: 'right',
+		})
+		ctx.restore()
+
+		right -= rankWidth + RANK.gap
+		drawShareText(ctx, row.value, right, centerY, {
+			weight: 900,
+			size: RANK.valueSize,
+			color,
+			align: 'right',
+		})
+
+		right -= valueWidth + RANK.gap
+		ctx.save()
+		ctx.globalAlpha = 0.7
+		drawShareText(ctx, row.label, right, centerY + 2, {
+			weight: 700,
+			size: RANK.labelSize,
+			color,
+			align: 'right',
+		})
+		ctx.restore()
+	})
+}
+
+export async function drawShareFooter(ctx: CanvasRenderingContext2D) {
+	const logo = await loadImage(logoImage)
+	const logoLeft = SHARE_WIDTH - FOOTER.edge - FOOTER.logo
+	const logoTop = FOOTER.centerY - FOOTER.logo / 2
+
+	ctx.save()
+	drawRoundedRect(ctx, logoLeft, logoTop, FOOTER.logo, FOOTER.logo, 6)
+	ctx.clip()
+	ctx.drawImage(logo, logoLeft, logoTop, FOOTER.logo, FOOTER.logo)
+	ctx.restore()
+
+	drawShareText(
+		ctx,
+		t('widgets.canvas.shareBrand'),
+		logoLeft - FOOTER.gap,
+		FOOTER.centerY,
+		{
+			weight: 800,
+			size: FOOTER.size,
+			color: SHARE_LIGHT_INK,
+			align: 'right',
+		}
+	)
+
+	ctx.save()
+	ctx.direction = 'ltr'
+	ctx.globalAlpha = 0.7
+	drawShareText(ctx, SHARE_URL, FOOTER.edge, FOOTER.centerY, {
+		weight: 700,
+		size: FOOTER.size,
+		color: SHARE_LIGHT_INK,
+		align: 'left',
+	})
+	ctx.restore()
 }

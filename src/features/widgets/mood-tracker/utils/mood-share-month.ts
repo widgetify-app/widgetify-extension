@@ -3,7 +3,7 @@ import { jalaliMonthDays } from '@/features/widgets/utils/jalali-month-days'
 export const MOOD_ORDER = ['excited', 'happy', 'normal', 'sad'] as const
 export type Mood = (typeof MOOD_ORDER)[number]
 
-export interface MonthDay {
+interface MonthDay {
 	mood: Mood | null
 	state: 'logged' | 'empty' | 'future'
 }
