@@ -66,6 +66,7 @@ Page «تنظیمات · ماموریت‌ها و پاداش»:
 ## Card rules (owner, 2026-12-02)
 
 - It shows only for gifts the server marks `AVAILABLE`, and has no timer. Nothing shows while gifts load or on an error.
+- Right after a sign in it appears 15 seconds after the sign in window is closed.
 - A click opens the gift modal, not Settings. The card has no claim button.
 - Closing the card or the modal hides it for those gifts. It returns once, in the last 24 hours before the deadline. The gifts stay in Settings.
 - A new gift brings the card back.
