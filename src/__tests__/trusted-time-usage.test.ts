@@ -12,7 +12,7 @@ const MEASURES_ITS_OWN_TIME: Record<string, number> = {
 	'src/features/mobile-promo/mobile-promo.tsx': 2,
 	'src/features/navbar/hooks/use-sync-account.ts': 2,
 	'src/features/push/components/push-ask.tsx': 1,
-	'src/features/push/push.tsx': 3,
+	'src/features/push/push.tsx': 2,
 	'src/features/widgets/hooks/use-widget-operations.ts': 2,
 	'src/features/widgets/notes/notes.context.tsx': 2,
 	'src/features/widgets/partner-widget/partner-widget.widget.tsx': 1,

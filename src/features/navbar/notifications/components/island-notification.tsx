@@ -4,7 +4,6 @@ import Analytics from '@/analytics'
 import { t } from '@/common/i18n'
 import { Motion as motion, Presence } from '@/common/motion'
 import { useAuth } from '@/context/auth.context'
-import { useGeneralSetting } from '@/context/general-setting.context'
 import { Icon } from '@/icons'
 import { safeAwait } from '@/services/api'
 import {
@@ -12,7 +11,6 @@ import {
 	useNotifyAsSeen,
 } from '@/services/extension/get-notifications.hook'
 import { openLink } from '@/common/utils/open-link'
-import { playAlarm } from '@/common/utils/play-alarm'
 
 const SHOW_DELAY_MS = 1000
 const VISIBLE_MS = 10_000
@@ -21,7 +19,6 @@ export function IslandNotification() {
 	const { isAuthenticated } = useAuth()
 	const { data } = useGetNotifications()
 	const { mutateAsync: asSeen } = useNotifyAsSeen()
-	const { notificationSound } = useGeneralSetting()
 	const [visible, setVisible] = useState(false)
 
 	const island = isAuthenticated ? data?.island : null
@@ -41,10 +38,6 @@ export function IslandNotification() {
 			clearTimeout(hide)
 		}
 	}, [id])
-
-	useEffect(() => {
-		if (visible && notificationSound) playAlarm('island').catch(() => {})
-	}, [visible])
 
 	if (!island) return null
 
