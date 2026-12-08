@@ -18,6 +18,7 @@ interface AuthContextType {
 	isLoadingUser: boolean
 	profilePercentage: number
 	isSuccessFetchingUser: boolean
+	signIns: number
 	login: (token: string) => void
 	logout: () => Promise<void>
 	refetchUser: () => Promise<UserProfile | null>
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [cachedUser, setCachedUser] = useState<UserProfile | null>(null)
 	const queryClient = useQueryClient()
 	const [initialLoading, setInitialLoading] = useState(true)
+	const [signIns, setSignIns] = useState(0)
 
 	const {
 		data: userProfile,
@@ -85,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const login = (newToken: string) => {
 		setToStorage('auth_token', newToken)
 		setToken(newToken)
+		setSignIns((count) => count + 1)
 		queryClient.invalidateQueries({ queryKey: userKeys.profile })
 	}
 
@@ -108,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				isVip: Boolean(activeUser?.isVip ?? false),
 				isLoadingUser: initialLoading || (!!token && isLoading && !cachedUser),
 				login,
+				signIns,
 				logout,
 				profilePercentage:
 					calculateProgressPercentage(activeUser?.progressbar || []) || 0,

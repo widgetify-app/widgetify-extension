@@ -8,6 +8,7 @@ React hooks used by two or more unrelated areas. Nothing else lives here.
 |---|---|
 | `use-infinite-scroll.ts` | Loads the next page when the end of a list is visible |
 | `use-modal-open.ts` | `useModalOpen`: true while any `dialog[open]` is on the page. The mobile promo and the gift card hide behind it |
+| `use-sign-in-pause.ts` | `useSignInPause`: false for a while after a sign in on this page (`signIns` from the auth context), counted only while no window is open. The gift card and the push ask wait for it |
 
 ## Rules
 
