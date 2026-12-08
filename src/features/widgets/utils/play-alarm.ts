@@ -1,15 +1,12 @@
 import infoEffect from '@/assets/sound-effects/alarm_info.mp3'
-import islandEffect from '@/assets/sound-effects/island_chime.mp3'
-type infoAlarmType = 'success' | 'info' | 'island'
+type infoAlarmType = 'success' | 'info'
 let alarms: Record<infoAlarmType, string> = {
 	success: 'https://cdn.widgetapp.ir/effects/alarm-success.mp3',
 	info: '',
-	island: '',
 }
 
 const bundled: Partial<Record<infoAlarmType, string>> = {
 	info: infoEffect,
-	island: islandEffect,
 }
 
 let audioCache: Partial<Record<infoAlarmType, HTMLAudioElement>> = {}

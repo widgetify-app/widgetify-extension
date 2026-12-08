@@ -173,7 +173,6 @@ const ANALYTICS_EVENTS = [
 	'import_browser_bookmarks',
 	'island_close',
 	'island_open',
-	'notification_sound_toggled',
 	'notification_reminder_toggled',
 	'notification_occasions_toggled',
 	'notification_quiet_toggled',

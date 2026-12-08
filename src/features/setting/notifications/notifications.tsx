@@ -3,7 +3,6 @@ import { t } from '@/common/i18n'
 import { showToast } from '@/common/toast'
 import { Button, SettingRow, SettingsGroup, ToggleSwitch } from '@/components/ui'
 import { useAuth } from '@/context/auth.context'
-import { useGeneralSetting } from '@/context/general-setting.context'
 import { PushSetting } from '@/features/push/push-setting'
 import {
 	useNotificationPreferences,
@@ -27,30 +26,6 @@ import {
 function saveFailed() {
 	showToast(t('setting.notifications.saveFailed'), 'error')
 	Analytics.event('notification_settings_save_failed')
-}
-
-function SoundRow() {
-	const { notificationSound, updateSetting } = useGeneralSetting()
-
-	const toggle = () => {
-		const on = !notificationSound
-
-		updateSetting('notificationSound', on)
-		Analytics.event('notification_sound_toggled', { on })
-	}
-
-	return (
-		<SettingRow
-			label={t('setting.notifications.soundTitle')}
-			hint={t('setting.notifications.soundHint')}
-		>
-			<ToggleSwitch
-				label={t('setting.notifications.soundTitle')}
-				enabled={notificationSound}
-				onToggle={toggle}
-			/>
-		</SettingRow>
-	)
 }
 
 function SkeletonRow() {
@@ -185,10 +160,7 @@ export function NotificationsSettingTab() {
 
 	return (
 		<div className="flex flex-col gap-5">
-			<SettingsGroup title={t('setting.notifications.groupBrowser')}>
-				<PushSetting />
-				<SoundRow />
-			</SettingsGroup>
+			<PushSetting />
 			{isAuthenticated ? (
 				<AccountSettings />
 			) : (

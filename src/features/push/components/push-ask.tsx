@@ -3,7 +3,6 @@ import Analytics from '@/analytics'
 import { t } from '@/common/i18n'
 import { Motion as motion } from '@/common/motion'
 import { setToStorage } from '@/common/storage'
-import { playAlarm } from '@/common/utils/play-alarm'
 import bellArt from '@/assets/images/push/bell.svg'
 import { Button } from '@/components/ui'
 
@@ -15,19 +14,15 @@ interface Props {
 export function PushAsk({ onAccept, onLater }: Props) {
 	useEffect(() => {
 		Analytics.event('push_ask_view')
-		playAlarm('island').catch(() => {})
+		setToStorage('pushAskedAt', Date.now())
 	}, [])
 
-	const remember = () => setToStorage('pushAskedAt', Date.now())
-
 	const accept = () => {
-		remember()
 		Analytics.event('push_ask_accept')
 		onAccept()
 	}
 
 	const later = () => {
-		remember()
 		Analytics.event('push_ask_later')
 		onLater()
 	}

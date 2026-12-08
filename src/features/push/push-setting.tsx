@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { t } from '@/common/i18n'
-import { SettingRow, ToggleSwitch } from '@/components/ui'
+import { SettingRow, SettingsGroup, ToggleSwitch } from '@/components/ui'
 import { pushAvailable } from './utils/push'
 import { usePushActions } from './hooks/use-push-actions'
 import { usePushState } from './hooks/use-push-state'
@@ -23,13 +23,15 @@ export function PushSetting() {
 	}
 
 	return (
-		<SettingRow label={t('push.setting.title')} hint={t('push.setting.hint')}>
-			<ToggleSwitch
-				label={t('push.setting.title')}
-				enabled={enabled}
-				loading={busy || !state.ready}
-				onToggle={toggle}
-			/>
-		</SettingRow>
+		<SettingsGroup title={t('setting.notifications.groupBrowser')}>
+			<SettingRow label={t('push.setting.title')} hint={t('push.setting.hint')}>
+				<ToggleSwitch
+					label={t('push.setting.title')}
+					enabled={enabled}
+					loading={busy || !state.ready}
+					onToggle={toggle}
+				/>
+			</SettingRow>
+		</SettingsGroup>
 	)
 }

@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import {
-	PUSH_REMIND_AFTER_MS,
-	shouldAskForPush,
-	shouldRegisterPush,
-} from '../utils/push-ask'
+import { shouldAskForPush, shouldRegisterPush } from '../utils/push-ask'
 
 const NOW = 1_800_000_000_000
 
@@ -12,8 +8,7 @@ const ready = {
 	signedIn: true,
 	enabledHere: false,
 	preferenceOn: true,
-	laterAt: null,
-	now: NOW,
+	askedAt: null,
 }
 
 describe('shouldAskForPush', () => {
@@ -21,15 +16,12 @@ describe('shouldAskForPush', () => {
 		expect(shouldAskForPush(ready)).toBe(true)
 	})
 
-	it('waits two days after «بعدا» and then asks again', () => {
-		const justNow = { ...ready, laterAt: NOW }
-		const almost = { ...ready, laterAt: NOW - PUSH_REMIND_AFTER_MS + 1 }
-		const due = { ...ready, laterAt: NOW - PUSH_REMIND_AFTER_MS }
+	it('never asks again, however long ago the first ask was', () => {
+		const yearMs = 365 * 24 * 60 * 60 * 1000
 
-		expect(PUSH_REMIND_AFTER_MS).toBe(2 * 24 * 60 * 60 * 1000)
-		expect(shouldAskForPush(justNow)).toBe(false)
-		expect(shouldAskForPush(almost)).toBe(false)
-		expect(shouldAskForPush(due)).toBe(true)
+		expect(shouldAskForPush({ ...ready, askedAt: NOW })).toBe(false)
+		expect(shouldAskForPush({ ...ready, askedAt: NOW - yearMs })).toBe(false)
+		expect(shouldAskForPush({ ...ready, askedAt: 0 })).toBe(false)
 	})
 
 	it('does not ask where push is unavailable, signed out, already on or switched off', () => {

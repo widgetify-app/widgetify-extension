@@ -51,12 +51,12 @@ export function PushHost() {
 	const queryClient = useQueryClient()
 	const state = usePushState()
 	const { turnOn } = usePushActions()
-	const [laterAt, setLaterAt] = useState<number | null | undefined>(undefined)
+	const [askedAt, setAskedAt] = useState<number | null | undefined>(undefined)
 	const [asking, setAsking] = useState(true)
 	const { signedIn } = state
 
 	useEffect(() => {
-		getFromStorage('pushAskedAt').then((saved) => setLaterAt(saved ?? null))
+		getFromStorage('pushAskedAt').then((saved) => setAskedAt(saved ?? null))
 	}, [])
 
 	useEffect(() => {
@@ -79,7 +79,7 @@ export function PushHost() {
 		openLink(tap.link)
 	}, [signedIn, queryClient])
 
-	const wantsRegistration = shouldRegisterPush({ ...state, laterAt: null, now: 0 })
+	const wantsRegistration = shouldRegisterPush({ ...state, askedAt: null })
 
 	useEffect(() => {
 		if (state.ready && wantsRegistration) register()
@@ -87,10 +87,10 @@ export function PushHost() {
 
 	const ask =
 		state.ready &&
-		laterAt !== undefined &&
+		askedAt !== undefined &&
 		asking &&
 		!pushBlocked() &&
-		shouldAskForPush({ ...state, laterAt, now: Date.now() })
+		shouldAskForPush({ ...state, askedAt })
 
 	if (!ask) return null
 
