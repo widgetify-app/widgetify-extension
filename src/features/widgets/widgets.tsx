@@ -6,6 +6,7 @@ import { t } from '@/common/i18n'
 import { callEvent, listenEvent } from '@/common/utils/call-event'
 import { useFreeWidgets } from '@/features/widgets/widgets.context'
 import { useContainerSize } from '@/features/widgets/hooks/use-container-size'
+import { useFirstWidgetsReady } from './hooks/use-first-widgets-ready'
 import { getCanvasHeight } from './utils/grid-geometry'
 import { WidgetSlot } from './components/widget-slot'
 import { useKeyboardFocusWithin } from './hooks/use-keyboard-focus-within'
@@ -42,6 +43,8 @@ export function FreeWidgetCanvas() {
 		updateContainerWidth,
 		removeWidget,
 	} = useFreeWidgets()
+
+	const areWidgetsReady = useFirstWidgetsReady(isLoaded, runtimeLayout)
 
 	const [isPresetModalOpen, setIsPresetModalOpen] = useState(false)
 	const [isHelpModalOpen, setIsHelpModalOpen] = useState(false)
@@ -152,7 +155,7 @@ export function FreeWidgetCanvas() {
 		return variants
 	}, [runtimeLayout])
 
-	if (!isLoaded) {
+	if (!areWidgetsReady) {
 		return <div ref={containerRef} className="w-full min-h-[300px]" />
 	}
 
