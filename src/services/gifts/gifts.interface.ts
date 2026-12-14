@@ -40,7 +40,36 @@ export interface GiftInboxItem {
 	grant: GiftGrant | null
 }
 
+export type FeaturedGiftState = 'AVAILABLE' | 'CLAIMED' | 'ENDED'
+
+export type FeaturedBannerType = 'IMAGE' | 'GIF' | 'VIDEO'
+
+export interface FeaturedGift {
+	coins: number
+	state: FeaturedGiftState
+}
+
+export interface FeaturedBrand {
+	name: string
+	line: string
+	link: string
+	iconUrl: string
+	bannerUrl: string | null
+	bannerType: FeaturedBannerType | null
+	buttonColor: string | null
+	buttonText: string | null
+}
+
+export interface FeaturedItem {
+	programId: string
+	brand: FeaturedBrand
+	gift: FeaturedGift | null
+}
+
+export type FeaturedEventType = 'viewed' | 'clicked' | 'closed'
+
 export interface GiftInbox {
+	featured: FeaturedItem[]
 	items: GiftInboxItem[]
 	available: number
 	fetchedAt?: number

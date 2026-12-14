@@ -2,17 +2,19 @@ import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'rea
 import { t } from '@/common/i18n'
 import { Motion as motion } from '@/common/motion'
 import { cn } from '@/common/utils/cn'
-import { useGiftBubble } from '@/features/gifts/gifts'
+import { useFeaturedBubble, useGiftBubble } from '@/features/gifts/gifts'
 import { useMobilePromoBubble } from '@/features/mobile-promo/mobile-promo'
 import { Icon } from '@/icons'
 import { useBubbleAnchor } from '../hooks/use-bubble-anchor'
 import {
 	bubbleAnchor,
 	bubbleWidth,
+	featuredPictureHeight,
+	PEEK_HEIGHT,
 	promoPictureHeight,
 	promoShift,
 } from '../utils/bubble-anchor'
-import { GRACE_MS, stackLayout, stackNext } from '../utils/bubble-stack'
+import { type CardName, GRACE_MS, stackLayout, stackNext } from '../utils/bubble-stack'
 import { BubbleTail } from './bubble-tail'
 
 const GIFT_WIDTH = 300
@@ -53,6 +55,7 @@ export function NavbarCards({
 		mode === 'open'
 	)
 	const [expanded, setExpanded] = useState(false)
+	const [picked, setPicked] = useState<CardName | null>(null)
 	const graceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 	const peekRef = useRef<HTMLButtonElement>(null)
 	const focusPeek = useRef(false)
@@ -61,14 +64,20 @@ export function NavbarCards({
 	const viewportWidth = measured?.viewportWidth ?? 0
 	const viewportHeight = measured?.viewportHeight ?? 0
 
-	const gift = useGiftBubble()
+	const giftCard = useGiftBubble()
+	const featuredCard = useFeaturedBubble()
 	const renderPromo = useMobilePromoBubble()
-	const layout = stackLayout(gift !== null, renderPromo !== null)
+	const layout = stackLayout({
+		gift: giftCard !== null,
+		featured: featuredCard !== null,
+		promo: renderPromo !== null,
+		picked,
+	})
 	const hasBehind = layout.behind !== null
-	const open = expanded && hasBehind
-	const overGift = open && layout.front === 'gift'
+	const expands = layout.press === 'open'
+	const open = expanded && expands
 
-	const frontWidth = layout.front === 'promo' ? PROMO_WIDTH : GIFT_WIDTH
+	const frontWidth = layout.front === 'gift' ? GIFT_WIDTH : PROMO_WIDTH
 	const anchor =
 		measured && mode !== 'none'
 			? bubbleAnchor({
@@ -86,18 +95,36 @@ export function NavbarCards({
 				})
 			: null
 
-	const pictureHeight = anchor
-		? promoPictureHeight(viewportHeight, anchor.bottom, overGift)
+	const featuredPicture = anchor
+		? featuredPictureHeight(viewportHeight, anchor.bottom, hasBehind)
 		: 170
+
+	const peekRoom = layout.press === 'swap' ? PEEK_HEIGHT : 0
+	const pictureHeight = anchor
+		? promoPictureHeight(viewportHeight, anchor.bottom + peekRoom, open)
+		: 170
+
+	const gift = layout.front === 'gift' ? giftCard?.render() : null
+
+	const peekTitle = {
+		featured: featuredCard?.name,
+		gift: giftCard?.title,
+		promo: t('mobilePromo.title'),
+	}
+
+	const featured =
+		layout.front === 'featured'
+			? featuredCard?.render({ pictureHeight: featuredPicture })
+			: null
 
 	const collapse = () => {
 		focusPeek.current = true
-		setExpanded((current) => stackNext(current, 'press-chevron', hasBehind))
+		setExpanded((current) => stackNext(current, 'press-chevron', expands))
 	}
 
 	const promo = renderPromo?.({
 		pictureHeight,
-		onCollapse: overGift ? collapse : undefined,
+		onCollapse: open ? collapse : undefined,
 		cardId: PROMO_CARD_ID,
 	})
 
@@ -114,13 +141,13 @@ export function NavbarCards({
 
 	useEffect(() => () => clearTimeout(graceTimer.current), [])
 
-	if (!anchor || (!gift && !promo)) return null
+	if (!anchor || (!gift && !featured && !promo)) return null
 
 	const hoverIn = (pointerType: string) => {
 		if (pointerType === 'touch') return
 
 		clearTimeout(graceTimer.current)
-		setExpanded((current) => stackNext(current, 'hover-in', hasBehind))
+		setExpanded((current) => stackNext(current, 'hover-in', expands))
 	}
 
 	const hoverOut = (pointerType: string) => {
@@ -128,7 +155,7 @@ export function NavbarCards({
 
 		clearTimeout(graceTimer.current)
 		graceTimer.current = setTimeout(
-			() => setExpanded((current) => stackNext(current, 'hover-out', hasBehind)),
+			() => setExpanded((current) => stackNext(current, 'hover-out', expands)),
 			GRACE_MS
 		)
 	}
@@ -163,12 +190,12 @@ export function NavbarCards({
 			onPointerLeave={(event) => hoverOut(event.pointerType)}
 			onFocus={(event) => {
 				if ((event.target as EventTarget | null) === peekRef.current) {
-					setExpanded((current) => stackNext(current, 'focus-in', hasBehind))
+					setExpanded((current) => stackNext(current, 'focus-in', expands))
 				}
 			}}
 			onBlur={(event) => {
 				if (!stackRef.current?.contains(event.relatedTarget as Node | null)) {
-					setExpanded((current) => stackNext(current, 'focus-out', hasBehind))
+					setExpanded((current) => stackNext(current, 'focus-out', expands))
 				}
 			}}
 			onKeyDown={(event) => {
@@ -176,7 +203,7 @@ export function NavbarCards({
 
 				event.stopPropagation()
 				focusPeek.current = true
-				setExpanded((current) => stackNext(current, 'escape', hasBehind))
+				setExpanded((current) => stackNext(current, 'escape', expands))
 			}}
 		>
 			{hasBehind && (
@@ -187,24 +214,34 @@ export function NavbarCards({
 					className={cn(open ? 'sr-only' : '-mb-4')}
 					style={{
 						marginInline: 14,
-						width: bubbleWidth(GIFT_WIDTH, viewportWidth) - 28,
+						width: bubbleWidth(frontWidth, viewportWidth) - 28,
 					}}
 				>
 					<button
 						ref={peekRef}
 						type="button"
-						aria-expanded={open}
-						aria-controls={PROMO_CARD_ID}
-						onClick={() =>
+						aria-expanded={expands ? open : undefined}
+						aria-controls={expands ? PROMO_CARD_ID : undefined}
+						onClick={() => {
+							if (layout.press === 'swap') {
+								setPicked(layout.behind)
+								return
+							}
+
 							setExpanded((current) =>
-								stackNext(current, 'press-peek', hasBehind)
+								stackNext(current, 'press-peek', expands)
 							)
-						}
+						}}
 						className="flex h-13.5 w-full cursor-pointer items-start gap-2 rounded-t-2xl border border-b-0 border-line bg-glass-surface-2 px-4 pt-2.5 text-start shadow-md focus-visible:focus-ring"
 					>
-						<span className="flex-1 text-xs font-semibold text-fg-strong">
-							{t('mobilePromo.title')}
+						<span className="flex-1 min-w-0 text-xs font-semibold truncate text-fg-strong">
+							{layout.behind && peekTitle[layout.behind]}
 						</span>
+						{layout.behind === 'featured' && (
+							<span className="px-2 font-semibold rounded-full shrink-0 bg-fill-2 text-2xs text-fg">
+								{t('gifts.featured.chip')}
+							</span>
+						)}
 						<Icon name="chevronUp" size={14} className="text-fg" />
 					</button>
 				</motion.div>
@@ -221,6 +258,7 @@ export function NavbarCards({
 				</div>
 			)}
 			{layout.front === 'gift' && shell(gift, GIFT_WIDTH)}
+			{layout.front === 'featured' && shell(featured, PROMO_WIDTH)}
 			{layout.front === 'promo' && shell(promo, PROMO_WIDTH)}
 		</motion.div>
 	)

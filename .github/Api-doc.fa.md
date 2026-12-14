@@ -120,6 +120,7 @@
 | `GET /v2/gifts` | بله | | `{ data: { items, available } }`. هر آیتم این است: `{ programId, kind, status: AVAILABLE|UNAVAILABLE|CLAIMED|EXPIRED, repeat?: ONCE|DAILY (نبودنش یعنی ONCE)، userTitle (۱۲۰), userMessage? (۱۰۰۰), sourceLabel? (۶۰), instruction?: { text (۳۰۰), link? }, coins, proDays, endsAt (null یعنی بی‌پایان)، nextAt (null، یا شروع روز بعد به وقت تهران برای هدیه‌ی روزانه‌ای که امروز گرفته شده یا ظرفیت امروزش پر است)، grant? }` و grant این است: `{ id, coins, proDays, vipEffect: SET|EXTENDED|ALREADY_PERMANENT|NONE, vipAfter, grantedAt }`. پاسخ `404` (API هنوز بالا نیامده) یعنی هدیه‌ای نیست. `src/services/gifts/gifts.hook.ts` را ببینید |
 | `POST /v2/gifts/programs/{id}/claim` | بله | | `{ data: { grant, created } }`. `404` در دسترس نیست، `410` تمام شده، `409` ظرفیت پر شده؛ هر چیز دیگری (`503`، `429`، بی‌پاسخ) یعنی بعدا امتحان کن. خودش هرگز تکرار نمی‌شود |
 | `POST /v2/gifts/claim-all` | بله | `{ items: string[] }` (۱ تا ۳۰ شناسه‌ی هدیه، افزونه هر بار ۳۰ تا می‌فرستد) | `{ data: { items: [{ programId, status: CLAIMED|ALREADY_CLAIMED|NOT_AVAILABLE|ENDED|LIMIT_REACHED|RETRY_LATER, grant? }] } }` |
+| `POST /v2/gifts/programs/{id}/events` | yes | `{ type: viewed|clicked|closed }` | رویداد کارت تبلیغ. تبلیغ‌ها در `data.featured` از `GET /v2/gifts` می‌آن: `{ programId, brand: { name, line, link, iconUrl, bannerUrl, bannerType: IMAGE|GIF|VIDEO, buttonColor?, buttonText? }, gift: null | { coins, state: AVAILABLE|CLAIMED|ENDED } }`. گرفتن سکه فقط بعد از ثبت `viewed` قبول می‌شه |
 
 ## دوستان و فعالیت‌ها
 

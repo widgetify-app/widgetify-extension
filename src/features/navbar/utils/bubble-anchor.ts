@@ -7,6 +7,8 @@ export const BAR_OPEN_BOTTOM = 8
 const STACK_GAP = 10
 const GIFT_CARD_HEIGHT = 92
 const PROMO_BASE_HEIGHT = 132
+const FEATURED_BASE_HEIGHT = 230
+export const PEEK_HEIGHT = 38
 
 const TAIL_GAP = 6
 const PICTURE_MIN_HEIGHT = 64
@@ -79,6 +81,16 @@ export function promoPictureHeight(
 		PROMO_BASE_HEIGHT + (expandedOverGift ? STACK_GAP + GIFT_CARD_HEIGHT : 0)
 
 	return fitPictureHeight(available, other)
+}
+
+export function featuredPictureHeight(
+	viewportHeight: number,
+	bottom: number,
+	peeking: boolean
+): number {
+	const available = viewportHeight - bottom - BUBBLE_EDGE_MARGIN
+
+	return fitPictureHeight(available, FEATURED_BASE_HEIGHT + (peeking ? PEEK_HEIGHT : 0))
 }
 
 export function promoShift(input: {

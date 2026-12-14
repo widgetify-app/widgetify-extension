@@ -4,6 +4,7 @@ import {
 	BUBBLE_START_OVERHANG,
 	bubbleAnchor,
 	bubbleWidth,
+	featuredPictureHeight,
 	fitPictureHeight,
 	promoPictureHeight,
 	promoShift,
@@ -169,6 +170,18 @@ describe('fitPictureHeight', () => {
 	it('drops the picture when there is no room for a useful one', () => {
 		expect(fitPictureHeight(330, 300)).toBe(0)
 		expect(fitPictureHeight(100, 300)).toBe(0)
+	})
+})
+
+describe('featuredPictureHeight', () => {
+	it('keeps the full picture on a tall window', () => {
+		expect(featuredPictureHeight(900, 90, true)).toBe(170)
+	})
+
+	it('leaves room for the card peeking behind', () => {
+		expect(featuredPictureHeight(480, 90, true)).toBeLessThan(
+			featuredPictureHeight(480, 90, false)
+		)
 	})
 })
 

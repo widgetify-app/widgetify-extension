@@ -6,6 +6,7 @@ import { GiftModal } from './components/gift-modal'
 import { useGiftCardState } from './hooks/use-gift-card-state'
 import { useGiftDayRefresh } from './hooks/use-gift-day-refresh'
 
+export { useFeaturedBubble } from './hooks/use-featured-bubble'
 export { useGiftBubble } from './hooks/use-gift-bubble'
 export { useGiftCardState } from './hooks/use-gift-card-state'
 export { useGiftsSection } from './hooks/use-gifts-section'

@@ -14,6 +14,8 @@ export type IconName =
 	| 'close'
 	| 'info'
 	| 'externalLink'
+	| 'volumeOn'
+	| 'volumeOff'
 	| 'offline'
 	| 'chevronLeft'
 	| 'chevronRight'

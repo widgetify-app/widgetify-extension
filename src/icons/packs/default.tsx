@@ -136,6 +136,8 @@ import {
 	LuWifiOff,
 	LuWind,
 	LuX,
+	LuVolume2,
+	LuVolumeX,
 } from 'react-icons/lu'
 import type { IconMap } from '../types'
 import {
@@ -230,6 +232,8 @@ export const defaultIcons = {
 	close: LuX,
 	info: LuInfo,
 	externalLink: LuExternalLink,
+	volumeOn: LuVolume2,
+	volumeOff: LuVolumeX,
 	offline: LuCloudOff,
 	chevronUp: LuChevronUp,
 	chevronDown: LuChevronDown,
