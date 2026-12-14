@@ -1,4 +1,9 @@
 import type {
+	FeaturedBannerType,
+	FeaturedBrand,
+	FeaturedGift,
+	FeaturedGiftState,
+	FeaturedItem,
 	GiftClaimResult,
 	GiftClaimStatus,
 	GiftGrant,
@@ -15,6 +20,14 @@ const TITLE_MAX = 120
 const MESSAGE_MAX = 1000
 const SOURCE_MAX = 60
 const INSTRUCTION_MAX = 300
+const BRAND_LINE_MAX = 120
+const BUTTON_TEXT_MAX = 30
+const URL_MAX = 500
+const HEX_COLOR = /^#[0-9a-f]{6}$/i
+const WEB = ['https:', 'http:']
+
+const BANNER_TYPES: readonly FeaturedBannerType[] = ['IMAGE', 'GIF', 'VIDEO']
+const FEATURED_STATES: readonly FeaturedGiftState[] = ['AVAILABLE', 'CLAIMED', 'ENDED']
 
 const STATUSES: readonly GiftStatus[] = ['AVAILABLE', 'UNAVAILABLE', 'CLAIMED', 'EXPIRED']
 const VIP_EFFECTS: readonly GiftVipEffect[] = [
@@ -109,6 +122,68 @@ function readItem(value: unknown): GiftInboxItem | null {
 	}
 }
 
+function webUrl(value: unknown, protocols: readonly string[]): string | null {
+	const url = text(value, URL_MAX)
+
+	if (!url) return null
+
+	try {
+		return protocols.includes(new URL(url).protocol) ? url : null
+	} catch {
+		return null
+	}
+}
+
+function readBrand(value: unknown): FeaturedBrand | null {
+	if (!isRecord(value)) return null
+
+	const name = text(value.name, SOURCE_MAX)
+	const line = text(value.line, BRAND_LINE_MAX)
+	const link = webUrl(value.link, ['https:'])
+	const iconUrl = webUrl(value.iconUrl, WEB)
+	const bannerUrl = webUrl(value.bannerUrl, WEB)
+	const bannerType = BANNER_TYPES.find((candidate) => candidate === value.bannerType)
+
+	if (!name || !line || !link || !iconUrl) return null
+
+	const color = value.buttonColor
+
+	return {
+		name,
+		line,
+		link,
+		iconUrl,
+		bannerUrl: bannerType ? bannerUrl : null,
+		bannerType: bannerUrl ? (bannerType ?? null) : null,
+		buttonColor: typeof color === 'string' && HEX_COLOR.test(color) ? color : null,
+		buttonText: text(value.buttonText, BUTTON_TEXT_MAX),
+	}
+}
+
+function readFeaturedGift(value: unknown): FeaturedGift | null {
+	if (!isRecord(value)) return null
+
+	const coins = amount(value.coins)
+	const state = FEATURED_STATES.find((candidate) => candidate === value.state)
+
+	return coins && state ? { coins, state } : null
+}
+
+function readFeatured(value: unknown): FeaturedItem[] {
+	if (!Array.isArray(value)) return []
+
+	return value.flatMap((entry) => {
+		if (!isRecord(entry)) return []
+
+		const programId = text(entry.programId, 100)
+		const brand = readBrand(entry.brand)
+
+		if (!programId || !brand) return []
+
+		return [{ programId, brand, gift: readFeaturedGift(entry.gift) }]
+	})
+}
+
 function countAvailable(items: GiftInboxItem[]): number {
 	return items.filter((entry) => entry.status === 'AVAILABLE').length
 }
@@ -127,7 +202,15 @@ export function normalizeInbox(raw: unknown): GiftInbox {
 		items.push(parsed)
 	}
 
-	return { items, available: countAvailable(items) }
+	const featured = readFeatured(isRecord(raw) ? raw.featured : null)
+
+	return { items, available: countAvailable(items), featured }
+}
+
+export function withoutFeatured(inbox: GiftInbox, programId: string): GiftInbox {
+	const featured = inbox.featured.filter((entry) => entry.programId !== programId)
+
+	return { ...inbox, featured }
 }
 
 export function claimFailureFromHttp(
@@ -208,7 +291,13 @@ export function applyClaimResults(
 			: entry
 	)
 
-	return { items, available: countAvailable(items) }
+	const featured = inbox.featured.map((entry) =>
+		entry.gift && claimed.has(entry.programId)
+			? { ...entry, gift: { ...entry.gift, state: 'CLAIMED' as const } }
+			: entry
+	)
+
+	return { ...inbox, items, available: countAvailable(items), featured }
 }
 
 export function needsInboxRefresh(

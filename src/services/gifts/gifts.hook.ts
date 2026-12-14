@@ -18,8 +18,9 @@ import {
 	normalizeClaimAll,
 	normalizeInbox,
 	normalizeSingleClaim,
+	withoutFeatured,
 } from './gifts-map'
-import type { GiftClaimResult, GiftInbox } from './gifts.interface'
+import type { FeaturedEventType, GiftClaimResult, GiftInbox } from './gifts.interface'
 import { giftsKeys } from './gifts.keys'
 
 const GIFTS_COPY_MS = 10 * 60 * 1000
@@ -106,6 +107,24 @@ async function claimAllGifts(programIds: string[]): Promise<GiftClaimResult[]> {
 	}
 
 	return results
+}
+
+export async function sendFeaturedEvent(programId: string, type: FeaturedEventType) {
+	await getMainClient().post(
+		`/v2/gifts/programs/${encodeURIComponent(programId)}/events`,
+		{ type }
+	)
+}
+
+export function useDropFeatured() {
+	const queryClient = useQueryClient()
+
+	return (programId: string) => {
+		queryClient.setQueryData<GiftInbox>(giftsKeys.inbox, (inbox) =>
+			inbox ? withoutFeatured(inbox, programId) : inbox
+		)
+		removeFromStorage('giftsCopy')
+	}
 }
 
 export async function refreshGifts(queryClient: QueryClient) {

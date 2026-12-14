@@ -2,22 +2,87 @@ import { describe, expect, it } from 'bun:test'
 import { GRACE_MS, stackLayout, stackNext } from '../utils/bubble-stack'
 
 describe('stackLayout', () => {
+	const cards = (
+		gift: boolean,
+		featured: boolean,
+		promo: boolean,
+		picked: 'gift' | 'featured' | 'promo' | null = null
+	) => stackLayout({ gift, featured, promo, picked })
+
 	it('shows nothing when no card shows', () => {
-		expect(stackLayout(false, false)).toEqual({ front: null, behind: null })
+		expect(cards(false, false, false)).toEqual({
+			front: null,
+			behind: null,
+			press: null,
+		})
 	})
 
-	it('puts the gift in front and the promo behind when both show', () => {
-		expect(stackLayout(true, true)).toEqual({ front: 'gift', behind: 'promo' })
+	it('opens the promo above the own gift card when there is no ad', () => {
+		expect(cards(true, false, true)).toEqual({
+			front: 'gift',
+			behind: 'promo',
+			press: 'open',
+		})
 	})
 
-	it('shows a single card in front with nothing behind it', () => {
-		expect(stackLayout(true, false)).toEqual({ front: 'gift', behind: null })
-		expect(stackLayout(false, true)).toEqual({ front: 'promo', behind: null })
+	it('puts the featured card before the own gift card', () => {
+		expect(cards(true, true, false)).toEqual({
+			front: 'featured',
+			behind: 'gift',
+			press: 'swap',
+		})
+		expect(cards(true, true, false, 'gift')).toEqual({
+			front: 'gift',
+			behind: 'featured',
+			press: 'swap',
+		})
 	})
 
-	it('brings the promo forward when the gift is closed, and leaves the gift when the promo is closed', () => {
-		expect(stackLayout(false, true).front).toBe('promo')
-		expect(stackLayout(true, false).front).toBe('gift')
+	it('walks a stack of three one card at a time, featured first', () => {
+		const picks = [null, 'gift', 'promo', 'featured'] as const
+		const walk = picks.map((picked) => cards(true, true, true, picked))
+
+		expect(walk.map((layout) => layout.front)).toEqual([
+			'featured',
+			'gift',
+			'promo',
+			'featured',
+		])
+		expect(walk.map((layout) => layout.behind)).toEqual([
+			'gift',
+			'promo',
+			'featured',
+			'gift',
+		])
+		expect(walk.every((layout) => layout.press === 'swap')).toBe(true)
+	})
+
+	it('swaps the featured card and the promo', () => {
+		expect(cards(false, true, true).front).toBe('featured')
+		expect(cards(false, true, true, 'promo')).toEqual({
+			front: 'promo',
+			behind: 'featured',
+			press: 'swap',
+		})
+	})
+
+	it('brings the featured card back when the picked card goes away', () => {
+		expect(cards(false, true, true, 'gift').front).toBe('featured')
+		expect(cards(true, true, false, 'promo').front).toBe('featured')
+	})
+
+	it('shows a single card in front with nothing behind it, whatever was picked', () => {
+		expect(cards(true, false, false, 'promo').front).toBe('gift')
+		expect(cards(false, true, false, 'gift')).toEqual({
+			front: 'featured',
+			behind: null,
+			press: null,
+		})
+		expect(cards(false, false, true, 'featured')).toEqual({
+			front: 'promo',
+			behind: null,
+			press: null,
+		})
 	})
 })
 

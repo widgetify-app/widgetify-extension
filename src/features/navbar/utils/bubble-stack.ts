@@ -1,14 +1,32 @@
 export const GRACE_MS = 250
 
-type CardName = 'gift' | 'promo'
+export type CardName = 'gift' | 'featured' | 'promo'
 
-export function stackLayout(
-	gift: boolean,
-	promo: boolean
-): { front: CardName | null; behind: CardName | null } {
-	if (gift) return { front: 'gift', behind: promo ? 'promo' : null }
+interface StackLayout {
+	front: CardName | null
+	behind: CardName | null
+	press: 'open' | 'swap' | null
+}
 
-	return { front: promo ? 'promo' : null, behind: null }
+export function stackLayout({
+	gift,
+	featured,
+	promo,
+	picked,
+}: Record<CardName, boolean> & { picked: CardName | null }): StackLayout {
+	const shown = { featured, gift, promo }
+	const cards = (['featured', 'gift', 'promo'] as const).filter((name) => shown[name])
+
+	if (cards.length < 2) {
+		return { front: cards[0] ?? null, behind: null, press: null }
+	}
+
+	if (!featured) return { front: 'gift', behind: 'promo', press: 'open' }
+
+	const front = picked && shown[picked] ? picked : 'featured'
+	const behind = cards[(cards.indexOf(front) + 1) % cards.length]
+
+	return { front, behind, press: 'swap' }
 }
 
 type StackEvent =

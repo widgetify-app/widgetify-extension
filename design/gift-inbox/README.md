@@ -85,3 +85,22 @@ A daily gift gives its coins once per Tehran day. The row says «هر روز ی�
 ## Bubble from the bottom bar (approved by the owner, 2026-12-03, built)
 
 Boards K5 to K9: the gift card and the mobile card come out of the bottom bar as a bubble (tail to the logo when the bar is open, to the handle when it is closed). With both, they stack: gift in front, the mobile card behind it showing its title; hover or a press on it opens both. It replaced the bottom corner position and the rule that the two never show together: the mobile card comes forward when the gift card is closed.
+
+## Featured card, the ad (approved by the owner, 2026-12-14, built)
+
+Page «تبلیغ + هدیه» of the canvas. The API design is in the widgetify-api repository; how the code behaves is in `src/features/gifts/README.md`.
+
+| Board | Shows |
+|---|---|
+| `A1-SponsorCard.dc.html` | The card, with and without a gift |
+| `A3-SponsorStates.dc.html` | The gift line while claiming, after a failure, when the gift has run out |
+| `A4-SponsorOrder.dc.html` | Order of the bubbles: the ad, then the own gift, then the mobile card |
+| `A5-SponsorAfter.dc.html` | After the claim: the ad stays, with the added coins |
+| `A6-Timer.dc.html` | The 5 second countdown, then the close button |
+| `A7-Journey.dc.html` | What a person sees, from the first day of an account to the next ad |
+| `A8-Media.dc.html` | A picture, a GIF or a video |
+| `A9-ButtonColor.dc.html` | The site button in the colour chosen for the ad |
+| `A10-SponsorStack.dc.html` | With an ad the cards never open together: a press on the peek brings the next one forward |
+| `A11-SponsorNoBanner.dc.html` | An ad without a banner: the close button sits beside the advertiser |
+
+«کافه دم» and all sponsored copy on the boards are placeholders.

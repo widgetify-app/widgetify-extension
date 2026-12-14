@@ -39,11 +39,23 @@ function item(programId: string, status = 'AVAILABLE', extra: object = {}) {
 
 describe('normalizeInbox', () => {
 	it('returns an empty inbox for anything that is not an inbox', () => {
-		expect(normalizeInbox(null)).toEqual({ items: [], available: 0 })
-		expect(normalizeInbox(undefined)).toEqual({ items: [], available: 0 })
-		expect(normalizeInbox('x')).toEqual({ items: [], available: 0 })
-		expect(normalizeInbox({ items: 'x' })).toEqual({ items: [], available: 0 })
-		expect(normalizeInbox({ items: [] })).toEqual({ items: [], available: 0 })
+		expect(normalizeInbox(null)).toEqual({ items: [], available: 0, featured: [] })
+		expect(normalizeInbox(undefined)).toEqual({
+			items: [],
+			available: 0,
+			featured: [],
+		})
+		expect(normalizeInbox('x')).toEqual({ items: [], available: 0, featured: [] })
+		expect(normalizeInbox({ items: 'x' })).toEqual({
+			items: [],
+			available: 0,
+			featured: [],
+		})
+		expect(normalizeInbox({ items: [] })).toEqual({
+			items: [],
+			available: 0,
+			featured: [],
+		})
 	})
 
 	it('counts available itself and ignores the count the server sends', () => {
@@ -342,6 +354,7 @@ describe('applyClaimResults', () => {
 		items: normalizeInbox({ items: [item('a'), item('b'), item('c', 'CLAIMED')] })
 			.items,
 		available: 2,
+		featured: [],
 	}
 
 	it('moves a claimed gift into the claimed state with its grant and recounts', () => {
@@ -402,6 +415,7 @@ describe('needsInboxRefresh', () => {
 			],
 		}).items,
 		available: 2,
+		featured: [],
 	}
 
 	it('asks for a refetch after a daily gift was claimed, to learn its next time', () => {

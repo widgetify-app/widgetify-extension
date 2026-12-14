@@ -80,4 +80,17 @@ export const gifts = {
 	'gifts.section.title': 'هدیه‌ها',
 	'gifts.section.emptyTitle': 'الان هدیه‌ای برای گرفتن نداری',
 	'gifts.section.open': 'باز کردن هدیه، {title}',
+
+	'gifts.featured.chip': 'تبلیغ',
+	'gifts.featured.visit': 'دیدن سایت',
+	'gifts.featured.offer': '{count} ویج‌کوین هم هدیه بگیر',
+	'gifts.featured.claim': 'گرفتن',
+	'gifts.featured.later': 'الان نشد، یه بار دیگه بزن',
+	'gifts.featured.full': 'ظرفیت هدیه‌ی این تبلیغ پر شد',
+	'gifts.featured.added': '{count} ویج‌کوین اضافه شد',
+	'gifts.featured.addedBalance': '{count} ویج‌کوین اضافه شد، موجودی: {balance}',
+	'gifts.featured.claimed': 'هدیه‌ی این تبلیغ رو گرفتی',
+	'gifts.featured.closeWait': 'دکمه‌ی بستن تا چند ثانیه‌ی دیگه میاد',
+	'gifts.featured.sound': 'صدا',
+	'gifts.featured.mediaAlt': 'تصویر تبلیغ {name}',
 } as const

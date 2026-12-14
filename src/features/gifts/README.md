@@ -1,6 +1,6 @@
 # gifts
 
-The corner card, the modal and the settings section for gifts (Gift and Incentive Release 1). The boards are in `design/gift-inbox/`; the API is in `.github/Api-doc.md` ("Connections, rewards and activity"). The server decides every claim.
+The corner card, the modal and the settings section for gifts (Gift and Incentive Release 1), and the featured card (ads). The boards are in `design/gift-inbox/`; the API is in `.github/Api-doc.md` ("Connections, rewards and activity"). The server decides every claim.
 
 ## Files
 
@@ -31,6 +31,16 @@ The corner card, the modal and the settings section for gifts (Gift and Incentiv
 - **Look.** The modal is theme based: the standard modal surface (`bg-glass-modal` through `Modal` with `bare`), text, fill, line, brand and status tokens only. The mascot panel and the narrow banner use the `gift-panel-art` and `gift-banner-art` utilities (a brand tint over the surface), and `gift-panel-fade` fades the panel to the surface on short windows. No literal colour anywhere.
 
 - **Daily gifts** (owner, 2026-12-03). `repeat: 'DAILY'` gives the coins once per Tehran day, with no end unless staff set one. Dismissing a daily gift on the card hides it until the next Tehran day (`utils/gift-card-rule.ts`, `utils/tehran-day.ts`); it has no 24-hour reminder. A daily gift that is full today is `UNAVAILABLE` with `nextAt` and stays on the «تموم‌شده» tab; the card never counts it. A null or invalid `endsAt` means no end, an unknown `repeat` means once. `hooks/use-gift-day-refresh.ts` arms one timer for the next Tehran day (or an earlier `nextAt`), capped at 6 hours, and refetches the inbox when it fires or when the tab becomes visible after the time passed; there is no polling. Row texts come from `utils/row-meta.ts`.
+
+## Featured card (ads)
+
+Boards A1 to A9. `GET /v2/gifts` returns `featured`; `services/gifts/gifts-map.ts` drops an ad without an `https` link or a web icon. The banner is optional: without one, or when it fails to load, the card starts at the advertiser row and the close button sits there (board A11). `hooks/use-featured-bubble.tsx` shows `featured[0]` to a signed in person when no modal is open, with the same wait after sign in as the gift card. It comes before the own gift card and the mobile promo, which wait behind it: a press on the peek brings the next one to the front, so only one card is ever open. A waiting card is not reported as shown.
+
+- `viewed` is sent once the card is on a visible tab; a claim waits for it. A refused claim refetches the list, and the retry sends `viewed` again.
+- × hides the card for this page, sends `closed` and drops the ad from the cached list.
+- The close button comes after 5 seconds (a draining ring around the number, board A6), counted only while the tab is visible, every time the card appears (`utils/featured-rule.ts`). The claim button and the site link work from the start.
+- The advertiser's button colour comes from the server; its text turns dark when white is under 3:1.
+- Events: `featured_card_shown`, `featured_card_closed`, `featured_link_opened`, `featured_claimed`, `featured_claim_failed` (`reason`).
 
 ## Events
 
