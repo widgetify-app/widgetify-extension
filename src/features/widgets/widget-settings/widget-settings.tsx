@@ -1,23 +1,49 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Analytics from '@/analytics'
+import { lazyView, preloadWhenIdle } from '@/common/utils/lazy-view'
 import { callEvent, listenEvent } from '@/common/utils/call-event'
-import { Modal } from '@/components/ui'
-import { PetSettings } from '@/features/widgets/pet/pet-setting'
-import { RssFeedSetting } from '@/features/widgets/news/news-setting'
-import { WeatherSetting } from '@/features/widgets/weather/weather-setting'
-import { WigiArzSetting } from '@/features/widgets/wigi-arz/wigi-arz-setting'
-import { ComboSetting } from '@/features/widgets/combo-widget/combo-widget-setting'
-import { DotCalendarSetting } from '@/features/widgets/dot-calendar/dot-calendar-setting'
-import { CalendarSetting } from '@/features/widgets/calendar/calendar-setting'
+import { Modal, Spinner } from '@/components/ui'
 import { WidgetTabKeys } from '../types'
 import { t, type MessageKey } from '@/common/i18n'
+
+const PetSettings = lazyView(() =>
+	import('@/features/widgets/pet/pet-setting').then((module) => module.PetSettings)
+)
+const RssFeedSetting = lazyView(() =>
+	import('@/features/widgets/news/news-setting').then((module) => module.RssFeedSetting)
+)
+const WeatherSetting = lazyView(() =>
+	import('@/features/widgets/weather/weather-setting').then(
+		(module) => module.WeatherSetting
+	)
+)
+const WigiArzSetting = lazyView(() =>
+	import('@/features/widgets/wigi-arz/wigi-arz-setting').then(
+		(module) => module.WigiArzSetting
+	)
+)
+const ComboSetting = lazyView(() =>
+	import('@/features/widgets/combo-widget/combo-widget-setting').then(
+		(module) => module.ComboSetting
+	)
+)
+const DotCalendarSetting = lazyView(() =>
+	import('@/features/widgets/dot-calendar/dot-calendar-setting').then(
+		(module) => module.DotCalendarSetting
+	)
+)
+const CalendarSetting = lazyView(() =>
+	import('@/features/widgets/calendar/calendar-setting').then(
+		(module) => module.CalendarSetting
+	)
+)
 
 interface WidgetSettingModalConfig {
 	titleKey: MessageKey
 	size: 'sm' | 'md' | 'lg' | 'xl'
 	className?: string
-	Component: React.ComponentType
+	Component: React.ComponentType & { preload: () => Promise<unknown> }
 }
 
 const WIDGET_SETTING_MODALS: Record<string, WidgetSettingModalConfig> = {
@@ -71,6 +97,14 @@ export function WidgetSettings() {
 
 	useEffect(
 		() =>
+			preloadWhenIdle(
+				Object.values(WIDGET_SETTING_MODALS).map((config) => config.Component)
+			),
+		[]
+	)
+
+	useEffect(
+		() =>
 			listenEvent('openWidgetsSettings', (data) => {
 				if (!data.tab || data.tab === WidgetTabKeys.widget_management) {
 					callEvent('openAddCustomWidgetModal')
@@ -95,12 +129,23 @@ export function WidgetSettings() {
 			closeOnBackdropClick
 			closeLabel={t('ui.common.close')}
 		>
-			{activeSettingConfig && (
-				<activeSettingConfig.Component
-					key={`${request?.tab}-${request?.instanceId}`}
-					{...({ instanceId: request?.instanceId, size: request?.size } as any)}
-				/>
-			)}
+			<Suspense
+				fallback={
+					<div className="flex justify-center py-16">
+						<Spinner size="lg" />
+					</div>
+				}
+			>
+				{activeSettingConfig && (
+					<activeSettingConfig.Component
+						key={`${request?.tab}-${request?.instanceId}`}
+						{...({
+							instanceId: request?.instanceId,
+							size: request?.size,
+						} as any)}
+					/>
+				)}
+			</Suspense>
 		</Modal>
 	)
 }

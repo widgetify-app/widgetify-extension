@@ -852,3 +852,56 @@ describe('assets', () => {
 		expect(unused).toEqual([])
 	})
 })
+
+function loadedWithImport(path: string): string[] {
+	return sourceFile(path)
+		.statements.flatMap((statement) => {
+			if (ts.isImportDeclaration(statement)) {
+				const clause = statement.importClause
+				const named = clause?.namedBindings
+				const typesOnly =
+					clause?.isTypeOnly ||
+					(!clause?.name &&
+						named &&
+						ts.isNamedImports(named) &&
+						named.elements.every((element) => element.isTypeOnly))
+				return typesOnly ? [] : [statement.moduleSpecifier]
+			}
+			if (ts.isExportDeclaration(statement) && !statement.isTypeOnly) {
+				return statement.moduleSpecifier ? [statement.moduleSpecifier] : []
+			}
+			return []
+		})
+		.map((specifier) => resolveInProject((specifier as ts.StringLiteral).text, path))
+		.filter((target): target is string => target !== undefined)
+}
+
+describe('startup', () => {
+	const openedLater = [
+		'src/pages/explorer/explorer.page.tsx',
+		'src/pages/mini-apps/mini-apps.page.tsx',
+		'src/features/mini-apps/components/mini-app-runner.tsx',
+		'src/features/market/market.tsx',
+		'src/features/widgets/catalog/catalog.tsx',
+		'src/features/widgets/pet/pet.widget.tsx',
+		'src/features/widgets/pet/pet-setting.tsx',
+		'src/features/widgets/weather/weather-setting.tsx',
+		'src/features/widgets/wigi-arz/wigi-arz-setting.tsx',
+		'src/features/widgets/news/news-setting.tsx',
+		'src/features/widgets/combo-widget/combo-widget-setting.tsx',
+		'src/features/widgets/dot-calendar/dot-calendar-setting.tsx',
+		'src/features/widgets/calendar/calendar-setting.tsx',
+	]
+
+	const loaded = new Set(['src/main.tsx'])
+	for (const path of loaded) {
+		if (/\.tsx?$/.test(path)) {
+			for (const target of loadedWithImport(path)) loaded.add(target)
+		}
+	}
+
+	it('loads no closed page or window with the first screen', () => {
+		expect(openedLater.filter((path) => !projectFiles.includes(path))).toEqual([])
+		expect(openedLater.filter((path) => loaded.has(path))).toEqual([])
+	})
+})

@@ -3,7 +3,8 @@ import { CurrencyProvider } from '@/features/widgets/currency.context'
 import { DateProvider } from '@/features/widgets/date.context'
 import { WidgetContainer } from './components/widget-container'
 import { WidgetTabKeys } from '@/features/widgets/types'
-import { type ComponentType, lazy, useSyncExternalStore } from 'react'
+import { type ComponentType, useSyncExternalStore } from 'react'
+import { lazyView } from '@/common/utils/lazy-view'
 import { PartnerPreview } from './components/partner-preview'
 import { WidgetUnavailableTile } from './components/widget-unavailable'
 import { partnerCatalogStore } from './utils/partner-catalog/partner-catalog-store'
@@ -22,7 +23,7 @@ function lazyNamed<T extends ComponentType<any>>(
 	load: () => Promise<Record<string, any>>,
 	name: string
 ) {
-	return lazy(() => load().then((m) => ({ default: m[name] as T })))
+	return lazyView(() => load().then((m) => m[name] as T))
 }
 
 const BookmarksList = lazyNamed(
@@ -85,7 +86,9 @@ const PartnerWidget = lazyNamed(
 	() => import('./partner-widget/partner-widget.widget'),
 	'PartnerWidget'
 )
-const CalendarLayout = lazy(() => import('@/features/widgets/calendar/calendar.widget'))
+const CalendarLayout = lazyView(() =>
+	import('@/features/widgets/calendar/calendar.widget').then((m) => m.default)
+)
 const DotCalendarWidget = lazyNamed(
 	() => import('./dot-calendar/dot-calendar.widget'),
 	'DotCalendarWidget'
@@ -94,6 +97,36 @@ const NotesCanvasWidget = lazyNamed(
 	() => import('./notes/notes.widget'),
 	'NotesCanvasWidget'
 )
+
+const WIDGET_VIEWS: Record<WidgetKeys, { preload: () => Promise<unknown> }> = {
+	[WidgetKeys.search]: SearchLayout,
+	[WidgetKeys.bookmarks]: BookmarksList,
+	[WidgetKeys.pet]: PetWidget,
+	[WidgetKeys.clock]: ClockWidget,
+	[WidgetKeys.calendar]: CalendarLayout,
+	[WidgetKeys.googleCalendar]: GoogleCalendarWidget,
+	[WidgetKeys.weather]: WeatherLayout,
+	[WidgetKeys.comboWidget]: ComboWidget,
+	[WidgetKeys.yadKar]: YadkarWidget,
+	[WidgetKeys.tools]: ToolsLayout,
+	[WidgetKeys.arzLive]: WigiArzLayout,
+	[WidgetKeys.news]: NewsLayout,
+	[WidgetKeys.network]: NetworkLayout,
+	[WidgetKeys.HabitTracker]: HabitsLayout,
+	[WidgetKeys.todos]: TodosLayout,
+	[WidgetKeys.notes]: NotesCanvasWidget,
+	[WidgetKeys.transparentClock]: TransparentClockWidget,
+	[WidgetKeys.moodTracker]: MoodTrackerWidget,
+	[WidgetKeys.photo]: PhotoWidget,
+	[WidgetKeys.dotCalendar]: DotCalendarWidget,
+}
+
+export function preloadWidgets(widgetIds: string[]) {
+	const views: Record<string, { preload: () => Promise<unknown> }> = WIDGET_VIEWS
+	return Promise.allSettled(
+		widgetIds.map((id) => (views[id] ?? PartnerWidget).preload())
+	)
+}
 
 const WIDGET_DEFINITIONS: Record<WidgetKeys, WidgetDefinition> = {
 	[WidgetKeys.search]: {

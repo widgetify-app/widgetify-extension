@@ -17,6 +17,7 @@ The screens the new tab can show, and the shell that switches between them.
 ## Rules
 
 - `src/pages/` holds page folders and `root.tsx`, with the shell's role folders beside it. A routed page is `<name>.page.tsx` directly under its folder.
+- Only the home page loads with the new tab. Another page, or a window the user opens, is declared with `lazyView`, loaded ahead when the browser is idle, and listed in the `startup` test of `architecture.test.ts`. A static import of it anywhere on the home screen brings it back to startup.
 - A page composes features. Logic belongs in a feature, not here.
 - Nothing at or above `src/components/` imports from a page.
 - A page reaches a feature only through its public files (see `src/README.md`).

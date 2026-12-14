@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import Analytics from '@/analytics'
+import { lazyView, preloadWhenIdle } from '@/common/utils/lazy-view'
 import { purgeDeprecatedStorageKeys } from '@/common/storage'
 import { listenEvent } from '@/common/utils/call-event'
 import { StackedToaster } from '@/components/ui'
@@ -10,18 +11,25 @@ import { PartnerAccessProvider } from '@/features/widgets/partner-access.context
 import { FreeWidgetProvider } from '@/features/widgets/widgets.context'
 import { NavbarLayout } from '@/features/navbar/navbar'
 import { WidgetSettings } from '@/features/widgets/widget-settings/widget-settings'
-import { AddWidgetModal } from '@/features/widgets/catalog/catalog'
 import { Page, usePage } from '@/context/page.context'
 import { Motion as motion, MotionPreferences, Presence } from '@/common/motion'
 import { AuthRequiredModal } from '@/components/auth/auth-required-modal'
-import { MiniAppPage } from '@/pages/mini-apps/mini-apps.page'
-import { ExplorerPage } from '@/pages/explorer/explorer.page'
 import { HomePage } from '@/pages/home/home.page'
 import { useEffect } from 'react'
 import { useSyncClock } from '@/services/date/sync-clock.hook'
 import { useBlockBrowserContextMenu } from '@/pages/hooks/use-block-browser-context-menu'
 import { useWallpaperApply } from '@/pages/hooks/use-wallpaper-apply'
 import { WallpaperProvider } from '@/context/wallpaper.context'
+
+const AddWidgetModal = lazyView(() =>
+	import('@/features/widgets/catalog/catalog').then((module) => module.AddWidgetModal)
+)
+const ExplorerPage = lazyView(() =>
+	import('@/pages/explorer/explorer.page').then((module) => module.ExplorerPage)
+)
+const MiniAppPage = lazyView(() =>
+	import('@/pages/mini-apps/mini-apps.page').then((module) => module.MiniAppPage)
+)
 
 export function RootLayout() {
 	useWallpaperApply()
@@ -50,12 +58,15 @@ export function RootLayout() {
 
 function Main() {
 	const [isAddWidgetModalOpen, setIsAddWidgetModalOpen] = useState(false)
+	const [hasOpenedCatalog, setHasOpenedCatalog] = useState(false)
 	const [addWidgetEditTarget, setAddWidgetEditTarget] = useState<any>(null)
 	const [addWidgetReturnsToSettings, setAddWidgetReturnsToSettings] = useState(false)
 	const [addWidgetFocusId, setAddWidgetFocusId] = useState<string | null>(null)
 	const [miniAppFocusId, setMiniAppFocusId] = useState<string | null>(null)
 	const [showAuthRequired, setAuthRequired] = useState(false)
 	const { page, setPage } = usePage()
+
+	useEffect(() => preloadWhenIdle([AddWidgetModal, ExplorerPage, MiniAppPage]), [])
 
 	useEffect(() => {
 		const openAddModalEvent = listenEvent(
@@ -69,6 +80,7 @@ function Main() {
 				}
 				setAddWidgetFocusId(null)
 				setAddWidgetReturnsToSettings(Boolean(payload?.returnToSettings))
+				setHasOpenedCatalog(true)
 				setIsAddWidgetModalOpen(true)
 				Analytics.event('widget_catalog_opened')
 			}
@@ -79,6 +91,7 @@ function Main() {
 			setAddWidgetEditTarget(null)
 			setAddWidgetReturnsToSettings(false)
 			setAddWidgetFocusId(typeof widgetKey === 'string' ? widgetKey : null)
+			setHasOpenedCatalog(true)
 			setIsAddWidgetModalOpen(true)
 			Analytics.event('widget_catalog_opened')
 		})
@@ -121,30 +134,36 @@ function Main() {
 								}}
 								className="flex w-full h-full"
 							>
-								{page === Page.Home ? (
-									<HomePage />
-								) : page === Page.Explorer ? (
-									<ExplorerPage />
-								) : (
-									<MiniAppPage
-										focusAppId={miniAppFocusId}
-										onFocusHandled={() => setMiniAppFocusId(null)}
-									/>
-								)}
+								<Suspense fallback={null}>
+									{page === Page.Home ? (
+										<HomePage />
+									) : page === Page.Explorer ? (
+										<ExplorerPage />
+									) : (
+										<MiniAppPage
+											focusAppId={miniAppFocusId}
+											onFocusHandled={() => setMiniAppFocusId(null)}
+										/>
+									)}
+								</Suspense>
 							</motion.div>
 						</Presence>
 						<WidgetSettings />
-						<AddWidgetModal
-							isOpen={isAddWidgetModalOpen}
-							editTarget={addWidgetEditTarget}
-							focusWidgetId={addWidgetFocusId}
-							onClose={() => {
-								setIsAddWidgetModalOpen(false)
-								setAddWidgetEditTarget(null)
-								setAddWidgetFocusId(null)
-							}}
-							returnsToSettings={addWidgetReturnsToSettings}
-						/>
+						{hasOpenedCatalog && (
+							<Suspense fallback={null}>
+								<AddWidgetModal
+									isOpen={isAddWidgetModalOpen}
+									editTarget={addWidgetEditTarget}
+									focusWidgetId={addWidgetFocusId}
+									onClose={() => {
+										setIsAddWidgetModalOpen(false)
+										setAddWidgetEditTarget(null)
+										setAddWidgetFocusId(null)
+									}}
+									returnsToSettings={addWidgetReturnsToSettings}
+								/>
+							</Suspense>
+						)}
 					</FreeWidgetProvider>
 				</PartnerAccessProvider>
 			</AccountContactProvider>
