@@ -11,8 +11,13 @@ export function useContainerSize(ref: RefObject<HTMLElement | null>): ContainerS
 		height: 0,
 	})
 
+	const [element, setElement] = useState<HTMLElement | null>(null)
+
 	useLayoutEffect(() => {
-		const element = ref.current
+		setElement(ref.current)
+	})
+
+	useLayoutEffect(() => {
 		if (!element) return
 
 		let animationFrameId: number | null = null
@@ -55,7 +60,7 @@ export function useContainerSize(ref: RefObject<HTMLElement | null>): ContainerS
 			}
 			observer.disconnect()
 		}
-	}, [ref])
+	}, [element])
 
 	return size
 }
