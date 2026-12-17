@@ -50,6 +50,7 @@ export type IconName =
 	| 'coin'
 	| 'shoppingCart'
 	| 'shoppingBag'
+	| 'pencilRuler'
 	| 'maximize'
 	| 'minimize'
 	| 'googleG'

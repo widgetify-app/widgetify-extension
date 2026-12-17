@@ -7,6 +7,8 @@ import { ProfileDropdownMenu } from './components/profile-dropdown-menu'
 import { ProfileTrigger } from './components/profile-trigger'
 import { t } from '@/common/i18n'
 import { forgetPushSubscription } from '@/services/push/push-subscription'
+import { Icon } from '@/icons'
+import { useBlurMode } from '../hooks/use-blur-mode'
 
 const AuthForm = lazy(() => import('@/features/setting/account/auth-form/auth-form'))
 
@@ -21,6 +23,7 @@ export function ProfileNav() {
 	const [showAuthModal, setShowAuthModal] = useState(false)
 	const [showLogoutModal, setShowLogoutModal] = useState(false)
 	const [openedWizard, setOpenedWizard] = useState(false)
+	const blur = useBlurMode()
 
 	const handleConfirmLogout = async () => {
 		Analytics.event('navbar_logout')
@@ -79,6 +82,8 @@ export function ProfileNav() {
 					user={user}
 					isAuthenticated={isAuthenticated}
 					isVip={Boolean(isVip)}
+					blurMode={blur.blurMode}
+					onToggleBlurMode={blur.toggle}
 					onRequestAuth={() => setShowAuthModal(true)}
 					onRequestLogout={() => setShowLogoutModal(true)}
 				/>
@@ -110,6 +115,18 @@ export function ProfileNav() {
 				confirmText={t('navbar.logout.confirm')}
 				cancelText={t('navbar.logout.cancel')}
 				variant="danger"
+			/>
+
+			<ConfirmationModal
+				isOpen={blur.showConfirm}
+				onClose={blur.cancel}
+				onConfirm={blur.confirm}
+				variant="brand"
+				title={t('navbar.blur.confirmTitle')}
+				icon={<Icon name="userSecret" />}
+				message={<div>{t('navbar.blur.confirmBody')}</div>}
+				confirmText={t('navbar.blur.confirm')}
+				cancelText={t('navbar.blur.cancel')}
 			/>
 
 			{openedWizard && (

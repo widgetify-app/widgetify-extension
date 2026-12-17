@@ -4,9 +4,12 @@ import {
 	DropdownDivider,
 	DropdownItem,
 	EmptyArt,
+	toggleThumbVariants,
+	toggleTrackVariants,
 	VipBadge,
 } from '@/components/ui'
 import { Icon } from '@/icons'
+import { cn } from '@/common/utils/cn'
 import type { UserProfile } from '@/services/user/user-service.hook'
 import { t } from '@/common/i18n'
 
@@ -14,6 +17,8 @@ interface ProfileDropdownMenuProps {
 	user: UserProfile | null
 	isAuthenticated: boolean
 	isVip: boolean
+	blurMode: boolean
+	onToggleBlurMode: () => Promise<'confirm' | 'enable' | 'disable'>
 	onRequestAuth: () => void
 	onRequestLogout: () => void
 }
@@ -22,12 +27,19 @@ export function ProfileDropdownMenu({
 	user,
 	isAuthenticated,
 	isVip,
+	blurMode,
+	onToggleBlurMode,
 	onRequestAuth,
 	onRequestLogout,
 }: ProfileDropdownMenuProps) {
 	const handleAction = (action: () => void) => {
 		callEvent('closeAllDropdowns')
 		action()
+	}
+
+	const handleBlurModeClick = async () => {
+		const action = await onToggleBlurMode()
+		if (action === 'confirm') callEvent('closeAllDropdowns')
 	}
 
 	const handleProfileClick = () => {
@@ -105,6 +117,26 @@ export function ProfileDropdownMenu({
 						!isVip ? <VipBadge size="xs" text={t('ui.vip.pro')} /> : undefined
 					}
 					onClick={() => handleAction(() => callEvent('openSettings', 'vip'))}
+				/>
+
+				<DropdownItem
+					icon={<Icon name="userSecret" size={14} />}
+					label={t('navbar.blur.title')}
+					switchState={blurMode}
+					badge={
+						<span
+							aria-hidden="true"
+							className={cn(
+								'block',
+								toggleTrackVariants({ enabled: blurMode })
+							)}
+						>
+							<span
+								className={toggleThumbVariants({ enabled: blurMode })}
+							/>
+						</span>
+					}
+					onClick={handleBlurModeClick}
 				/>
 			</div>
 

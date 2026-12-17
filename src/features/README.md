@@ -36,7 +36,7 @@ Feature logic is tested where it is pure, in `<feature>/__tests__/`. Rules about
 
 ## Navbar: blur mode
 
-The blur-mode button asks for confirmation until the user accepts. Acceptance saves `blurModeConfirmed` in local extension storage, so later activations skip the dialog across tabs and restarts. Cancel, close and backdrop dismissal do not save acceptance. Disabling never asks. A failed read shows the confirmation; a failed save still enables blur mode but may ask again next time. `navbar/utils/blur-mode.ts` defines the toggle decision, covered by `navbar/__tests__/blur-mode.test.ts`.
+The blur-mode switch (a row in the profile menu, `navbar/hooks/use-blur-mode.ts`) asks for confirmation until the user accepts. The confirmation dialog lives in `ProfileNav`, so it stays open after the menu closes. Acceptance saves `blurModeConfirmed` in local extension storage, so later activations skip the dialog across tabs and restarts. Cancel, close and backdrop dismissal do not save acceptance. Disabling never asks. A failed read shows the confirmation; a failed save still enables blur mode but may ask again next time. `navbar/utils/blur-mode.ts` defines the toggle decision, covered by `navbar/__tests__/blur-mode.test.ts`.
 
 ## Navbar: what a new tab sends
 

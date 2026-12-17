@@ -203,6 +203,7 @@ const ANALYTICS_EVENTS = [
 	'mood_share_month_changed',
 	'mood_widget_clicked',
 	'navbar_logout',
+	'navbar_market_clicked',
 	'navbar_profile_opened',
 	'note_open_required_auth_modal',
 	'note_refetch',

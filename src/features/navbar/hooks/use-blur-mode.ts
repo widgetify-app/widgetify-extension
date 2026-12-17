@@ -1,14 +1,12 @@
 import { useState } from 'react'
-import { useGeneralSetting } from '@/context/general-setting.context'
-import { Icon } from '@/icons'
-import { ConfirmationModal } from '@/components/ui'
 import Analytics from '@/analytics'
-import { NavIconButton } from './nav-icon-button'
-import { t } from '@/common/i18n'
 import { getFromStorage, setToStorage } from '@/common/storage'
+import { useGeneralSetting } from '@/context/general-setting.context'
 import { getBlurModeToggleAction } from '../utils/blur-mode'
 
-export function BlurModeButton() {
+type BlurModeAction = ReturnType<typeof getBlurModeToggleAction>
+
+export function useBlurMode() {
 	const { blurMode, updateSetting } = useGeneralSetting()
 	const [showConfirm, setShowConfirm] = useState(false)
 
@@ -17,7 +15,7 @@ export function BlurModeButton() {
 		Analytics.event('blur_mode_toggled', { enabled: value })
 	}
 
-	const handleBlurModeToggle = async () => {
+	const toggle = async (): Promise<BlurModeAction> => {
 		const hasConfirmed = blurMode
 			? null
 			: await getFromStorage('blurModeConfirmed').catch(() => {
@@ -32,9 +30,11 @@ export function BlurModeButton() {
 		} else {
 			applyBlurMode(action === 'enable')
 		}
+
+		return action
 	}
 
-	const handleConfirm = () => {
+	const confirm = () => {
 		void setToStorage('blurModeConfirmed', true).catch(() => {
 			Analytics.event('blur_mode_confirmation_save_failed')
 		})
@@ -42,26 +42,7 @@ export function BlurModeButton() {
 		setShowConfirm(false)
 	}
 
-	return (
-		<>
-			<NavIconButton
-				icon={blurMode ? 'outlineEye' : 'outlineEyeSlash'}
-				label={t('navbar.blur.title')}
-				pressed={blurMode}
-				onClick={handleBlurModeToggle}
-			/>
+	const cancel = () => setShowConfirm(false)
 
-			<ConfirmationModal
-				isOpen={showConfirm}
-				onClose={() => setShowConfirm(false)}
-				onConfirm={handleConfirm}
-				variant="brand"
-				title={t('navbar.blur.confirmTitle')}
-				icon={<Icon name="userSecret" />}
-				message={<div>{t('navbar.blur.confirmBody')}</div>}
-				confirmText={t('navbar.blur.confirm')}
-				cancelText={t('navbar.blur.cancel')}
-			/>
-		</>
-	)
+	return { blurMode, showConfirm, toggle, confirm, cancel }
 }

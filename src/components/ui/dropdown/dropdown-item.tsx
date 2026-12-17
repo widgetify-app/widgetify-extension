@@ -9,6 +9,7 @@ interface DropdownItemProps extends DropdownItemVariantProps {
 	icon?: React.ReactNode
 	label: React.ReactNode
 	badge?: React.ReactNode
+	switchState?: boolean
 	onClick?: () => void
 	disabled?: boolean
 	className?: string
@@ -18,6 +19,7 @@ export function DropdownItem({
 	icon,
 	label,
 	badge,
+	switchState,
 	onClick,
 	variant,
 	disabled = false,
@@ -26,6 +28,9 @@ export function DropdownItem({
 	return (
 		<button
 			type="button"
+			{...(switchState === undefined
+				? {}
+				: { role: 'switch', 'aria-checked': switchState })}
 			disabled={disabled}
 			onClick={(e) => {
 				e.stopPropagation()
