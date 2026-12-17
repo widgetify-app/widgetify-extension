@@ -9,14 +9,14 @@ import { fetchWallpaperPreviewUrl } from '@/services/wallpapers/get-wallpaper-pr
 import type { StoreItem } from '../types'
 
 export function useTryOnPreview() {
-	const { theme } = useTheme()
+	const { themeChoice } = useTheme()
 	const { fontFamily } = useAppearanceSetting()
 	const valueBefore = useRef('')
 
 	const start = async (item: StoreItem): Promise<boolean> => {
 		switch (item.type) {
 			case 'THEME':
-				valueBefore.current = theme
+				valueBefore.current = themeChoice
 				callEvent('theme_change', { theme: item.value, sync: false })
 				return true
 			case 'FONT':

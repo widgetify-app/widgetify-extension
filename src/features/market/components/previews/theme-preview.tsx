@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import type { StoredWallpaper, Wallpaper } from '@/common/types/wallpaper.interface'
 import { cn } from '@/common/utils/cn'
 import { Theme } from '@/context/theme.context'
+import { AUTO_THEME } from '@/context/utils/system-theme'
 import { useWallpaperContext } from '@/context/wallpaper.context'
 import { Icon } from '@/icons'
 import { useGetThemeStylesheet } from '@/services/theme/get-theme-stylesheet.hook'
@@ -11,6 +12,35 @@ import { scopeThemeCss } from '../../utils/theme-css'
 const BUNDLED_THEMES: string[] = Object.values(Theme)
 
 export function ThemePreview({ theme, backdrop }: { theme: string; backdrop?: string }) {
+	if (theme === AUTO_THEME) {
+		return (
+			<span aria-hidden="true" className="absolute inset-0 block">
+				<ThemeLayer
+					theme={Theme.Light}
+					backdrop={backdrop}
+					clip="inset(0 50% 0 0)"
+				/>
+				<ThemeLayer
+					theme={Theme.Dark}
+					backdrop={backdrop}
+					clip="inset(0 0 0 50%)"
+				/>
+			</span>
+		)
+	}
+
+	return <ThemeLayer theme={theme} backdrop={backdrop} />
+}
+
+function ThemeLayer({
+	theme,
+	backdrop,
+	clip,
+}: {
+	theme: string
+	backdrop?: string
+	clip?: string
+}) {
 	const { selectedBackground, currentStoredWallpaper } = useWallpaperContext()
 	const isRemote = !BUNDLED_THEMES.includes(theme)
 	const { data: css } = useGetThemeStylesheet(theme, isRemote)
@@ -34,7 +64,10 @@ export function ThemePreview({ theme, backdrop }: { theme: string; backdrop?: st
 			data-theme={theme}
 			aria-hidden="true"
 			className="absolute inset-0 block overflow-hidden bg-center bg-cover theme-scope @container bg-surface-2"
-			style={image ? { backgroundImage: `url("${image}")` } : undefined}
+			style={{
+				backgroundImage: image ? `url("${image}")` : undefined,
+				clipPath: clip,
+			}}
 		>
 			{scopedCss && <style>{scopedCss}</style>}
 			<span className="absolute flex items-center justify-between top-[7%] inset-x-[5%] h-[11%] px-[3%] rounded-full bg-surface backdrop-glass shadow-sm">

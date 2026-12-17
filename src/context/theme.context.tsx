@@ -5,9 +5,11 @@ import { getFromStorage, setToStorage } from '@/common/storage'
 import { listenEvent } from '@/common/utils/call-event'
 import { useChangeTheme } from '@/services/extension/update-setting.hook'
 import { useAuth } from './auth.context'
+import { AUTO_THEME, resolveTheme } from './utils/system-theme'
 
 interface ThemeContextType {
 	theme: string
+	themeChoice: string
 	setTheme: (theme: string) => void
 }
 export enum Theme {
@@ -19,10 +21,14 @@ export enum Theme {
 }
 const freeThemes = [Theme.Light, Theme.Dark, Theme.Glass, Theme.Icy, Theme.Zarna]
 
+const DARK_QUERY = '(prefers-color-scheme: dark)'
+
 const ThemeContext = createContext<ThemeContextType | null>(null)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-	const [theme, setTheme] = useState<string>('')
+	const [themeChoice, setThemeChoice] = useState<string>('')
+	const systemPrefersDark = usePrefersDark()
+	const theme = resolveTheme(themeChoice, systemPrefersDark)
 	const { isAuthenticated } = useAuth()
 	const { mutateAsync } = useChangeTheme()
 	async function loadTheme() {
@@ -31,14 +37,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 	}
 
 	useEffect(() => {
-		loadTheme().then((theme) => {
-			if (theme) {
-				setTheme(theme)
-				applyThemeToDom(theme)
-			} else {
-				setTheme(Theme.Light)
-				applyThemeToDom(Theme.Light)
-			}
+		loadTheme().then((stored) => {
+			setThemeChoice(stored || Theme.Light)
 		})
 
 		const event = listenEvent('theme_change', ({ sync, theme: newTheme }) => {
@@ -49,6 +49,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 			event()
 		}
 	}, [])
+
+	useEffect(() => {
+		if (theme) applyThemeToDom(theme)
+	}, [theme])
 
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
@@ -67,7 +71,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
 				event.preventDefault()
 
-				const currentIndex = freeThemes.indexOf(theme as Theme)
+				const currentIndex = freeThemes.indexOf(themeChoice as Theme)
 				const nextIndex =
 					currentIndex === -1 ? 0 : (currentIndex + 1) % freeThemes.length
 				const nextTheme = freeThemes[nextIndex]
@@ -77,38 +81,51 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
 		window.addEventListener('keydown', handleKeyDown)
 		return () => window.removeEventListener('keydown', handleKeyDown)
-	}, [theme])
+	}, [themeChoice])
 
-	const setThemeCallback = async (theme: string) => {
-		themeChangeHandler(theme, true)
+	const setThemeCallback = async (choice: string) => {
+		themeChangeHandler(choice, true)
+		if (choice === AUTO_THEME) {
+			Analytics.event('theme_auto_selected')
+			return
+		}
 		if (isAuthenticated) {
-			await mutateAsync({ theme: theme })
+			await mutateAsync({ theme: choice })
 		}
 	}
 
-	const themeChangeHandler = (theme: string, sync: boolean) => {
-		if (!Object.values(Theme).includes(theme as any)) {
-			loadRemoteTheme(theme)
-		} else {
-			applyThemeToDom(theme)
-		}
-		setTheme(theme)
-		if (sync) setToStorage('theme', theme as any)
+	const themeChangeHandler = (choice: string, sync: boolean) => {
+		setThemeChoice(choice)
+		if (sync) setToStorage('theme', choice as any)
 
 		Analytics.event('theme_change')
 	}
 
-	const applyThemeToDom = (theme: any) => {
-		document.documentElement.setAttribute('data-theme', theme)
-		if (!Object.values(Theme).includes(theme)) loadRemoteTheme(theme)
-	}
-
 	const contextValue: ThemeContextType = {
 		theme,
+		themeChoice,
 		setTheme: setThemeCallback,
 	}
 
 	return <ThemeContext.Provider value={contextValue}>{children}</ThemeContext.Provider>
+}
+
+function usePrefersDark(): boolean {
+	const [prefersDark, setPrefersDark] = useState(
+		() => window.matchMedia(DARK_QUERY).matches
+	)
+
+	useEffect(() => {
+		const media = window.matchMedia(DARK_QUERY)
+		const onChange = (event: MediaQueryListEvent) => setPrefersDark(event.matches)
+
+		setPrefersDark(media.matches)
+		media.addEventListener('change', onChange)
+
+		return () => media.removeEventListener('change', onChange)
+	}, [])
+
+	return prefersDark
 }
 
 export function useTheme() {
@@ -119,6 +136,11 @@ export function useTheme() {
 	}
 
 	return context
+}
+
+function applyThemeToDom(theme: string) {
+	document.documentElement.setAttribute('data-theme', theme)
+	if (!Object.values(Theme).includes(theme as Theme)) loadRemoteTheme(theme)
 }
 
 async function loadRemoteTheme(themeName: string) {

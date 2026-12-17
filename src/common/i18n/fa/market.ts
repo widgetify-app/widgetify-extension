@@ -110,6 +110,7 @@ export const market = {
 		'اسمی که روی تب مرورگرت میبینی، تا بین تب‌ها زود پیداش کنی',
 	'market.product.petShowcaseBody': 'یه هم‌خونه برای ویجت پت، و محیطی که توش زندگی کنه',
 	'market.product.themeDefault': 'پیش‌فرض',
+	'market.product.themeAuto': 'هماهنگ با سیستم',
 	'market.product.themeLight': 'روشن',
 	'market.product.themeDark': 'تیره',
 	'market.product.themeGlass': 'شیشه‌ای',

@@ -5,6 +5,7 @@ import { isFresh } from '@/common/utils/is-fresh'
 import { whenIdle } from '@/common/utils/when-idle'
 import type { StoredWallpaper, Wallpaper } from '@/common/types/wallpaper.interface'
 import { useAuth } from '@/context/auth.context'
+import { AUTO_THEME } from '@/context/utils/system-theme'
 import { getAccountSync } from '@/services/extension/get-account-sync'
 import type { UserInventoryItem } from '@/services/market/market.interface'
 import { t } from '@/common/i18n'
@@ -113,6 +114,7 @@ async function processBrowserTitle(browserTitle: UserInventoryItem | null) {
 function processTheme(theme: string | null, themeStore: string | undefined) {
 	try {
 		if (!theme) return
+		if (themeStore === AUTO_THEME) return
 		if (theme !== themeStore) {
 			callEvent('theme_change', {
 				theme,
