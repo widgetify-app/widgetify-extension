@@ -42,7 +42,7 @@ export function LayoutDropdown() {
 			trigger={
 				<NavIconButton
 					id="layout-menu-button"
-					icon="layout"
+					icon="pencilRuler"
 					label={t('navbar.layout.widgets')}
 				/>
 			}

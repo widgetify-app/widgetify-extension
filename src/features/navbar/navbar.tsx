@@ -16,7 +16,7 @@ import { Page, usePage } from '@/context/page.context'
 import { useAuth } from '@/context/auth.context'
 import { useAppearance } from '@/context/appearance.context'
 import { useGeneralSetting } from '@/context/general-setting.context'
-import { BlurModeButton } from './components/blur-mode-button'
+import { MarketNavButton } from './components/market-nav-button'
 import { LogoDecoration } from './components/logo-decoration'
 import { NavbarSnow } from './components/navbar-snow'
 import { shouldShowSnow } from './utils/snow-rule'
@@ -252,8 +252,8 @@ export function NavbarLayout(): JSX.Element {
 							onClick={() => onToggleNavbar()}
 						/>
 						<NotificationNavbar />
-						<BlurModeButton />
 						<FriendsListNavbar />
+						<MarketNavButton />
 						<LayoutDropdown />
 						<ProfileNav />
 					</div>
