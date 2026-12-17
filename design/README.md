@@ -104,3 +104,4 @@ A board is a promise about the code. Anything it shows has to be something the c
 - [push](push/README.md): the push ask island and its settings card
 - [christmas-snow](christmas-snow/README.md): snow in the navbar, switched on and off from the server
 - [share-images](share-images/README.md): the mood and habit share pictures, to redraw like the mobile app (reference and task list)
+- [navbar-priority](navbar-priority/README.md): which buttons stay on the bottom bar and where the market lives
