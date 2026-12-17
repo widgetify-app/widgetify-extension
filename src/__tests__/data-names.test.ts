@@ -257,6 +257,7 @@ const ANALYTICS_EVENTS = [
 	'storage_clear_failed',
 	'storage_clear_opened',
 	'storage_cleared',
+	'theme_auto_selected',
 	'theme_change',
 	'theme_market_opened',
 	'theme_selected',

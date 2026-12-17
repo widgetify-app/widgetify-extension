@@ -1,5 +1,6 @@
 import { t } from '@/common/i18n'
 import { Theme } from '@/context/theme.context'
+import { AUTO_THEME } from '@/context/utils/system-theme'
 import type { IconName } from '@/icons'
 import type {
 	AppearanceItemType,
@@ -129,6 +130,7 @@ function bundled(type: AppearanceItemType, value: string, name: string): StoreIt
 
 export const BUNDLED_OPTIONS: Record<AppearanceItemType, StoreItem[]> = {
 	THEME: [
+		bundled('THEME', AUTO_THEME, t('market.product.themeAuto')),
 		bundled('THEME', Theme.Light, t('market.product.themeLight')),
 		bundled('THEME', Theme.Dark, t('market.product.themeDark')),
 		bundled('THEME', Theme.Glass, t('market.product.themeGlass')),

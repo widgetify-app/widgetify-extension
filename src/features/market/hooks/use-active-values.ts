@@ -8,7 +8,7 @@ import { DEFAULT_BROWSER_TITLE } from '../constants'
 import type { StoreItemType } from '../types'
 
 export function useActiveValues(): Partial<Record<StoreItemType, string>> {
-	const { theme } = useTheme()
+	const { themeChoice } = useTheme()
 	const { fontFamily } = useAppearanceSetting()
 	const { selectedBackground, currentStoredWallpaper } = useWallpaperContext()
 	const [browserTitle, setBrowserTitle] = useState<string>()
@@ -30,7 +30,7 @@ export function useActiveValues(): Partial<Record<StoreItemType, string>> {
 	}, [])
 
 	return {
-		THEME: theme,
+		THEME: themeChoice,
 		FONT: fontFamily,
 		BROWSER_TITLE: browserTitle,
 		WALLPAPER: selectedBackground?.id ?? currentStoredWallpaper?.id,
