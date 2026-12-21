@@ -72,7 +72,7 @@ export function useRefreshCurrencies() {
 				return queryClient
 					.fetchQuery({
 						queryKey: currencyKeys.byCode(code),
-						queryFn: () => getCurrencyByCode(code, true),
+						queryFn: () => getCurrencyByCode(code),
 						staleTime: 0,
 					})
 					.catch(() => undefined)
@@ -83,14 +83,11 @@ export function useRefreshCurrencies() {
 	return { refresh, isRefreshing }
 }
 
-async function getCurrencyByCode(
-	currency: string,
-	fresh = false
-): Promise<FetchedCurrency> {
+async function getCurrencyByCode(currency: string): Promise<FetchedCurrency> {
 	const client = getMainClient()
 	const { data } = await client.get<FetchedCurrency>(
 		`/currencies/${currency}`,
-		fresh ? FRESH_REQUEST : undefined
+		FRESH_REQUEST
 	)
 	return data
 }
