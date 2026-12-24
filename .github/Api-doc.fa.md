@@ -309,7 +309,11 @@
 
 | مسیر | توکن | درخواست | پاسخ |
 |---|---|---|---|
-| `POST /pomodoro/session` | بله | `{ duration*, mode*, startTime*, endTime*, status* }`. `mode` یکی از `WORK`، `SHORT_BREAK` یا `LONG_BREAK` است، `status` همیشه `COMPLETED` است و زمان‌ها تاریخ ISO هستند | |
+| `GET /pomodoro/timer` | بله | | `{ state, runId, mode, plannedMinutes, endsAt, remainingMs, serverTime, countedToday, dailyCapMinutes, banned }`. `state` یکی از `IDLE`، `RUNNING`، `PAUSED` یا `FINISHED` است و پایان نسبت به `serverTime` حساب می‌شود، نه ساعت این کامپیوتر |
+| `POST /pomodoro/timer/start` | بله | `{ mode*, minutes* }`. `mode` یکی از `WORK` (تا ۹۰) یا `SHORT_BREAK` (تا ۳۰) است؛ برنامه فقط `WORK` می‌فرستد. اگر تایمری در حال اجرا باشد همان را برمی‌گرداند، دور مکث‌شده از همان نوع را ادامه می‌دهد، هیچ‌وقت استراحت را جای کار مکث‌شده نمی‌گذارد و برای کاربر بن‌شده 403 می‌دهد | تایمر |
+| `POST /pomodoro/timer/pause` | بله | | تایمر |
+| `POST /pomodoro/timer/resume` | بله | | تایمر |
+| `POST /pomodoro/timer/reset` | بله | | تایمر |
 | `GET /pomodoro/tops` | بله | `type`: `DAILY`، `WEEKLY`، `MONTHLY` یا `ALL_TIME` | `{ tops: [{ id, name, avatar, username, duration, rank, friendshipStatus, isSelf? }] }` |
 | `PUT /users/@me/moods` | بله | `{ mood*, date* }`. `mood` یکی از `sad`، `normal`، `happy` یا `excited` است. `date` به شکل `YYYY-MM-DD` است، نه در آینده و حداکثر ۷ روز قبل | |
 | `GET /users/@me/moods` | بله | `start`، `end`: به شکل `YYYY-MM-DD` | `{ moods: [{ mood, date }] }`. افزونه خودِ لیست (بدون `moods`) یا همین را داخل `data` هم می‌پذیرد |
@@ -373,7 +377,6 @@
 | `GET /weather/current` | فقط `addForecast` را می‌فرستد | `useAI` و `addForecast` را اجباری کرده و `lat`، `lon` و `count` را هم دارد |
 | `GET /users/@me/moods/stats` | query نمی‌فرستد | `year` و `month` را اعلام کرده |
 | `GET /user-widgets`، `POST /user-widgets/sync` | `workspace` را می‌فرستند | `ui` را هم اعلام کرده |
-| `POST /pomodoro/session` | `status` و فهرست ثابتی از `mode` را می‌فرستد | `mode` یک متن ساده است و `status` ندارد |
 | `PATCH /users/@me` | `birthdate` و `occupationId` را هم می‌فرستد و `interestIds[]` اختیاری است | هیچ‌کدام را ندارد و `interestIds` اجباری است |
 | `POST /auth/otp`، `POST /auth/otp/verify` | `email` یا `phone` را می‌فرستند | هر دو اجباری‌اند |
 | `POST /users/@me/complete-wizard` | `referralCode` اختیاری است | `referralCode` اجباری است |

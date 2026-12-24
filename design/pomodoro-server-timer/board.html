@@ -1,0 +1,2260 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>پومودورو با تایمر سرور</title><meta name="claude:search" content="Design board for the Widgetify pomodoro widget with a server timer: widget states, separate window, settings and end notification, drawn with the real components in the light theme."><style>@font-face {
+  font-family: "Vazir";
+  src: url("../../src/assets/fonts/vazir/Vazirmatn-FD-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazir";
+  src: url("../../src/assets/fonts/vazir/Vazirmatn-FD-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazir";
+  src: url("../../src/assets/fonts/vazir/Vazirmatn-FD-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazir";
+  src: url("../../src/assets/fonts/vazir/Vazirmatn-FD-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazir";
+  src: url("../../src/assets/fonts/vazir/Vazirmatn-FD-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host {
+    --font-sans: "Vazir", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --spacing: 0.25rem;
+    --container-sm: 24rem;
+    --container-lg: 32rem;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+    --radius-xs: 0.125rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --default-transition-duration: 150ms;
+    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+    --font-latin: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --text-2xs: 0.6875rem;
+    --text-3xs: 0.625rem;
+    --leading-body: 1.5625;
+    --leading-control: 1.4;
+    --leading-relaxed: 1.75;
+    --radius-widget: 1.5rem;
+    --duration-fast: 150ms;
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --color-fg-strong: var(--color-base-content);
+    --color-fg: rgba(var(--color-base-content-rgb), 0.9);
+    --color-fg-muted: rgba(var(--color-base-content-rgb), 0.7);
+    --color-fg-faint: rgba(var(--color-base-content-rgb), 0.5);
+    --color-fg-ghost: rgba(var(--color-base-content-rgb), 0.2);
+    --color-surface: var(--color-base-100);
+    --color-surface-2: var(--color-base-200);
+    --color-surface-3: var(--color-base-300);
+    --color-raised: var(--color-surface);
+    --color-fill: rgba(var(--color-base-content-rgb), 0.05);
+    --color-fill-2: rgba(var(--color-base-content-rgb), 0.1);
+    --color-line: rgba(var(--color-base-content-rgb), 0.15);
+    --color-brand: var(--color-primary);
+    --color-on-brand: var(--color-primary-content);
+    --color-brand-fill-2: rgba(var(--color-primary-rgb), 0.2);
+    --color-brand-hover: rgba(var(--color-primary-rgb), 0.9);
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .widget-control {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-standard) 200ms;
+    [data-widget]:hover &,	[data-widget][data-keyboard-focus] &,	[data-widget][data-menu-open] & {
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: 0ms;
+    }
+    [data-widget][data-editing] & {
+      visibility: hidden;
+    }
+    @media (hover: none) {
+      opacity: 0.6;
+      pointer-events: auto;
+    }
+  }
+  @layer daisyui.l1.l2.l3 {
+    .tab:is(.tabs > .tab) {
+      position: relative;
+      display: inline-flex;
+      cursor: pointer;
+      appearance: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      webkit-user-select: none;
+      user-select: none;
+    }
+    @media (hover: hover) {
+      .tab:is(.tabs > .tab):hover {
+        color: var(--color-base-content);
+      }
+    }
+    .tab:is(.tabs > .tab) {
+      --tab-p: 0.75rem;
+      --tab-bg: var(--color-base-100);
+      --tab-border-color: var(--color-base-300);
+      --tab-radius-ss: 0;
+      --tab-radius-se: 0;
+      --tab-radius-es: 0;
+      --tab-radius-ee: 0;
+      --tab-order: 0;
+      --tab-radius-min: calc(0.75rem - var(--border));
+      --tab-radius-limit: min(var(--radius-field), var(--tab-radius-min));
+      --tab-radius-grad: #0000 calc(69% - var(--border)), var(--tab-border-color) calc(69% - var(--border) + 0.25px),
+        var(--tab-border-color) 69%, var(--tab-bg) calc(69% + 0.25px);
+      border-color: #0000;
+      order: var(--tab-order);
+      height: var(--tab-height);
+      font-size: 0.875rem;
+      padding-inline: var(--tab-p);
+    }
+    .tab:is(.tabs > .tab):is(input[type="radio"]) {
+      min-width: fit-content;
+      &:after {
+        --tw-content: attr(aria-label);
+        content: var(--tw-content);
+      }
+    }
+    .tab:is(.tabs > .tab):is(label) {
+      position: relative;
+      input {
+        position: absolute;
+        inset: 0px;
+        cursor: pointer;
+        appearance: none;
+        opacity: 0%;
+      }
+    }
+    :is(.tab:is(.tabs > .tab):checked, .tab:is(.tabs > .tab):is(label:has(:checked)), .tab:is(.tabs > .tab):is(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"])) + .tab-content {
+      display: block;
+    }
+    .tab:is(.tabs > .tab):not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"] ) {
+      color: var(--color-base-content);
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+      }
+    }
+    .tab:is(.tabs > .tab):not(input):empty {
+      flex-grow: 1;
+      cursor: default;
+    }
+    .tab:is(.tabs > .tab):focus {
+      --tw-outline-style: none;
+      outline-style: none;
+      @media (forced-colors: active) {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+      }
+    }
+    .tab:is(.tabs > .tab):focus-visible, .tab:is(.tabs > .tab):is(label:has(:checked:focus-visible)) {
+      outline: 2px solid currentColor;
+      outline-offset: -5px;
+    }
+    .tab:is(.tabs > .tab)[disabled] {
+      pointer-events: none;
+      opacity: 40%;
+    }
+    .tab:is(.tabs > .tab) {
+      position: relative;
+      display: inline-flex;
+      cursor: pointer;
+      appearance: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      webkit-user-select: none;
+      user-select: none;
+    }
+    @media (hover: hover) {
+      .tab:is(.tabs > .tab):hover {
+        color: var(--color-base-content);
+      }
+    }
+    .tab:is(.tabs > .tab) {
+      --tab-p: 0.75rem;
+      --tab-bg: var(--color-base-100);
+      --tab-border-color: var(--color-base-300);
+      --tab-radius-ss: 0;
+      --tab-radius-se: 0;
+      --tab-radius-es: 0;
+      --tab-radius-ee: 0;
+      --tab-order: 0;
+      --tab-radius-min: calc(0.75rem - var(--border));
+      --tab-radius-limit: min(var(--radius-field), var(--tab-radius-min));
+      --tab-radius-grad: #0000 calc(69% - var(--border)), var(--tab-border-color) calc(69% - var(--border) + 0.25px),
+        var(--tab-border-color) 69%, var(--tab-bg) calc(69% + 0.25px);
+      border-color: #0000;
+      order: var(--tab-order);
+      height: var(--tab-height);
+      font-size: 0.875rem;
+      padding-inline: var(--tab-p);
+    }
+    .tab:is(.tabs > .tab):is(input[type="radio"]) {
+      min-width: fit-content;
+      &:after {
+        --tw-content: attr(aria-label);
+        content: var(--tw-content);
+      }
+    }
+    .tab:is(.tabs > .tab):is(label) {
+      position: relative;
+      input {
+        position: absolute;
+        inset: 0px;
+        cursor: pointer;
+        appearance: none;
+        opacity: 0%;
+      }
+    }
+    :is(.tab:is(.tabs > .tab):checked, .tab:is(.tabs > .tab):is(label:has(:checked)), .tab:is(.tabs > .tab):is(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"])) + .tab-content {
+      display: block;
+    }
+    .tab:is(.tabs > .tab):not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"] ) {
+      color: var(--color-base-content);
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+      }
+    }
+    .tab:is(.tabs > .tab):not(input):empty {
+      flex-grow: 1;
+      cursor: default;
+    }
+    .tab:is(.tabs > .tab):focus {
+      --tw-outline-style: none;
+      outline-style: none;
+      @media (forced-colors: active) {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+      }
+    }
+    .tab:is(.tabs > .tab):focus-visible, .tab:is(.tabs > .tab):is(label:has(:checked:focus-visible)) {
+      outline: 2px solid currentColor;
+      outline-offset: -5px;
+    }
+    .tab:is(.tabs > .tab)[disabled] {
+      pointer-events: none;
+      opacity: 40%;
+    }
+  }
+  @layer daisyui.l1.l2 {
+    .tabs-border > .tab {
+      --tab-border-color: #0000 #0000 var(--tab-border-color) #0000;
+      position: relative;
+      border-radius: var(--radius-field);
+    }
+    .tabs-border > .tab:before {
+      content: "";
+      background-color: var(--tab-border-color);
+      transition: background-color 0.2s ease;
+      width: calc(100% - var(--tab-p) * 2);
+      height: 3px;
+      border-radius: var(--radius-field);
+      bottom: 0;
+      left: var(--tab-p);
+      position: absolute;
+    }
+    :is(.tabs-border > .tab:is(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]):not(.tab-disabled, [disabled] ), .tabs-border > .tab:is(input:checked), .tabs-border > .tab:is(label:has(:checked))):before {
+      --tab-border-color: currentColor;
+      border-top: 3px solid;
+    }
+    .tabs-lift > .tab {
+      --tab-border: 0 0 var(--border) 0;
+      --tab-radius-ss: var(--tab-radius-limit);
+      --tab-radius-se: var(--tab-radius-limit);
+      --tab-radius-es: 0;
+      --tab-radius-ee: 0;
+      --tab-paddings: var(--border) var(--tab-p) 0 var(--tab-p);
+      --tab-border-colors: #0000 #0000 var(--tab-border-color) #0000;
+      --tab-corner-width: calc(100% + var(--tab-radius-limit) * 2);
+      --tab-corner-height: var(--tab-radius-limit);
+      --tab-corner-position: top left, top right;
+      border-width: var(--tab-border);
+      border-start-start-radius: var(--tab-radius-ss);
+      border-start-end-radius: var(--tab-radius-se);
+      border-end-start-radius: var(--tab-radius-es);
+      border-end-end-radius: var(--tab-radius-ee);
+      padding: var(--tab-paddings);
+      border-color: var(--tab-border-colors);
+    }
+    .tabs-lift > .tab:is(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]):not(.tab-disabled, [disabled] ), .tabs-lift > .tab:is(input:checked, label:has(:checked)) {
+      --tab-border: var(--border) var(--border) 0 var(--border);
+      --tab-border-colors: var(--tab-border-color) var(--tab-border-color) #0000
+          var(--tab-border-color);
+      --tab-paddings: 0 calc(var(--tab-p) - var(--border)) var(--border)
+          calc(var(--tab-p) - var(--border));
+      --tab-inset: auto auto 0 auto;
+      --radius-start: radial-gradient(circle at top left, var(--tab-radius-grad));
+      --radius-end: radial-gradient(circle at top right, var(--tab-radius-grad));
+      background-color: var(--tab-bg);
+      &:before {
+        z-index: 1;
+        content: "";
+        display: block;
+        position: absolute;
+        width: var(--tab-corner-width);
+        height: var(--tab-corner-height);
+        background-position: var(--tab-corner-position);
+        background-image: var(--radius-start), var(--radius-end);
+        background-size: var(--tab-radius-limit) var(--tab-radius-limit);
+        background-repeat: no-repeat;
+        inset: var(--tab-inset);
+      }
+      &:first-child:before {
+        --radius-start: none;
+      }
+      [dir="rtl"] &:first-child:before {
+        transform: rotateY(180deg);
+      }
+      &:last-child:before {
+        --radius-end: none;
+      }
+      [dir="rtl"] &:last-child:before {
+        transform: rotateY(180deg);
+      }
+    }
+    .tabs-lift:has( > .tab-content) > .tab:first-child:not(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
+      --tab-border-colors: var(--tab-border-color) var(--tab-border-color) #0000
+            var(--tab-border-color);
+    }
+    .tabs-top > .tab {
+      --tab-order: 0;
+      --tab-border: 0 0 var(--border) 0;
+      --tab-radius-ss: var(--tab-radius-limit);
+      --tab-radius-se: var(--tab-radius-limit);
+      --tab-radius-es: 0;
+      --tab-radius-ee: 0;
+      --tab-paddings: var(--border) var(--tab-p) 0 var(--tab-p);
+      --tab-border-colors: #0000 #0000 var(--tab-border-color) #0000;
+      --tab-corner-width: calc(100% + var(--tab-radius-limit) * 2);
+      --tab-corner-height: var(--tab-radius-limit);
+      --tab-corner-position: top left, top right;
+    }
+    .tabs-top > .tab:is(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]):not(.tab-disabled, [disabled] ), .tabs-top > .tab:is(input:checked), .tabs-top > .tab:is(label:has(:checked)) {
+      --tab-border: var(--border) var(--border) 0 var(--border);
+      --tab-border-colors: var(--tab-border-color) var(--tab-border-color) #0000
+          var(--tab-border-color);
+      --tab-paddings: 0 calc(var(--tab-p) - var(--border)) var(--border)
+          calc(var(--tab-p) - var(--border));
+      --tab-inset: auto auto 0 auto;
+      --radius-start: radial-gradient(circle at top left, var(--tab-radius-grad));
+      --radius-end: radial-gradient(circle at top right, var(--tab-radius-grad));
+    }
+    .tabs-top:has( > .tab-content) > .tab:first-child:not(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
+      --tab-border-colors: var(--tab-border-color) var(--tab-border-color) #0000
+            var(--tab-border-color);
+    }
+    .tabs-bottom > .tab {
+      --tab-order: 1;
+      --tab-border: var(--border) 0 0 0;
+      --tab-radius-ss: 0;
+      --tab-radius-se: 0;
+      --tab-radius-es: var(--tab-radius-limit);
+      --tab-radius-ee: var(--tab-radius-limit);
+      --tab-border-colors: var(--tab-border-color) #0000 #0000 #0000;
+      --tab-paddings: 0 var(--tab-p) var(--border) var(--tab-p);
+      --tab-corner-width: calc(100% + var(--tab-radius-limit) * 2);
+      --tab-corner-height: var(--tab-radius-limit);
+      --tab-corner-position: top left, top right;
+    }
+    .tabs-bottom > .tab:is(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]):not(.tab-disabled, [disabled] ), .tabs-bottom > .tab:is(input:checked), .tabs-bottom > .tab:is(label:has(:checked)) {
+      --tab-border: 0 var(--border) var(--border) var(--border);
+      --tab-border-colors: #0000 var(--tab-border-color) var(--tab-border-color)
+          var(--tab-border-color);
+      --tab-paddings: var(--border) calc(var(--tab-p) - var(--border)) 0
+          calc(var(--tab-p) - var(--border));
+      --tab-inset: 0 auto auto auto;
+      --radius-start: radial-gradient(circle at bottom left, var(--tab-radius-grad));
+      --radius-end: radial-gradient(circle at bottom right, var(--tab-radius-grad));
+    }
+    .tabs-bottom:has( > .tab-content) > .tab:first-child:not(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
+      --tab-border-colors: #0000 var(--tab-border-color) var(--tab-border-color)
+            var(--tab-border-color);
+    }
+    .tabs-box > .tab {
+      border-radius: var(--radius-field);
+      border-style: none;
+    }
+    .tabs-box > .tab:focus-visible, .tabs-box > .tab:is(label:has(:checked:focus-visible)) {
+      outline-offset: 2px;
+    }
+    .tabs-box > .tab:focus-visible {
+      z-index: 1;
+    }
+    .tabs-xs > .tab {
+      font-size: 0.75rem;
+      --tab-p: 0.375rem;
+      --tab-radius-min: calc(0.5rem - var(--border));
+    }
+    .tabs-sm > .tab {
+      font-size: 0.875rem;
+      --tab-p: 0.5rem;
+      --tab-radius-min: calc(0.5rem - var(--border));
+    }
+    .tabs-md > .tab {
+      font-size: 0.875rem;
+      --tab-p: 0.75rem;
+      --tab-radius-min: calc(0.75rem - var(--border));
+    }
+    .tabs-lg > .tab {
+      font-size: 1.125rem;
+      --tab-p: 1rem;
+      --tab-radius-min: calc(1.5rem - var(--border));
+    }
+    .tabs-xl > .tab {
+      font-size: 1.125rem;
+      --tab-p: 1.25rem;
+      --tab-radius-min: calc(2rem - var(--border));
+    }
+  }
+  .absolute {
+    position: absolute;
+  }
+  .relative {
+    position: relative;
+  }
+  .inset-0 {
+    inset: 0px;
+  }
+  .inset-y-0 {
+    inset-block: 0px;
+  }
+  .end-0 {
+    inset-inline-end: calc(var(--spacing) * 0);
+  }
+  .top-1 {
+    top: var(--spacing);
+  }
+  .bottom-full {
+    bottom: 100%;
+  }
+  .left-1 {
+    left: var(--spacing);
+  }
+  .left-1\/2 {
+    left: calc(1 / 2 * 100%);
+  }
+  .-z-10 {
+    z-index: calc(10 * -1);
+  }
+  .z-10 {
+    z-index: 10;
+  }
+  @layer daisyui.l1.l2.l3 {
+    .modal-box {
+      grid-column-start: 1;
+      grid-row-start: 1;
+      max-height: 100vh;
+      width: calc(11 / 12 * 100%);
+      max-width: 32rem;
+      background-color: var(--color-base-100);
+      padding: calc(0.25rem * 6);
+      transition: translate 0.3s ease-out, scale 0.3s ease-out, opacity 0.2s ease-out 0.05s, box-shadow 0.3s ease-out;
+      border-top-left-radius: var(--modal-tl, var(--radius-box));
+      border-top-right-radius: var(--modal-tr, var(--radius-box));
+      border-bottom-left-radius: var(--modal-bl, var(--radius-box));
+      border-bottom-right-radius: var(--modal-br, var(--radius-box));
+      scale: 95%;
+      opacity: 0;
+      box-shadow: oklch(0% 0 0/ 0.25) 0px 25px 50px -12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+  @layer daisyui.l1.l2 {
+    .modal-top > .modal-box {
+      height: auto;
+      width: 100%;
+      max-width: none;
+      max-height: calc(100vh - 5em);
+      translate: 0 -100%;
+      scale: 1;
+      --modal-tl: 0;
+      --modal-tr: 0;
+      --modal-bl: var(--radius-box);
+      --modal-br: var(--radius-box);
+    }
+    .modal-middle > .modal-box {
+      height: auto;
+      width: calc(11 / 12 * 100%);
+      max-width: 32rem;
+      max-height: calc(100vh - 5em);
+      translate: 0 2%;
+      scale: 98%;
+      --modal-tl: var(--radius-box);
+      --modal-tr: var(--radius-box);
+      --modal-bl: var(--radius-box);
+      --modal-br: var(--radius-box);
+    }
+    .modal-bottom > .modal-box {
+      height: auto;
+      width: 100%;
+      max-width: none;
+      max-height: calc(100vh - 5em);
+      translate: 0 100%;
+      scale: 1;
+      --modal-tl: var(--radius-box);
+      --modal-tr: var(--radius-box);
+      --modal-bl: 0;
+      --modal-br: 0;
+    }
+    .modal-start > .modal-box {
+      height: 100vh;
+      max-height: none;
+      width: auto;
+      max-width: none;
+      translate: -100% 0;
+      scale: 1;
+      --modal-tl: 0;
+      --modal-tr: var(--radius-box);
+      --modal-bl: 0;
+      --modal-br: var(--radius-box);
+    }
+    [dir="rtl"] :is(.modal-start > .modal-box) {
+      translate: 100% 0;
+      --modal-tl: var(--radius-box);
+      --modal-tr: 0;
+      --modal-bl: var(--radius-box);
+      --modal-br: 0;
+    }
+    .modal-end > .modal-box {
+      height: 100vh;
+      max-height: none;
+      width: auto;
+      max-width: none;
+      translate: 100% 0;
+      scale: 1;
+      --modal-tl: var(--radius-box);
+      --modal-tr: 0;
+      --modal-bl: var(--radius-box);
+      --modal-br: 0;
+    }
+    [dir="rtl"] :is(.modal-end > .modal-box) {
+      translate: -100% 0;
+      --modal-tl: 0;
+      --modal-tr: var(--radius-box);
+      --modal-bl: 0;
+      --modal-br: var(--radius-box);
+    }
+  }
+  .col-start-1 {
+    grid-column-start: 1;
+  }
+  .row-start-1 {
+    grid-row-start: 1;
+  }
+  .m-0 {
+    margin: 0px;
+  }
+  .ms-auto {
+    margin-inline-start: auto;
+  }
+  .mt-0\.5 {
+    margin-top: calc(var(--spacing) * 0.5);
+  }
+  .mt-1 {
+    margin-top: var(--spacing);
+  }
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
+  }
+  .mt-auto {
+    margin-top: auto;
+  }
+  .mb-0\.5 {
+    margin-bottom: calc(var(--spacing) * 0.5);
+  }
+  .mb-2 {
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  .block {
+    display: block;
+  }
+  .flex {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .size-7 {
+    width: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 7);
+  }
+  .size-12 {
+    width: calc(var(--spacing) * 12);
+    height: calc(var(--spacing) * 12);
+  }
+  .size-14 {
+    width: calc(var(--spacing) * 14);
+    height: calc(var(--spacing) * 14);
+  }
+  .size-32 {
+    width: calc(var(--spacing) * 32);
+    height: calc(var(--spacing) * 32);
+  }
+  .size-40 {
+    width: calc(var(--spacing) * 40);
+    height: calc(var(--spacing) * 40);
+  }
+  .size-full {
+    width: 100%;
+    height: 100%;
+  }
+  .h-1 {
+    height: var(--spacing);
+  }
+  .h-4 {
+    height: calc(var(--spacing) * 4);
+  }
+  .h-6 {
+    height: calc(var(--spacing) * 6);
+  }
+  .h-7 {
+    height: calc(var(--spacing) * 7);
+  }
+  .h-8 {
+    height: calc(var(--spacing) * 8);
+  }
+  .h-10 {
+    height: calc(var(--spacing) * 10);
+  }
+  .h-80 {
+    height: calc(var(--spacing) * 80);
+  }
+  .h-full {
+    height: 100%;
+  }
+  .max-h-\[calc\(100dvh-1rem\)\] {
+    max-height: calc(100dvh - 1rem);
+  }
+  .min-h-0 {
+    min-height: 0px;
+  }
+  .min-h-12 {
+    min-height: calc(var(--spacing) * 12);
+  }
+  .min-h-\[180px\] {
+    min-height: 180px;
+  }
+  .min-h-\[240px\] {
+    min-height: 240px;
+  }
+  .w-4 {
+    width: calc(var(--spacing) * 4);
+  }
+  .w-8 {
+    width: calc(var(--spacing) * 8);
+  }
+  .w-10 {
+    width: calc(var(--spacing) * 10);
+  }
+  .w-14 {
+    width: calc(var(--spacing) * 14);
+  }
+  .w-37\.5 {
+    width: calc(var(--spacing) * 37.5);
+  }
+  .w-56 {
+    width: calc(var(--spacing) * 56);
+  }
+  .w-60 {
+    width: calc(var(--spacing) * 60);
+  }
+  .w-\[calc\(100vw-2rem\)\] {
+    width: calc(100vw - 2rem);
+  }
+  .w-full {
+    width: 100%;
+  }
+  .max-w-72 {
+    max-width: calc(var(--spacing) * 72);
+  }
+  .max-w-180 {
+    max-width: calc(var(--spacing) * 180);
+  }
+  .max-w-200 {
+    max-width: calc(var(--spacing) * 200);
+  }
+  .max-w-lg {
+    max-width: var(--container-lg);
+  }
+  .max-w-sm {
+    max-width: var(--container-sm);
+  }
+  .min-w-0 {
+    min-width: 0px;
+  }
+  .flex-1 {
+    flex: 1;
+  }
+  .flex-2 {
+    flex: 2;
+  }
+  .flex-none {
+    flex: none;
+  }
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+  .-translate-x-1\/2 {
+    --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .translate-x-0 {
+    --tw-translate-x: 0px;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .-rotate-90 {
+    rotate: calc(90deg * -1);
+  }
+  .transform {
+    transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
+  }
+  .cursor-pointer {
+    cursor: pointer;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  .place-items-center {
+    place-items: center;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .items-start {
+    align-items: flex-start;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .justify-items-end {
+    justify-items: end;
+  }
+  .gap-0\.5 {
+    gap: calc(var(--spacing) * 0.5);
+  }
+  .gap-1 {
+    gap: var(--spacing);
+  }
+  .gap-1\.5 {
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+  .gap-2\.5 {
+    gap: calc(var(--spacing) * 2.5);
+  }
+  .gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+  .gap-3\.5 {
+    gap: calc(var(--spacing) * 3.5);
+  }
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+  .gap-4\.5 {
+    gap: calc(var(--spacing) * 4.5);
+  }
+  .gap-5 {
+    gap: calc(var(--spacing) * 5);
+  }
+  .gap-7 {
+    gap: calc(var(--spacing) * 7);
+  }
+  .gap-12 {
+    gap: calc(var(--spacing) * 12);
+  }
+  :where(.divide-y > :not(:last-child)) {
+    --tw-divide-y-reverse: 0;
+    border-bottom-style: var(--tw-border-style);
+    border-top-style: var(--tw-border-style);
+    border-top-width: calc(1px * var(--tw-divide-y-reverse));
+    border-bottom-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  }
+  :where(.divide-line > :not(:last-child)) {
+    border-color: var(--color-line);
+  }
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .overflow-hidden {
+    overflow: hidden;
+  }
+  .overflow-x-auto {
+    overflow-x: auto;
+  }
+  .rounded-2xl {
+    border-radius: var(--radius-2xl);
+  }
+  .rounded-full {
+    border-radius: calc(infinity * 1px);
+  }
+  .rounded-lg {
+    border-radius: var(--radius-lg);
+  }
+  .rounded-widget {
+    border-radius: var(--radius-widget);
+  }
+  .rounded-xl {
+    border-radius: var(--radius-xl);
+  }
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+  .border-s {
+    border-inline-start-style: var(--tw-border-style);
+    border-inline-start-width: 1px;
+  }
+  .border-none {
+    --tw-border-style: none;
+    border-style: none;
+  }
+  .border-line {
+    border-color: var(--color-line);
+  }
+  .border-surface-3 {
+    border-color: var(--color-surface-3);
+  }
+  .bg-glass-modal {
+    background-color: var(--glass-modal-bg, var(--color-surface));
+    backdrop-filter: var(--glass-modal-filter, none);
+    background-image: var(--glass-sheen, none);
+    box-shadow: var(--glass-edge, 0 0 #0000), var(--tw-inset-shadow, 0 0 #0000),	var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),	var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+  }
+  .bg-glass-surface {
+    background-color: var(--glass-bg, var(--color-surface));
+    backdrop-filter: var(--glass-filter, none);
+    background-image: var(--glass-sheen, none);
+    box-shadow: var(--glass-edge, 0 0 #0000), var(--tw-inset-shadow, 0 0 #0000),	var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),	var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+  }
+  .bg-brand {
+    background-color: var(--color-brand);
+  }
+  .bg-fill {
+    background-color: var(--color-fill);
+  }
+  .bg-fill-2 {
+    background-color: var(--color-fill-2);
+  }
+  .bg-on-brand {
+    background-color: var(--color-on-brand);
+  }
+  .bg-raised {
+    background-color: var(--color-raised);
+  }
+  .bg-success {
+    background-color: var(--color-success);
+  }
+  .bg-surface {
+    background-color: var(--color-surface);
+  }
+  .bg-surface-2 {
+    background-color: var(--color-surface-2);
+  }
+  .bg-surface-3 {
+    background-color: var(--color-surface-3);
+  }
+  .fill-brand {
+    fill: var(--color-brand);
+  }
+  .fill-fg-muted {
+    fill: var(--color-fg-muted);
+  }
+  .fill-on-brand {
+    fill: var(--color-on-brand);
+  }
+  .stroke-brand {
+    stroke: var(--color-brand);
+  }
+  .stroke-brand-hover {
+    stroke: var(--color-brand-hover);
+  }
+  .stroke-fill-2 {
+    stroke: var(--color-fill-2);
+  }
+  .stroke-on-brand {
+    stroke: var(--color-on-brand);
+  }
+  .stroke-success {
+    stroke: var(--color-success);
+  }
+  .p-0\.5 {
+    padding: calc(var(--spacing) * 0.5);
+  }
+  .p-1 {
+    padding: var(--spacing);
+  }
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+  .p-8 {
+    padding: calc(var(--spacing) * 8);
+  }
+  .px-1 {
+    padding-inline: var(--spacing);
+  }
+  .px-2 {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  .px-2\.5 {
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+  .py-2 {
+    padding-block: calc(var(--spacing) * 2);
+  }
+  .py-3 {
+    padding-block: calc(var(--spacing) * 3);
+  }
+  .ps-5 {
+    padding-inline-start: calc(var(--spacing) * 5);
+  }
+  .text-center {
+    text-align: center;
+  }
+  .text-right {
+    text-align: right;
+  }
+  .text-2xl {
+    font-size: var(--text-2xl);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+  .text-3xl {
+    font-size: var(--text-3xl);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+  .text-base {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+  .text-lg {
+    font-size: var(--text-lg);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  .text-xs {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+  .text-2xs {
+    font-size: var(--text-2xs);
+  }
+  .text-3xs {
+    font-size: var(--text-3xs);
+  }
+  .leading-control {
+    --tw-leading: var(--leading-control);
+    line-height: var(--leading-control);
+  }
+  .leading-none {
+    --tw-leading: 1;
+    line-height: 1;
+  }
+  .leading-relaxed {
+    --tw-leading: var(--leading-relaxed);
+    line-height: var(--leading-relaxed);
+  }
+  .font-bold {
+    --tw-font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
+  }
+  .font-extrabold {
+    --tw-font-weight: var(--font-weight-extrabold);
+    font-weight: var(--font-weight-extrabold);
+  }
+  .font-medium {
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+  }
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+  .whitespace-nowrap {
+    white-space: nowrap;
+  }
+  .text-brand {
+    color: var(--color-brand);
+  }
+  .text-fg {
+    color: var(--color-fg);
+  }
+  .text-fg-faint {
+    color: var(--color-fg-faint);
+  }
+  .text-fg-muted {
+    color: var(--color-fg-muted);
+  }
+  .text-fg-strong {
+    color: var(--color-fg-strong);
+  }
+  .text-on-brand {
+    color: var(--color-on-brand);
+  }
+  .text-warning {
+    color: var(--color-warning);
+  }
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
+  }
+  .shadow-lg {
+    --tw-shadow: 0 8px 24px -4px var(--tw-shadow-color, var(--elevation-lg-color));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-md {
+    --tw-shadow: 0 2px 8px 0 var(--tw-shadow-color, var(--elevation-md-color));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-sm {
+    --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, var(--elevation-sm-color));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-brand-fill-2 {
+    --tw-shadow-color: rgba(var(--color-primary-rgb), 0.2);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-shadow-color: color-mix(in oklab, var(--color-brand-fill-2) var(--tw-shadow-alpha), transparent);
+    }
+  }
+  .transition-\[stroke-dasharray\] {
+    transition-property: stroke-dasharray;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-colors {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-transform {
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-ui {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color,	fill, stroke, box-shadow, opacity, transform, translate, scale, rotate,	filter, backdrop-filter;
+    transition-timing-function: var(--ease-standard);
+    transition-duration: var(--duration-fast);
+  }
+  .duration-200 {
+    --tw-duration: 200ms;
+    transition-duration: 200ms;
+  }
+  .duration-300 {
+    --tw-duration: 300ms;
+    transition-duration: 300ms;
+  }
+  .duration-1000 {
+    --tw-duration: 1000ms;
+    transition-duration: 1000ms;
+  }
+  .ease-out {
+    --tw-ease: var(--ease-out);
+    transition-timing-function: var(--ease-out);
+  }
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .after\:absolute::after {
+    content: var(--tw-content);
+    position: absolute;
+  }
+  .after\:inset-x-0::after {
+    content: var(--tw-content);
+    inset-inline: 0px;
+  }
+  .after\:bottom-px::after {
+    content: var(--tw-content);
+    bottom: 1px;
+  }
+  .after\:h-0\.5::after {
+    content: var(--tw-content);
+    height: calc(var(--spacing) * 0.5);
+  }
+  .after\:rounded-xs::after {
+    content: var(--tw-content);
+    border-radius: var(--radius-xs);
+  }
+  .after\:bg-brand::after {
+    content: var(--tw-content);
+    background-color: var(--color-brand);
+  }
+  @media (hover: hover) {
+    .hover\:bg-brand-hover:hover {
+      background-color: var(--color-brand-hover);
+    }
+    .hover\:bg-fill-2:hover {
+      background-color: var(--color-fill-2);
+    }
+    .hover\:bg-surface-3:hover {
+      background-color: var(--color-surface-3);
+    }
+    .hover\:text-fg:hover {
+      color: var(--color-fg);
+    }
+    .hover\:text-fg-strong:hover {
+      color: var(--color-fg-strong);
+    }
+  }
+  .focus-visible\:focus-ring:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .active\:scale-95:active {
+    --tw-scale-x: 95%;
+    --tw-scale-y: 95%;
+    --tw-scale-z: 95%;
+    scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+  .active\:bg-surface-3:active {
+    background-color: var(--color-surface-3);
+  }
+  .disabled\:cursor-default:disabled {
+    cursor: default;
+  }
+  .disabled\:cursor-not-allowed:disabled {
+    cursor: not-allowed;
+  }
+  .disabled\:opacity-40:disabled {
+    opacity: 40%;
+  }
+  .disabled\:opacity-50:disabled {
+    opacity: 50%;
+  }
+  .disabled\:active\:scale-100:disabled:active {
+    --tw-scale-x: 100%;
+    --tw-scale-y: 100%;
+    --tw-scale-z: 100%;
+    scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+  @media (width >= 48rem) {
+    .md\:mb-3 {
+      margin-bottom: calc(var(--spacing) * 3);
+    }
+    .md\:max-h-\[calc\(100dvh-2rem\)\] {
+      max-height: calc(100dvh - 2rem);
+    }
+    .md\:gap-4 {
+      gap: calc(var(--spacing) * 4);
+    }
+    .md\:p-4 {
+      padding: calc(var(--spacing) * 4);
+    }
+    .md\:text-lg {
+      font-size: var(--text-lg);
+      line-height: var(--tw-leading, var(--text-lg--line-height));
+    }
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+:root {
+  --brand-primary: #536dfe;
+  --brand-primary-rgb: 83, 109, 254;
+  --brand-secondary: #7c8df0;
+  --brand-secondary-rgb: 124, 141, 240;
+  --elevation-sm-color: rgba(23, 23, 23, 0.06);
+  --elevation-md-color: rgba(23, 23, 23, 0.09);
+  --elevation-lg-color: rgba(23, 23, 23, 0.13);
+  --elevation-xl-color: rgba(23, 23, 23, 0.17);
+}
+@keyframes flip-fold-down {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+@keyframes flip-drop-down {
+  0% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+[data-theme="light"] {
+  --color-base-100-a: 1;
+  --color-base-200-a: 1;
+  --color-base-300-a: 1;
+  --color-success-content-rgb: 0, 76, 57;
+  --color-warning-content-rgb: 121, 50, 5;
+  --color-error-content-rgb: 77, 2, 24;
+  --color-base-100-rgb: 255, 255, 255;
+  --color-base-200-rgb: 248, 250, 252;
+  --color-base-300-rgb: 241, 245, 249;
+  --color-base-content-rgb: 70, 70, 71;
+  --color-primary-rgb: 83, 109, 254;
+  --color-secondary-rgb: 124, 141, 240;
+  --color-error-rgb: 255, 98, 125;
+  --color-success-rgb: 0, 211, 144;
+  --color-warning-rgb: 252, 183, 0;
+  --color-info-rgb: 0, 186, 254;
+  --elevation-sm-color: rgba(23, 23, 23, 0.06);
+  --elevation-md-color: rgba(23, 23, 23, 0.09);
+  --elevation-lg-color: rgba(23, 23, 23, 0.13);
+  --elevation-xl-color: rgba(23, 23, 23, 0.17);
+  --color-nav: var(--color-fg-muted);
+  --color-nav-hover: var(--color-fg);
+  --color-nav-idle: var(--color-fg-muted);
+  --color-nav-idle-hover: var(--color-fg);
+}
+[data-theme="dark"] {
+  --color-base-100-a: 1;
+  --color-base-200-a: 1;
+  --color-base-300-a: 1;
+  --color-success-content-rgb: 0, 76, 57;
+  --color-warning-content-rgb: 39, 27, 6;
+  --color-error-content-rgb: 77, 2, 24;
+  --color-base-100-rgb: 23, 23, 23;
+  --color-base-200-rgb: 26, 26, 26;
+  --color-base-300-rgb: 35, 35, 35;
+  --color-base-content-rgb: 249, 250, 251;
+  --color-primary-rgb: 83, 109, 254;
+  --color-secondary-rgb: 124, 141, 240;
+  --color-error-rgb: 247, 55, 79;
+  --color-success-rgb: 52, 211, 153;
+  --color-warning-rgb: 251, 191, 36;
+  --color-info-rgb: 96, 165, 250;
+  --elevation-sm-color: rgba(0, 0, 0, 0.32);
+  --elevation-md-color: rgba(0, 0, 0, 0.4);
+  --elevation-lg-color: rgba(0, 0, 0, 0.48);
+  --elevation-xl-color: rgba(0, 0, 0, 0.56);
+}
+[data-theme="glass"] {
+  --color-base-100-a: 0.7;
+  --color-base-200-a: 0.1;
+  --color-base-300-a: 0.05;
+  --color-success-content-rgb: 0, 76, 57;
+  --color-warning-content-rgb: 39, 27, 6;
+  --color-error-content-rgb: 77, 2, 24;
+  --color-base-100-rgb: 23, 23, 23;
+  --color-base-200-rgb: 23, 23, 23;
+  --color-base-300-rgb: 255, 255, 255;
+  --color-base-content-rgb: 255, 255, 255;
+  --color-primary-rgb: 83, 109, 254;
+  --color-secondary-rgb: 124, 141, 240;
+  --color-error-rgb: 239, 68, 68;
+  --color-success-rgb: 34, 197, 94;
+  --color-warning-rgb: 245, 158, 11;
+  --color-info-rgb: 59, 130, 246;
+  --elevation-sm-color: rgba(0, 0, 0, 0.32);
+  --elevation-md-color: rgba(0, 0, 0, 0.4);
+  --elevation-lg-color: rgba(0, 0, 0, 0.48);
+  --elevation-xl-color: rgba(0, 0, 0, 0.56);
+  --glass-bg: rgba(23, 23, 23, 0.55);
+  --glass-filter: blur(14px) saturate(160%);
+  --glass-modal-bg: rgba(23, 23, 23, 0.72);
+  --glass-modal-filter: blur(36px) saturate(160%);
+  --color-raised: rgba(255, 255, 255, 0.22);
+  --glass-sheen: linear-gradient(
+		135deg,
+		rgba(255, 255, 255, 0.06) 0%,
+		rgba(255, 255, 255, 0.012) 40%,
+		rgba(255, 255, 255, 0) 60%,
+		rgba(255, 255, 255, 0.03) 100%
+	);
+  --glass-edge-stroke: rgba(255, 255, 255, 0.3);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+		inset 1px 0 0 rgba(255, 255, 255, 0.12), inset -1px 0 0 rgba(255, 255, 255, 0.12),
+		0 8px 24px rgba(0, 0, 0, 0);
+}
+[data-theme="icy"] {
+  --color-base-100-a: 0.15;
+  --color-base-200-a: 0.08;
+  --color-base-300-a: 0.03;
+  --color-success-content-rgb: 0, 76, 57;
+  --color-warning-content-rgb: 39, 27, 6;
+  --color-error-content-rgb: 77, 2, 24;
+  --color-base-100-rgb: 23, 23, 23;
+  --color-base-200-rgb: 23, 23, 23;
+  --color-base-300-rgb: 255, 255, 255;
+  --color-base-content-rgb: 255, 255, 255;
+  --color-primary-rgb: 83, 109, 254;
+  --color-secondary-rgb: 124, 141, 240;
+  --color-error-rgb: 239, 68, 68;
+  --color-success-rgb: 34, 197, 94;
+  --color-warning-rgb: 245, 158, 11;
+  --color-info-rgb: 59, 130, 246;
+  --elevation-sm-color: rgba(0, 0, 0, 0.32);
+  --elevation-md-color: rgba(0, 0, 0, 0.4);
+  --elevation-lg-color: rgba(0, 0, 0, 0.48);
+  --elevation-xl-color: rgba(0, 0, 0, 0.56);
+  --glass-bg: rgba(20, 20, 24, 0.02);
+  --glass-filter: blur(5px) saturate(190%) brightness(95%);
+  --glass-modal-bg: rgba(20, 20, 24, 0.12);
+  --glass-modal-filter: blur(11px) saturate(190%);
+  --color-raised: rgba(255, 255, 255, 0.26);
+  --glass-sheen: linear-gradient(
+		135deg,
+		rgba(255, 255, 255, 0.06) 0%,
+		rgba(255, 255, 255, 0.015) 35%,
+		rgba(255, 255, 255, 0) 60%,
+		rgba(255, 255, 255, 0.03) 100%
+	);
+  --glass-edge-stroke: rgba(255, 255, 255, 0.26);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+		inset 1px 0 0 rgba(255, 255, 255, 0), inset -1px 0 0 rgba(255, 255, 255, 0),
+		0 8px 24px rgba(0, 0, 0, 0);
+}
+[data-theme="zarna"] {
+  --color-base-100-a: 1;
+  --color-base-200-a: 1;
+  --color-base-300-a: 1;
+  --color-success-content-rgb: 6, 16, 1;
+  --color-warning-content-rgb: 18, 16, 3;
+  --color-error-content-rgb: 22, 4, 4;
+  --color-base-100-rgb: 19, 19, 21;
+  --color-base-200-rgb: 23, 22, 24;
+  --color-base-300-rgb: 30, 29, 31;
+  --color-base-content-rgb: 220, 165, 77;
+  --color-primary-rgb: 208, 135, 0;
+  --color-secondary-rgb: 21, 39, 71;
+  --color-error-rgb: 255, 111, 111;
+  --color-success-rgb: 135, 208, 58;
+  --color-warning-rgb: 226, 213, 99;
+  --color-info-rgb: 103, 198, 255;
+  --elevation-sm-color: rgba(0, 0, 0, 0.32);
+  --elevation-md-color: rgba(0, 0, 0, 0.4);
+  --elevation-lg-color: rgba(0, 0, 0, 0.48);
+  --elevation-xl-color: rgba(0, 0, 0, 0.56);
+}
+@layer base {
+  html {
+    font-size: 16px;
+    line-height: var(--leading-body);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    direction: rtl;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+    line-height: var(--leading-body);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+  h1,	h2,	h3,	h4,	h5,	h6,	button,	input,	select,	textarea {
+    --tw-leading: var(--leading-control);
+    line-height: var(--leading-control);
+  }
+  img {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  input[type="number"]::-webkit-inner-spin-button,	input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  input[type="email"] {
+    direction: ltr;
+    text-align: left;
+    font-family: var(--font-latin);
+    letter-spacing: 0.5px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-fg-ghost) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-fg-ghost);
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-fg-faint);
+  }
+  html.optimal-mode *,	html.optimal-mode *::before,	html.optimal-mode *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+.modal[open] {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+@layer base {
+  :where(:root),:root:has(input.theme-controller[value=light]:checked),[data-theme=light] {
+    color-scheme: light;
+    --color-base-100: oklch(100% 0 0);
+    --color-base-200: oklch(98% 0 0);
+    --color-base-300: oklch(95% 0 0);
+    --color-base-content: oklch(21% 0.006 285.885);
+    --color-primary: oklch(45% 0.24 277.023);
+    --color-primary-content: oklch(93% 0.034 272.788);
+    --color-secondary: oklch(65% 0.241 354.308);
+    --color-secondary-content: oklch(94% 0.028 342.258);
+    --color-accent: oklch(77% 0.152 181.912);
+    --color-accent-content: oklch(38% 0.063 188.416);
+    --color-neutral: oklch(14% 0.005 285.823);
+    --color-neutral-content: oklch(92% 0.004 286.32);
+    --color-info: oklch(74% 0.16 232.661);
+    --color-info-content: oklch(29% 0.066 243.157);
+    --color-success: oklch(76% 0.177 163.223);
+    --color-success-content: oklch(37% 0.077 168.94);
+    --color-warning: oklch(82% 0.189 84.429);
+    --color-warning-content: oklch(41% 0.112 45.904);
+    --color-error: oklch(71% 0.194 13.428);
+    --color-error-content: oklch(27% 0.105 12.094);
+    --radius-selector: 0.5rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --color-base-100: oklch(25.33% 0.016 252.42);
+      --color-base-200: oklch(23.26% 0.014 253.1);
+      --color-base-300: oklch(21.15% 0.012 254.09);
+      --color-base-content: oklch(97.807% 0.029 256.847);
+      --color-primary: oklch(58% 0.233 277.117);
+      --color-primary-content: oklch(96% 0.018 272.314);
+      --color-secondary: oklch(65% 0.241 354.308);
+      --color-secondary-content: oklch(94% 0.028 342.258);
+      --color-accent: oklch(77% 0.152 181.912);
+      --color-accent-content: oklch(38% 0.063 188.416);
+      --color-neutral: oklch(14% 0.005 285.823);
+      --color-neutral-content: oklch(92% 0.004 286.32);
+      --color-info: oklch(74% 0.16 232.661);
+      --color-info-content: oklch(29% 0.066 243.157);
+      --color-success: oklch(76% 0.177 163.223);
+      --color-success-content: oklch(37% 0.077 168.94);
+      --color-warning: oklch(82% 0.189 84.429);
+      --color-warning-content: oklch(41% 0.112 45.904);
+      --color-error: oklch(71% 0.194 13.428);
+      --color-error-content: oklch(27% 0.105 12.094);
+      --radius-selector: 0.5rem;
+      --radius-field: 0.25rem;
+      --radius-box: 0.5rem;
+      --size-selector: 0.25rem;
+      --size-field: 0.25rem;
+      --border: 1px;
+      --depth: 1;
+      --noise: 0;
+    }
+  }
+  :root:has(input.theme-controller[value=light]:checked),[data-theme=light] {
+    color-scheme: light;
+    --color-base-100: oklch(100% 0 0);
+    --color-base-200: oklch(98% 0 0);
+    --color-base-300: oklch(95% 0 0);
+    --color-base-content: oklch(21% 0.006 285.885);
+    --color-primary: oklch(45% 0.24 277.023);
+    --color-primary-content: oklch(93% 0.034 272.788);
+    --color-secondary: oklch(65% 0.241 354.308);
+    --color-secondary-content: oklch(94% 0.028 342.258);
+    --color-accent: oklch(77% 0.152 181.912);
+    --color-accent-content: oklch(38% 0.063 188.416);
+    --color-neutral: oklch(14% 0.005 285.823);
+    --color-neutral-content: oklch(92% 0.004 286.32);
+    --color-info: oklch(74% 0.16 232.661);
+    --color-info-content: oklch(29% 0.066 243.157);
+    --color-success: oklch(76% 0.177 163.223);
+    --color-success-content: oklch(37% 0.077 168.94);
+    --color-warning: oklch(82% 0.189 84.429);
+    --color-warning-content: oklch(41% 0.112 45.904);
+    --color-error: oklch(71% 0.194 13.428);
+    --color-error-content: oklch(27% 0.105 12.094);
+    --radius-selector: 0.5rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+  }
+  :root:has(input.theme-controller[value=dark]:checked),[data-theme=dark] {
+    color-scheme: dark;
+    --color-base-100: oklch(25.33% 0.016 252.42);
+    --color-base-200: oklch(23.26% 0.014 253.1);
+    --color-base-300: oklch(21.15% 0.012 254.09);
+    --color-base-content: oklch(97.807% 0.029 256.847);
+    --color-primary: oklch(58% 0.233 277.117);
+    --color-primary-content: oklch(96% 0.018 272.314);
+    --color-secondary: oklch(65% 0.241 354.308);
+    --color-secondary-content: oklch(94% 0.028 342.258);
+    --color-accent: oklch(77% 0.152 181.912);
+    --color-accent-content: oklch(38% 0.063 188.416);
+    --color-neutral: oklch(14% 0.005 285.823);
+    --color-neutral-content: oklch(92% 0.004 286.32);
+    --color-info: oklch(74% 0.16 232.661);
+    --color-info-content: oklch(29% 0.066 243.157);
+    --color-success: oklch(76% 0.177 163.223);
+    --color-success-content: oklch(37% 0.077 168.94);
+    --color-warning: oklch(82% 0.189 84.429);
+    --color-warning-content: oklch(41% 0.112 45.904);
+    --color-error: oklch(71% 0.194 13.428);
+    --color-error-content: oklch(27% 0.105 12.094);
+    --radius-selector: 0.5rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+  }
+  :root, [data-theme] {
+    background-color: var(--root-bg);
+    color: var(--color-base-content);
+  }
+  :root {
+    background-color: var(--page-scroll-bg, var(--root-bg));
+  }
+  :where(:root, [data-theme]) {
+    --root-bg: var(--color-base-100);
+  }
+  :root {
+    --fx-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.34' numOctaves='4' stitchTiles='stitch'%3E%3C/feTurbulence%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23a)' opacity='0.2'%3E%3C/rect%3E%3C/svg%3E");
+    --page-has-backdrop: var(--page-scroll-lock) 1;
+    --page-scroll-bg: var(--page-scroll-lock)
+    var(--root-bg, #0000);
+    @supports (color: color-mix(in lab, red, red)) {
+      --page-scroll-bg: var(--page-scroll-lock)
+    color-mix(in srgb, var(--root-bg, #0000), oklch(0% 0 0) calc(var(--page-has-backdrop, 0) * 40%));
+    }
+    background-image: var(--page-scroll-lock) linear-gradient(var(--root-bg, #0000), var(--root-bg, #0000));
+    transition: var(--page-scroll-lock) background-color 0.3s ease-out;
+    animation: var(--page-scroll-lock) set-page-has-scroll forwards;
+    animation-timeline: var(--page-scroll-lock) scroll();
+    --page-has-scroll: initial;
+    scrollbar-gutter: var(--page-has-scroll) var(--page-scroll-lock) stable;
+  }
+  @keyframes set-page-has-scroll {
+    0%, to {
+      --page-has-scroll:  ;
+    }
+  }
+  @property --radialprogress {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 0%;
+  }
+  @property --aura-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  :root {
+    scrollbar-color: currentColor #0000;
+    @supports (color: color-mix(in lab, red, red)) {
+      scrollbar-color: color-mix(in oklch, currentColor 35%, #0000) #0000;
+    }
+    --page-scroll-lock: initial;
+    --page-overflow: var(--page-scroll-lock) hidden;
+  }
+  :root:not(span) {
+    overflow: var(--page-overflow);
+  }
+}
+@keyframes rotator {
+  89.9999%, 100% {
+    --first-item-position: 0 0%;
+  }
+  90%, 99.9999% {
+    --first-item-position: 0 calc(var(--items) * 100%);
+  }
+  100% {
+    translate: 0 -100%;
+  }
+}
+@keyframes skeleton {
+  0% {
+    background-position: 150%;
+  }
+  100% {
+    background-position: -50%;
+  }
+}
+@keyframes menu {
+  0% {
+    opacity: 0;
+  }
+}
+@keyframes dropdown {
+  0% {
+    opacity: 0;
+  }
+}
+@keyframes toast {
+  0% {
+    scale: 0.9;
+    opacity: 0;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes radio {
+  0% {
+    padding: 5px;
+  }
+  50% {
+    padding: 3px;
+  }
+}
+@keyframes rating {
+  0%, 40% {
+    scale: 1.1;
+    filter: brightness(1.05) contrast(1.05);
+  }
+}
+@keyframes progress {
+  50% {
+    background-position-x: -115%;
+  }
+}
+@keyframes aura {
+  to {
+    --aura-angle: 360deg;
+    transform: translateZ(1px);
+  }
+}
+@keyframes aura-glow {
+  20%, 80% {
+    opacity: 0.7;
+    filter: blur(0.25rem);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(0.75rem);
+  }
+}
+@keyframes aura-glow-after {
+  20%, 80% {
+    opacity: 0.3;
+    filter: blur(1rem);
+  }
+  50% {
+    opacity: 0.6;
+    filter: blur(1.5rem);
+  }
+}
+@layer base {
+  :root:has(input.theme-controller[value="light"]:checked),[data-theme="light"] {
+    color-scheme: light;
+    --color-base-100: #fff;
+    --color-base-200: #f8fafc;
+    --color-base-300: #f1f5f9;
+    --color-base-content: #464647;
+    --color-primary: var(--brand-primary);
+    --color-primary-content: #fff;
+    --color-secondary: var(--brand-secondary);
+    --color-secondary-content: #171717;
+    --color-accent: #00d3bb;
+    --color-accent-content: #084d49;
+    --color-neutral: #09090b;
+    --color-neutral-content: #e4e4e7;
+    --color-info: #00bafe;
+    --color-info-content: #042e49;
+    --color-success: #00d390;
+    --color-success-content: #004c39;
+    --color-warning: #fcb700;
+    --color-warning-content: #793205;
+    --color-error: #ff627d;
+    --color-error-content: #4d0218;
+    --radius-selector: 0.5rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+  }
+  :root:has(input.theme-controller[value="dark"]:checked),[data-theme="dark"] {
+    color-scheme: dark;
+    --color-base-100: #171717;
+    --color-base-200: #1a1a1a;
+    --color-base-300: #232323;
+    --color-base-content: #f9fafb;
+    --color-primary: var(--brand-primary);
+    --color-primary-content: #fff;
+    --color-secondary: var(--brand-secondary);
+    --color-secondary-content: #171717;
+    --color-accent: #f59e0b;
+    --color-accent-content: #271b06;
+    --color-neutral: #09090b;
+    --color-neutral-content: #e4e4e7;
+    --color-info: #60a5fa;
+    --color-info-content: #042e49;
+    --color-success: #34d399;
+    --color-success-content: #004c39;
+    --color-warning: #fbbf24;
+    --color-warning-content: #271b06;
+    --color-error: #f7374f;
+    --color-error-content: #4d0218;
+    --radius-selector: 0.5rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+  }
+  :root:has(input.theme-controller[value="glass"]:checked),[data-theme="glass"] {
+    color-scheme: dark;
+    --color-base-100: #171717b3;
+    --color-base-200: rgba(23, 23, 23, 0.1);
+    --color-base-300: rgba(255, 255, 255, 0.05);
+    --color-base-content: rgba(255, 255, 255, 0.95);
+    --color-primary: rgba(var(--brand-primary-rgb), 0.9);
+    --color-primary-content: #ffffff;
+    --color-secondary: rgba(var(--brand-secondary-rgb), 0.8);
+    --color-secondary-content: rgba(255, 255, 255, 1);
+    --color-accent: rgba(34, 197, 94, 0.8);
+    --color-accent-content: rgba(255, 255, 255, 1);
+    --color-neutral: #09090b;
+    --color-neutral-content: #e4e4e7;
+    --color-info: rgba(59, 130, 246, 0.8);
+    --color-info-content: #042e49;
+    --color-success: rgba(34, 197, 94, 0.8);
+    --color-success-content: #004c39;
+    --color-warning: rgba(245, 158, 11, 0.8);
+    --color-warning-content: #271b06;
+    --color-error: rgba(239, 68, 68, 0.8);
+    --color-error-content: #4d0218;
+    --radius-selector: 0.5rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+  }
+  :root:has(input.theme-controller[value="icy"]:checked),[data-theme="icy"] {
+    color-scheme: dark;
+    --color-base-100: rgba(23, 23, 23, 0.15);
+    --color-base-200: rgba(23, 23, 23, 0.08);
+    --color-base-300: rgba(255, 255, 255, 0.03);
+    --color-base-content: rgba(255, 255, 255, 0.92);
+    --color-primary: rgba(var(--brand-primary-rgb), 0.85);
+    --color-primary-content: rgba(255, 255, 255, 0.95);
+    --color-secondary: rgba(var(--brand-secondary-rgb), 0.75);
+    --color-secondary-content: rgba(255, 255, 255, 0.95);
+    --color-accent: rgba(34, 197, 94, 0.75);
+    --color-accent-content: rgba(255, 255, 255, 0.95);
+    --color-neutral: #09090b;
+    --color-neutral-content: #e4e4e7;
+    --color-info: rgba(59, 130, 246, 0.75);
+    --color-info-content: #042e49;
+    --color-success: rgba(34, 197, 94, 0.75);
+    --color-success-content: #004c39;
+    --color-warning: rgba(245, 158, 11, 0.75);
+    --color-warning-content: #271b06;
+    --color-error: rgba(239, 68, 68, 0.85);
+    --color-error-content: #4d0218;
+    --radius-selector: 0.5rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+  }
+  :root:has(input.theme-controller[value="zarna"]:checked),[data-theme="zarna"] {
+    color-scheme: dark;
+    --color-base-100: #131315;
+    --color-base-200: #171618;
+    --color-base-300: #1e1d1f;
+    --color-base-content: #dca54d;
+    --color-primary: #d08700;
+    --color-primary-content: #281700;
+    --color-secondary: #152747;
+    --color-secondary-content: #cbd0d7;
+    --color-accent: #513448;
+    --color-accent-content: #dad3d7;
+    --color-neutral: #331800;
+    --color-neutral-content: #ffe7a4;
+    --color-info: #67c6ff;
+    --color-info-content: #040e16;
+    --color-success: #87d03a;
+    --color-success-content: #061001;
+    --color-warning: #e2d563;
+    --color-warning-content: #121003;
+    --color-error: #ff6f6f;
+    --color-error-content: #160404;
+    --radius-selector: 1rem;
+    --radius-field: 0.5rem;
+    --radius-box: 1rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+  }
+}
+@property --tw-translate-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-translate-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-translate-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-rotate-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-rotate-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-rotate-z {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-skew-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-skew-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-divide-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-fraction {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-duration {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ease {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-content {
+  syntax: "*";
+  initial-value: "";
+  inherits: false;
+}
+@property --tw-scale-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-translate-x: 0;
+      --tw-translate-y: 0;
+      --tw-translate-z: 0;
+      --tw-rotate-x: initial;
+      --tw-rotate-y: initial;
+      --tw-rotate-z: initial;
+      --tw-skew-x: initial;
+      --tw-skew-y: initial;
+      --tw-divide-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-duration: initial;
+      --tw-ease: initial;
+      --tw-content: "";
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-scale-z: 1;
+    }
+  }
+}
+
+.stage{overflow-x:auto}.stage>figure{flex:none}@media(max-width:600px){main{padding:16px!important}.stage{padding:16px}}html,body{height:auto!important;overflow:auto!important;background:#eef1f6!important;margin:0;font-family:"Vazir",Tahoma,sans-serif}.stage{background:#aebbd6;border-radius:24px;padding:28px;max-width:100%}.stage figcaption{padding:0 4px}.show .widget-control{opacity:1!important}.win{border-radius:12px;border:1px solid rgba(70,70,71,.15);box-shadow:var(--shadow-xl)}.winbar{background:#e6e9f0;color:#464647}.still{position:static!important;transform:none!important;scale:1!important;opacity:1!important;translate:none!important}</style></head><body><main class="flex flex-col gap-12 p-8 text-fg"><header><h1 class="text-2xl font-bold text-fg-strong">پومودورو با تایمر سرور</h1><p class="mt-2 text-sm leading-relaxed text-fg-muted max-w-200">این صفحه از کامپوننت‌های واقعی افزونه ساخته شده. ظاهر تایمر همونه و فقط چیزهایی که پایین هر طرح نوشته شده عوض میشه. متن‌های جدید پیش‌نویسن</p></header><section class="flex flex-col gap-4"><header><h2 class="text-lg font-bold text-fg-strong">ویجت</h2><p class="mt-1 text-xs leading-relaxed text-fg-muted max-w-180">وضعیت توی خود حلقه نوشته میشه و دلیلش با رفتن موس روی دکمه‌ی اصلی میاد</p></header><div class="stage flex flex-wrap items-start gap-7"><figure class="flex flex-col gap-2.5 m-0" id="۱"><div class="relative overflow-hidden" style="width:256px;height:304px"><div class="h-full w-full flex flex-col overflow-hidden bg-glass-surface rounded-widget p-3" style="container-type:size;container-name:widget"><section class="flex flex-col flex-1 min-h-0 gap-2"><header class="flex items-center flex-none h-7 min-w-0 gap-2"><div class="flex items-center flex-1 min-w-0 gap-2"><div role="tablist" aria-label="" class="flex items-center h-7 min-w-0 gap-3.5 overflow-x-auto scrollbar-none"><button type="button" role="tab" aria-selected="true" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-bold text-fg-strong after:absolute after:inset-x-0 after:bottom-px after:h-0.5 after:rounded-xs after:bg-brand">پومودورو</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">اوقات شرعی</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">تبدیل</button></div></div><div class="grid items-center flex-none justify-items-end"><div class="flex items-center col-start-1 row-start-1 gap-0.5 widget-control"></div></div></header><div class="flex flex-col items-center justify-center flex-1 min-w-0 min-h-0 gap-2.5"><div class="relative flex justify-center w-full"><fieldset class="flex items-center min-w-0 border border-surface-3 relative h-7 p-0.5 border-none rounded-xl w-37.5 bg-fill"><button aria-pressed="true" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs font-bold flex-2 focus-visible:focus-ring text-fg-strong" type="button"><span class="font-medium truncate">کار</span><div class="absolute inset-0 -z-10 bg-raised rounded-lg shadow-sm"></div></button><button aria-pressed="false" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs text-fg-faint hover:bg-surface-3 flex-2 focus-visible:focus-ring" type="button"><span class="font-medium truncate">استراحت</span></button></fieldset></div><div role="timer" aria-label="25:00، زمان کار" class="relative grid place-items-center shrink-0 size-32"><svg aria-hidden="true" class="absolute inset-0 -rotate-90 size-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" class="stroke-fill-2" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" class="transition-[stroke-dasharray] duration-1000 ease-out stroke-brand"></circle></svg><span aria-hidden="true" class="relative flex flex-col items-center"><span class="font-extrabold tabular-nums text-fg-strong text-2xl">25:00</span><span class="mt-1 text-3xs text-fg-faint">زمان کار</span></span></div><div class="flex items-center gap-4.5"><button type="button" aria-label="از اول" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><span class="relative"><button type="button" aria-label="شروع" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg></button></span><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg></button></div></div></section></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱. آماده</b><span class="leading-relaxed text-2xs text-fg-muted">مثل الان، بدون تغییر</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۲"><div class="relative overflow-hidden show" style="width:256px;height:304px"><div class="h-full w-full flex flex-col overflow-hidden bg-glass-surface rounded-widget p-3" style="container-type:size;container-name:widget"><section class="flex flex-col flex-1 min-h-0 gap-2"><header class="flex items-center flex-none h-7 min-w-0 gap-2"><div class="flex items-center flex-1 min-w-0 gap-2"><div role="tablist" aria-label="" class="flex items-center h-7 min-w-0 gap-3.5 overflow-x-auto scrollbar-none"><button type="button" role="tab" aria-selected="true" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-bold text-fg-strong after:absolute after:inset-x-0 after:bottom-px after:h-0.5 after:rounded-xs after:bg-brand">پومودورو</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">اوقات شرعی</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">تبدیل</button></div></div><div class="grid items-center flex-none justify-items-end"><div class="flex items-center col-start-1 row-start-1 gap-0.5 widget-control"><span class="grid place-items-center size-7 rounded-lg text-fg-muted"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg></span><span class="grid place-items-center size-7 rounded-lg text-fg-muted"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></span></div></div></header><div class="flex flex-col items-center justify-center flex-1 min-w-0 min-h-0 gap-2.5"><div class="relative flex justify-center w-full"><fieldset class="flex items-center min-w-0 border border-surface-3 relative h-7 p-0.5 border-none rounded-xl w-37.5 bg-fill"><button aria-pressed="true" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs font-bold flex-2 focus-visible:focus-ring text-fg-strong" type="button"><span class="font-medium truncate">کار</span><div class="absolute inset-0 -z-10 bg-raised rounded-lg shadow-sm"></div></button><button aria-pressed="false" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs text-fg-faint hover:bg-surface-3 flex-2 focus-visible:focus-ring" type="button"><span class="font-medium truncate">استراحت</span></button></fieldset><span class="absolute inset-y-0 end-0"><span class="grid place-items-center size-7 rounded-lg bg-fill-2 text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"></path><rect width="10" height="7" x="12" y="13" rx="2"></rect></svg></span></span></div><div role="timer" aria-label="18:42، تا استراحت" class="relative grid place-items-center shrink-0 size-32"><svg aria-hidden="true" class="absolute inset-0 -rotate-90 size-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" class="stroke-fill-2" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="74.8 100" class="transition-[stroke-dasharray] duration-1000 ease-out stroke-brand"></circle></svg><span aria-hidden="true" class="relative flex flex-col items-center"><span class="font-extrabold tabular-nums text-fg-strong text-2xl">18:42</span><span class="mt-1 text-3xs text-fg-faint">تا استراحت</span></span></div><div class="flex items-center gap-4.5"><button type="button" aria-label="از اول" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><span class="relative"><span class="absolute z-10 px-2 py-1 mb-2 -translate-x-1/2 shadow-lg whitespace-nowrap bottom-full left-1/2 rounded-lg bg-surface-2 text-2xs text-fg">صفحه رو هم ببندی، زمانت حساب میشه</span><button type="button" aria-label="مکث" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></span><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg></button></div></div></section></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۲. در حال کار</b><span class="leading-relaxed text-2xs text-fg-muted">با رفتن موس روی دکمه‌ی مکث، راهنما میگه بستن صفحه مشکلی نداره. دکمه‌ی پنجره‌ی همیشه رو توی ردیف کار و استراحته و مثل بقیه‌ی دکمه‌ها با رفتن موس روی ویجت میاد</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۳"><div class="relative overflow-hidden" style="width:256px;height:304px"><div class="h-full w-full flex flex-col overflow-hidden bg-glass-surface rounded-widget p-3" style="container-type:size;container-name:widget"><section class="flex flex-col flex-1 min-h-0 gap-2"><header class="flex items-center flex-none h-7 min-w-0 gap-2"><div class="flex items-center flex-1 min-w-0 gap-2"><div role="tablist" aria-label="" class="flex items-center h-7 min-w-0 gap-3.5 overflow-x-auto scrollbar-none"><button type="button" role="tab" aria-selected="true" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-bold text-fg-strong after:absolute after:inset-x-0 after:bottom-px after:h-0.5 after:rounded-xs after:bg-brand">پومودورو</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">اوقات شرعی</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">تبدیل</button></div></div><div class="grid items-center flex-none justify-items-end"><div class="flex items-center col-start-1 row-start-1 gap-0.5 widget-control"></div></div></header><div class="flex flex-col items-center justify-center flex-1 min-w-0 min-h-0 gap-2.5"><div class="relative flex justify-center w-full"><fieldset class="flex items-center min-w-0 border border-surface-3 relative h-7 p-0.5 border-none rounded-xl w-37.5 bg-fill"><button aria-pressed="true" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs font-bold flex-2 focus-visible:focus-ring text-fg-strong" type="button"><span class="font-medium truncate">کار</span><div class="absolute inset-0 -z-10 bg-raised rounded-lg shadow-sm"></div></button><button aria-pressed="false" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs text-fg-faint hover:bg-surface-3 flex-2 focus-visible:focus-ring" type="button"><span class="font-medium truncate">استراحت</span></button></fieldset></div><div role="timer" aria-label="18:42، مکث" class="relative grid place-items-center shrink-0 size-32"><svg aria-hidden="true" class="absolute inset-0 -rotate-90 size-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" class="stroke-fill-2" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="74.8 100" class="transition-[stroke-dasharray] duration-1000 ease-out stroke-brand"></circle></svg><span aria-hidden="true" class="relative flex flex-col items-center"><span class="font-extrabold tabular-nums text-fg-strong text-2xl">18:42</span><span class="mt-1 text-3xs text-fg-faint">مکث</span></span></div><div class="flex items-center gap-4.5"><button type="button" aria-label="از اول" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><span class="relative"><button type="button" aria-label="شروع" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg></button></span><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg></button></div></div></section></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۳. مکث</b><span class="leading-relaxed text-2xs text-fg-muted">الان موقع مکث می‌نویسه «کار» و معلوم نیست تایمر وایساده</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۴"><div class="relative overflow-hidden" style="width:256px;height:304px"><div class="h-full w-full flex flex-col overflow-hidden bg-glass-surface rounded-widget p-3" style="container-type:size;container-name:widget"><section class="flex flex-col flex-1 min-h-0 gap-2"><header class="flex items-center flex-none h-7 min-w-0 gap-2"><div class="flex items-center flex-1 min-w-0 gap-2"><div role="tablist" aria-label="" class="flex items-center h-7 min-w-0 gap-3.5 overflow-x-auto scrollbar-none"><button type="button" role="tab" aria-selected="true" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-bold text-fg-strong after:absolute after:inset-x-0 after:bottom-px after:h-0.5 after:rounded-xs after:bg-brand">پومودورو</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">اوقات شرعی</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">تبدیل</button></div></div><div class="grid items-center flex-none justify-items-end"><div class="flex items-center col-start-1 row-start-1 gap-0.5 widget-control"></div></div></header><div class="flex flex-col items-center justify-center flex-1 min-w-0 min-h-0 gap-2.5"><div class="relative flex justify-center w-full"><fieldset class="flex items-center min-w-0 border border-surface-3 relative h-7 p-0.5 border-none rounded-xl w-37.5 bg-fill"><button aria-pressed="false" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs text-fg-faint hover:bg-surface-3 flex-2 focus-visible:focus-ring" type="button"><span class="font-medium truncate">کار</span></button><button aria-pressed="true" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs font-bold flex-2 focus-visible:focus-ring text-fg-strong" type="button"><span class="font-medium truncate">استراحت</span><div class="absolute inset-0 -z-10 bg-raised rounded-lg shadow-sm"></div></button></fieldset></div><div role="timer" aria-label="03:41، تا کار" class="relative grid place-items-center shrink-0 size-32"><svg aria-hidden="true" class="absolute inset-0 -rotate-90 size-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" class="stroke-fill-2" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="73.66666666666667 100" class="transition-[stroke-dasharray] duration-1000 ease-out stroke-success"></circle></svg><span aria-hidden="true" class="relative flex flex-col items-center"><span class="font-extrabold tabular-nums text-fg-strong text-2xl">03:41</span><span class="mt-1 text-3xs text-fg-faint">تا کار</span></span></div><div class="flex items-center gap-4.5"><button type="button" aria-label="از اول" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><span class="relative"><button type="button" aria-label="مکث" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></span><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg></button></div></div></section></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۴. استراحت</b><span class="leading-relaxed text-2xs text-fg-muted">بدون تغییر. استراحت جزو ساعت‌ها حساب نمیشه، پس راهنما نداره</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۵"><div class="relative overflow-hidden" style="width:256px;height:304px"><div class="h-full w-full flex flex-col overflow-hidden bg-glass-surface rounded-widget p-3" style="container-type:size;container-name:widget"><section class="flex flex-col flex-1 min-h-0 gap-2"><header class="flex items-center flex-none h-7 min-w-0 gap-2"><div class="flex items-center flex-1 min-w-0 gap-2"><div role="tablist" aria-label="" class="flex items-center h-7 min-w-0 gap-3.5 overflow-x-auto scrollbar-none"><button type="button" role="tab" aria-selected="true" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-bold text-fg-strong after:absolute after:inset-x-0 after:bottom-px after:h-0.5 after:rounded-xs after:bg-brand">پومودورو</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">اوقات شرعی</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">تبدیل</button></div></div><div class="grid items-center flex-none justify-items-end"><div class="flex items-center col-start-1 row-start-1 gap-0.5 widget-control"></div></div></header><div class="flex flex-col items-center justify-center flex-1 min-w-0 min-h-0 gap-2.5"><div class="relative flex justify-center w-full"><fieldset class="flex items-center min-w-0 border border-surface-3 relative h-7 p-0.5 border-none rounded-xl w-37.5 bg-fill"><button aria-pressed="true" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs font-bold flex-2 focus-visible:focus-ring text-fg-strong" type="button"><span class="font-medium truncate">کار</span><div class="absolute inset-0 -z-10 bg-raised rounded-lg shadow-sm"></div></button><button aria-pressed="false" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs text-fg-faint hover:bg-surface-3 flex-2 focus-visible:focus-ring" type="button"><span class="font-medium truncate">استراحت</span></button></fieldset></div><div role="timer" aria-label="18:42، حساب نمیشه" class="relative grid place-items-center shrink-0 size-32"><svg aria-hidden="true" class="absolute inset-0 -rotate-90 size-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" class="stroke-fill-2" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="74.8 100" class="transition-[stroke-dasharray] duration-1000 ease-out stroke-brand"></circle></svg><span aria-hidden="true" class="relative flex flex-col items-center"><span class="font-extrabold tabular-nums text-fg-strong text-2xl">18:42</span><span class="mt-1 text-3xs text-fg-faint">حساب نمیشه</span></span></div><div class="flex items-center gap-4.5"><button type="button" aria-label="از اول" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><span class="relative"><span class="absolute z-10 px-2 py-1 mb-2 -translate-x-1/2 shadow-lg whitespace-nowrap bottom-full left-1/2 rounded-lg bg-surface-2 text-2xs text-fg">۱۲ ساعت امروزت پر شده</span><button type="button" aria-label="مکث" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></span><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg></button></div></div></section></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۵. سقف ۱۲ ساعت پر شده</b><span class="leading-relaxed text-2xs text-fg-muted">تایمر کار میکنه، فقط به جدول اضافه نمیشه</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۶"><div class="relative overflow-hidden" style="width:256px;height:304px"><div class="h-full w-full flex flex-col overflow-hidden bg-glass-surface rounded-widget p-3" style="container-type:size;container-name:widget"><section class="flex flex-col flex-1 min-h-0 gap-2"><header class="flex items-center flex-none h-7 min-w-0 gap-2"><div class="flex items-center flex-1 min-w-0 gap-2"><div role="tablist" aria-label="" class="flex items-center h-7 min-w-0 gap-3.5 overflow-x-auto scrollbar-none"><button type="button" role="tab" aria-selected="true" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-bold text-fg-strong after:absolute after:inset-x-0 after:bottom-px after:h-0.5 after:rounded-xs after:bg-brand">پومودورو</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">اوقات شرعی</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">تبدیل</button></div></div><div class="grid items-center flex-none justify-items-end"><div class="flex items-center col-start-1 row-start-1 gap-0.5 widget-control"></div></div></header><div class="flex flex-col items-center justify-center flex-1 min-w-0 min-h-0 gap-2.5"><div class="relative flex justify-center w-full"><fieldset class="flex items-center min-w-0 border border-surface-3 relative h-7 p-0.5 border-none rounded-xl w-37.5 bg-fill"><button aria-pressed="true" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs font-bold flex-2 focus-visible:focus-ring text-fg-strong" type="button"><span class="font-medium truncate">کار</span><div class="absolute inset-0 -z-10 bg-raised rounded-lg shadow-sm"></div></button><button aria-pressed="false" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs text-fg-faint hover:bg-surface-3 flex-2 focus-visible:focus-ring" type="button"><span class="font-medium truncate">استراحت</span></button></fieldset></div><div role="timer" aria-label="18:42، حساب نمیشه" class="relative grid place-items-center shrink-0 size-32"><svg aria-hidden="true" class="absolute inset-0 -rotate-90 size-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" class="stroke-fill-2" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="74.8 100" class="transition-[stroke-dasharray] duration-1000 ease-out stroke-brand"></circle></svg><span aria-hidden="true" class="relative flex flex-col items-center"><span class="font-extrabold tabular-nums text-fg-strong text-2xl">18:42</span><span class="mt-1 text-3xs text-fg-faint">حساب نمیشه</span></span></div><div class="flex items-center gap-4.5"><button type="button" aria-label="از اول" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><span class="relative"><span class="absolute z-10 px-2 py-1 mb-2 -translate-x-1/2 shadow-lg whitespace-nowrap bottom-full left-1/2 rounded-lg bg-surface-2 text-2xs text-fg">به سرور وصل نیستی</span><button type="button" aria-label="مکث" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></span><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg></button></div></div></section></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۶. بدون اینترنت</b><span class="leading-relaxed text-2xs text-fg-muted">تایمر روی خود مرورگر میره و ثبت نمیشه. وسط کار هم وصل بشه، همین دور ثبت نمیشه</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۷"><div class="relative overflow-hidden" style="width:256px;height:304px"><div class="h-full w-full flex flex-col overflow-hidden bg-glass-surface rounded-widget p-3" style="container-type:size;container-name:widget"><section class="flex flex-col flex-1 min-h-0 gap-2"><header class="flex items-center flex-none h-7 min-w-0 gap-2"><div class="flex items-center flex-1 min-w-0 gap-2"><div role="tablist" aria-label="" class="flex items-center h-7 min-w-0 gap-3.5 overflow-x-auto scrollbar-none"><button type="button" role="tab" aria-selected="true" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-bold text-fg-strong after:absolute after:inset-x-0 after:bottom-px after:h-0.5 after:rounded-xs after:bg-brand">پومودورو</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">اوقات شرعی</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">تبدیل</button></div></div><div class="grid items-center flex-none justify-items-end"><div class="flex items-center col-start-1 row-start-1 gap-0.5 widget-control"></div></div></header><div class="flex-1 min-h-0"><div class="flex flex-col items-center justify-center w-full h-full gap-1.5 px-4 py-3 text-center select-none"><svg viewBox="0 0 64 64" aria-hidden="true" class="size-14 shrink-0 mb-0.5"><defs><linearGradient id="art-gloss-_R_cni_" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="white" stop-opacity="0.5"></stop><stop offset="0.7" stop-color="white" stop-opacity="0"></stop></linearGradient></defs><ellipse class="fill-fg-muted" opacity="0.16" cx="32" cy="60" rx="17" ry="2.6"></ellipse><path class="stroke-brand-hover" d="M21 28V21a11 11 0 0 1 22 0v7" fill="none" stroke-width="6.5" stroke-linecap="round"></path><rect x="14" y="29" width="36" height="24" rx="8" stroke-width="4" stroke-linejoin="round" class="fill-brand stroke-brand"></rect><rect x="14" y="29" width="36" height="24" rx="8" fill="url(#art-gloss-_R_cni_)" stroke="url(#art-gloss-_R_cni_)" stroke-width="4" stroke-linejoin="round"></rect><circle class="fill-on-brand" cx="32" cy="39" r="4.2"></circle><path class="stroke-on-brand" d="M32 41v6" fill="none" stroke-width="3.6" stroke-linecap="round"></path><ellipse fill="white" opacity="0.55" cx="20" cy="37" rx="1.6" ry="4" transform="rotate(0 20 37)"></ellipse></svg><p class="text-xs font-bold text-fg-strong">پومودورو برات بسته شده</p><p class="leading-relaxed text-2xs text-fg-muted">بقیه‌ی ویجت‌ها مثل قبل کار میکنن</p></div></div></section></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۷. بن شده</b><span class="leading-relaxed text-2xs text-fg-muted">فقط پومودورو بسته میشه. جدول برترین‌ها با تاج هنوز باز میشه</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۸"><div class="relative overflow-hidden" style="width:208px;height:280px"><div class="h-full w-full flex flex-col overflow-hidden bg-glass-surface rounded-widget p-3" style="container-type:size;container-name:widget"><section class="flex flex-col flex-1 min-h-0 gap-2"><header class="flex items-center flex-none h-7 min-w-0 gap-2"><div class="flex items-center flex-1 min-w-0 gap-2"><div role="tablist" aria-label="" class="flex items-center h-7 min-w-0 gap-3.5 overflow-x-auto scrollbar-none"><button type="button" role="tab" aria-selected="true" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-bold text-fg-strong after:absolute after:inset-x-0 after:bottom-px after:h-0.5 after:rounded-xs after:bg-brand">پومودورو</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">اوقات شرعی</button><button type="button" role="tab" aria-selected="false" class="relative h-7 text-xs whitespace-nowrap cursor-pointer transition-ui focus-visible:focus-ring font-semibold text-fg-faint hover:text-fg">تبدیل</button></div></div><div class="grid items-center flex-none justify-items-end"><div class="flex items-center col-start-1 row-start-1 gap-0.5 widget-control"></div></div></header><div class="flex flex-col items-center justify-center flex-1 min-w-0 min-h-0 gap-2.5"><div class="relative flex justify-center w-full"><fieldset class="flex items-center min-w-0 border border-surface-3 relative h-7 p-0.5 border-none rounded-xl w-37.5 bg-fill"><button aria-pressed="true" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs font-bold flex-2 focus-visible:focus-ring text-fg-strong" type="button"><span class="font-medium truncate">کار</span><div class="absolute inset-0 -z-10 bg-raised rounded-lg shadow-sm"></div></button><button aria-pressed="false" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs text-fg-faint hover:bg-surface-3 flex-2 focus-visible:focus-ring" type="button"><span class="font-medium truncate">استراحت</span></button></fieldset></div><div role="timer" aria-label="18:42، حساب نمیشه" class="relative grid place-items-center shrink-0 size-32"><svg aria-hidden="true" class="absolute inset-0 -rotate-90 size-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" class="stroke-fill-2" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="74.8 100" class="transition-[stroke-dasharray] duration-1000 ease-out stroke-brand"></circle></svg><span aria-hidden="true" class="relative flex flex-col items-center"><span class="font-extrabold tabular-nums text-fg-strong text-2xl">18:42</span><span class="mt-1 text-3xs text-fg-faint">حساب نمیشه</span></span></div><div class="flex items-center gap-4.5"><button type="button" aria-label="از اول" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><span class="relative"><button type="button" aria-label="مکث" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></span><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg></button></div></div></section></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۸. کوچک‌ترین اندازه</b><span class="leading-relaxed text-2xs text-fg-muted">ویجت ۲۰۸ در ۲۸۰ توی پنجره‌ی باریک.</span></figcaption></figure></div></section><section class="flex flex-col gap-4"><header><h2 class="text-lg font-bold text-fg-strong">پنجره‌ی همیشه رو</h2><p class="mt-1 text-xs leading-relaxed text-fg-muted max-w-180">با زدن شروع خودش باز میشه و مثل پخش‌کننده‌ی کوچیک اسپاتیفای روی همه‌ی برنامه‌ها میمونه. میشه جابه‌جاش کرد و با بستن تب ویجتیفای بسته نمیشه. اگه ببندیش تایمر ادامه میده و تا شروع بعدی باز نمیشه، مگه دکمه‌اش رو بزنی. توی کروم و اج ۱۱۶ به بعد هست. توی فایرفاکس و نسخه‌های قدیمی‌تر پنجره و دکمه‌اش نیست، ولی زمان با بستن تب حساب میشه</p></header><div class="stage flex flex-wrap items-start gap-7"><figure class="flex flex-col gap-2.5 m-0" id="۹"><div class="overflow-hidden win" style="width:280px"><div class="flex items-center h-8 gap-2 px-3 winbar text-2xs" dir="ltr"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg><span class="flex-1">Widgetify</span><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></div><div class="flex items-center gap-3 px-4 bg-surface" style="height:88px"><div class="flex flex-col flex-1 min-w-0 gap-1.5"><span class="text-3xl font-extrabold leading-none tabular-nums text-fg-strong">18:42</span><span class="truncate text-2xs text-fg-muted">تا استراحت</span><span class="h-1 overflow-hidden rounded-full bg-fill-2"><span class="block h-full rounded-full bg-brand" style="width:74.8%"></span></span></div><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><button type="button" aria-label="" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۹. در حال کار</b><span class="leading-relaxed text-2xs text-fg-muted">اندازه ۲۸۰ در ۸۸. نوار بالاش رو خود مرورگر میکشه</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۱۰"><div class="overflow-hidden win" style="width:280px"><div class="flex items-center h-8 gap-2 px-3 winbar text-2xs" dir="ltr"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg><span class="flex-1">Widgetify</span><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></div><div class="flex items-center gap-3 px-4 bg-surface" style="height:88px"><div class="flex flex-col flex-1 min-w-0 gap-1.5"><span class="text-3xl font-extrabold leading-none tabular-nums text-fg-strong">03:41</span><span class="truncate text-2xs text-fg-muted">تا کار</span><span class="h-1 overflow-hidden rounded-full bg-fill-2"><span class="block h-full rounded-full bg-success" style="width:73.66666666666667%"></span></span></div><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><button type="button" aria-label="" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۰. استراحت</b><span class="leading-relaxed text-2xs text-fg-muted">رنگ نوار سبز میشه، مثل حلقه</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۱۱"><div class="overflow-hidden win" style="width:280px"><div class="flex items-center h-8 gap-2 px-3 winbar text-2xs" dir="ltr"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg><span class="flex-1">Widgetify</span><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></div><div class="flex items-center gap-3 px-4 bg-surface" style="height:88px"><div class="flex flex-col flex-1 min-w-0 gap-1.5"><span class="text-3xl font-extrabold leading-none tabular-nums text-fg-strong">18:42</span><span class="truncate text-2xs text-fg-muted">مکث</span><span class="h-1 overflow-hidden rounded-full bg-fill-2"><span class="block h-full rounded-full bg-brand" style="width:74.8%"></span></span></div><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><button type="button" aria-label="" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg></button></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۱. مکث</b><span class="leading-relaxed text-2xs text-fg-muted"></span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۱۲"><div class="overflow-hidden win" style="width:280px"><div class="flex items-center h-8 gap-2 px-3 winbar text-2xs" dir="ltr"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg><span class="flex-1">Widgetify</span><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></div><div class="flex items-center gap-3 px-4 bg-surface" style="height:88px"><div class="flex flex-col flex-1 min-w-0 gap-1.5"><span class="text-3xl font-extrabold leading-none tabular-nums text-fg-strong">25:00</span><span class="truncate text-2xs text-fg-muted">زمان کار</span><span class="h-1 overflow-hidden rounded-full bg-fill-2"><span class="block h-full rounded-full bg-brand" style="width:100%"></span></span></div><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><button type="button" aria-label="" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg></button></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۲. آماده‌ی دور بعد</b><span class="leading-relaxed text-2xs text-fg-muted">بعد از استراحت. شروع کار دستیه و از همین‌جا هم میشه زد</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۱۳"><div class="overflow-hidden win" style="width:280px"><div class="flex items-center h-8 gap-2 px-3 winbar text-2xs" dir="ltr"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg><span class="flex-1">Widgetify</span><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="12" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></div><div class="flex items-center gap-3 px-4 bg-surface" style="height:88px"><div class="flex flex-col flex-1 min-w-0 gap-1.5"><span class="text-3xl font-extrabold leading-none tabular-nums text-fg-strong">18:42</span><span class="truncate text-2xs font-semibold text-fg">حساب نمیشه</span><span class="h-1 overflow-hidden rounded-full bg-fill-2"><span class="block h-full rounded-full bg-brand" style="width:74.8%"></span></span></div><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><button type="button" aria-label="" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۳. حساب نمیشه</b><span class="leading-relaxed text-2xs text-fg-muted">برای سقف روز و قطع بودن اینترنت</span></figcaption></figure></div></section><section class="flex flex-col gap-4"><header><h2 class="text-lg font-bold text-fg-strong">منو، تنظیمات و ویجت کوچک</h2><p class="mt-1 text-xs leading-relaxed text-fg-muted max-w-180">راه‌های دیگه‌ی باز کردن پنجره، و یه تغییر توی متن تنظیمات</p></header><div class="stage flex flex-wrap items-start gap-7"><figure class="flex flex-col gap-2.5 m-0" id="۱۴"><div class="w-56 p-1 shadow-lg bg-surface rounded-2xl"><button type="button" class="flex items-center justify-between w-full px-2.5 py-2 rounded-xl font-medium transition-colors text-right cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed text-fg hover:bg-fill-2 active:bg-surface-3"><div class="flex items-center gap-2"><span class="text-sm shrink-0"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"></path><rect width="10" height="7" x="12" y="13" rx="2"></rect></svg></span><span class="truncate">پنجره‌ی همیشه رو</span></div></button><button type="button" class="flex items-center justify-between w-full px-2.5 py-2 rounded-xl font-medium transition-colors text-right cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed text-fg hover:bg-fill-2 active:bg-surface-3"><div class="flex items-center gap-2"><span class="text-sm shrink-0"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg></span><span class="flex flex-col min-w-0 leading-control"><span class="truncate">تنظیمات تایمر</span><span class="font-medium truncate text-2xs text-fg-faint">کار 25 · استراحت 5 دقیقه</span></span></div></button></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۴. منوی ویجت</b><span class="leading-relaxed text-2xs text-fg-muted">ردیف پنجره بالای تنظیمات تایمر</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۱۵"><div class="modal-box overflow-hidden max-h-[calc(100dvh-1rem)] md:max-h-[calc(100dvh-2rem)] bg-glass-modal rounded-widget shadow-lg p-3 md:p-4 w-[calc(100vw-2rem)] max-w-sm min-h-[180px] still" style="width:384px"><div class="flex items-center justify-between gap-2 mb-2 md:mb-3 md:gap-4"><h3 class="text-base font-semibold md:text-lg">تنظیمات تایمر</h3><span class="flex items-center justify-center w-8 h-8 rounded-lg ms-auto bg-surface-3 text-fg-muted"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></div><div class="px-1"><div class="flex flex-col gap-3"><p class="text-xs leading-relaxed text-fg-muted">زمان جدید از دور بعدی حساب میشه</p><div><ul class="flex flex-col divide-y rounded-2xl bg-fill divide-line"><li class="flex items-center gap-3 px-3 py-2 min-h-12"><span class="flex flex-col flex-1 min-w-0 leading-control"><span class="text-xs font-semibold text-fg-strong">زمان کار</span></span><span class="flex items-center gap-1 shrink-0"><button type="button" aria-label="بیشتر کردن زمان کار" class="grid rounded-lg cursor-pointer place-items-center size-7 bg-surface text-fg-muted transition-ui hover:text-fg-strong active:scale-95 focus-visible:focus-ring disabled:cursor-default disabled:opacity-40 disabled:active:scale-100"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button><output aria-live="polite" aria-label="زمان کار: 25 دقیقه" class="w-14 text-xs font-bold text-center tabular-nums text-fg-strong">25 دقیقه</output><button type="button" aria-label="کمتر کردن زمان کار" class="grid rounded-lg cursor-pointer place-items-center size-7 bg-surface text-fg-muted transition-ui hover:text-fg-strong active:scale-95 focus-visible:focus-ring disabled:cursor-default disabled:opacity-40 disabled:active:scale-100"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path></svg></button></span></li><li class="flex items-center gap-3 px-3 py-2 min-h-12"><span class="flex flex-col flex-1 min-w-0 leading-control"><span class="text-xs font-semibold text-fg-strong">استراحت</span></span><span class="flex items-center gap-1 shrink-0"><button type="button" aria-label="بیشتر کردن زمان استراحت" class="grid rounded-lg cursor-pointer place-items-center size-7 bg-surface text-fg-muted transition-ui hover:text-fg-strong active:scale-95 focus-visible:focus-ring disabled:cursor-default disabled:opacity-40 disabled:active:scale-100"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button><output aria-live="polite" aria-label="زمان استراحت: 5 دقیقه" class="w-14 text-xs font-bold text-center tabular-nums text-fg-strong">5 دقیقه</output><button type="button" aria-label="کمتر کردن زمان استراحت" class="grid rounded-lg cursor-pointer place-items-center size-7 bg-surface text-fg-muted transition-ui hover:text-fg-strong active:scale-95 focus-visible:focus-ring disabled:cursor-default disabled:opacity-40 disabled:active:scale-100"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path></svg></button></span></li><li class="flex items-center gap-3 px-3 py-2 min-h-12"><span class="flex flex-col flex-1 min-w-0 leading-control"><span class="text-xs font-semibold text-fg-strong">هشدار صوتی</span><span class="text-3xs text-fg-muted">آخر هر دور کار یه صدا پخش میشه</span></span><button type="button" role="switch" aria-checked="true" aria-label="هشدار صوتی" class="w-10 h-6 relative rounded-full transition-colors duration-200 bg-brand cursor-pointer active:scale-95 shrink-0 focus-visible:focus-ring"><span aria-hidden="true" class="absolute w-4 h-4 top-1 left-1 rounded-full shadow-sm transition-transform duration-300 ease-out translate-x-0 bg-on-brand"></span></button></li><li class="flex items-center gap-3 px-3 py-2 min-h-12"><span class="flex flex-col flex-1 min-w-0 leading-control"><span class="text-xs font-semibold text-fg-strong">پنجره‌ی همیشه رو</span><span class="text-3xs text-fg-muted">با شروع تایمر باز میشه</span></span><button type="button" role="switch" aria-checked="true" aria-label="پنجره‌ی همیشه رو" class="w-10 h-6 relative rounded-full transition-colors duration-200 bg-brand cursor-pointer active:scale-95 shrink-0 focus-visible:focus-ring"><span aria-hidden="true" class="absolute w-4 h-4 top-1 left-1 rounded-full shadow-sm transition-transform duration-300 ease-out translate-x-0 bg-on-brand"></span></button></li></ul></div></div></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۵. تنظیمات تایمر</b><span class="leading-relaxed text-2xs text-fg-muted">الان عوض کردن زمان، دور در حال اجرا رو از بین میبره. از این به بعد روی دور بعدی اثر میذاره. ردیف آخر جدیده و از اول روشنه</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۱۶"><div class="modal-box overflow-hidden max-h-[calc(100dvh-1rem)] md:max-h-[calc(100dvh-2rem)] bg-glass-modal rounded-widget shadow-lg p-3 md:p-4 w-[calc(100vw-2rem)] max-w-lg min-h-[240px] still" style="width:512px"><div class="flex items-center justify-between gap-2 mb-2 md:mb-3 md:gap-4"><h3 class="text-base font-semibold md:text-lg">تایمر پومودورو</h3><span class="flex items-center justify-center w-8 h-8 rounded-lg ms-auto bg-surface-3 text-fg-muted"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></div><div class="px-1"><div class="flex flex-col h-80"><div class="flex flex-1 min-h-0 gap-5"><div class="flex flex-col items-center justify-center flex-1 min-w-0 min-h-0 gap-2.5"><div class="relative flex justify-center w-full"><fieldset class="flex items-center min-w-0 border border-surface-3 relative h-7 p-0.5 border-none rounded-xl w-37.5 bg-fill"><button aria-pressed="true" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs font-bold flex-2 focus-visible:focus-ring text-fg-strong" type="button"><span class="font-medium truncate">کار</span><div class="absolute inset-0 -z-10 bg-raised rounded-lg shadow-sm"></div></button><button aria-pressed="false" class="relative z-10 flex items-center justify-center gap-1 cursor-pointer rounded-xl transition-colors duration-200 py-1 px-2 text-3xs text-fg-faint hover:bg-surface-3 flex-2 focus-visible:focus-ring" type="button"><span class="font-medium truncate">استراحت</span></button></fieldset></div><div role="timer" aria-label="18:42، تا استراحت" class="relative grid place-items-center shrink-0 size-40"><svg aria-hidden="true" class="absolute inset-0 -rotate-90 size-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" class="stroke-fill-2" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="74.8 100" class="transition-[stroke-dasharray] duration-1000 ease-out stroke-brand"></circle></svg><span aria-hidden="true" class="relative flex flex-col items-center"><span class="font-extrabold tabular-nums text-fg-strong text-3xl">18:42</span><span class="mt-1 text-3xs text-fg-faint">تا استراحت</span></span></div><div class="flex items-center gap-4.5"><button type="button" aria-label="از اول" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button><span class="relative"><span class="absolute z-10 px-2 py-1 mb-2 -translate-x-1/2 shadow-lg whitespace-nowrap bottom-full left-1/2 rounded-lg bg-surface-2 text-2xs text-fg">صفحه رو هم ببندی، زمانت حساب میشه</span><button type="button" aria-label="مکث" class="grid rounded-full cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-12 bg-brand text-on-brand shadow-md shadow-brand-fill-2 hover:bg-brand-hover"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></button></span><button type="button" aria-label="" class="grid cursor-pointer place-items-center transition-ui active:scale-95 focus-visible:focus-ring disabled:opacity-50 disabled:cursor-default size-7 rounded-lg text-fg-muted hover:bg-fill-2 hover:text-fg-strong"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg></button></div></div><aside class="flex flex-col w-60 gap-2.5 shrink-0 border-s border-line ps-5"><h4 class="text-xs font-bold text-fg-strong">تنظیمات</h4><div><ul class="flex flex-col divide-y rounded-2xl bg-fill divide-line"><li class="flex items-center gap-3 px-3 py-2 min-h-12"><span class="flex flex-col flex-1 min-w-0 leading-control"><span class="text-xs font-semibold text-fg-strong">زمان کار</span></span><span class="flex items-center gap-1 shrink-0"><button type="button" aria-label="بیشتر کردن زمان کار" class="grid rounded-lg cursor-pointer place-items-center size-7 bg-surface text-fg-muted transition-ui hover:text-fg-strong active:scale-95 focus-visible:focus-ring disabled:cursor-default disabled:opacity-40 disabled:active:scale-100"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button><output aria-live="polite" aria-label="زمان کار: 25 دقیقه" class="w-14 text-xs font-bold text-center tabular-nums text-fg-strong">25 دقیقه</output><button type="button" aria-label="کمتر کردن زمان کار" class="grid rounded-lg cursor-pointer place-items-center size-7 bg-surface text-fg-muted transition-ui hover:text-fg-strong active:scale-95 focus-visible:focus-ring disabled:cursor-default disabled:opacity-40 disabled:active:scale-100"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path></svg></button></span></li><li class="flex items-center gap-3 px-3 py-2 min-h-12"><span class="flex flex-col flex-1 min-w-0 leading-control"><span class="text-xs font-semibold text-fg-strong">استراحت</span></span><span class="flex items-center gap-1 shrink-0"><button type="button" aria-label="بیشتر کردن زمان استراحت" class="grid rounded-lg cursor-pointer place-items-center size-7 bg-surface text-fg-muted transition-ui hover:text-fg-strong active:scale-95 focus-visible:focus-ring disabled:cursor-default disabled:opacity-40 disabled:active:scale-100"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button><output aria-live="polite" aria-label="زمان استراحت: 5 دقیقه" class="w-14 text-xs font-bold text-center tabular-nums text-fg-strong">5 دقیقه</output><button type="button" aria-label="کمتر کردن زمان استراحت" class="grid rounded-lg cursor-pointer place-items-center size-7 bg-surface text-fg-muted transition-ui hover:text-fg-strong active:scale-95 focus-visible:focus-ring disabled:cursor-default disabled:opacity-40 disabled:active:scale-100"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path></svg></button></span></li><li class="flex items-center gap-3 px-3 py-2 min-h-12"><span class="flex flex-col flex-1 min-w-0 leading-control"><span class="text-xs font-semibold text-fg-strong">هشدار صوتی</span><span class="text-3xs text-fg-muted">آخر هر دور کار یه صدا پخش میشه</span></span><button type="button" role="switch" aria-checked="true" aria-label="هشدار صوتی" class="w-10 h-6 relative rounded-full transition-colors duration-200 bg-brand cursor-pointer active:scale-95 shrink-0 focus-visible:focus-ring"><span aria-hidden="true" class="absolute w-4 h-4 top-1 left-1 rounded-full shadow-sm transition-transform duration-300 ease-out translate-x-0 bg-on-brand"></span></button></li><li class="flex items-center gap-3 px-3 py-2 min-h-12"><span class="flex flex-col flex-1 min-w-0 leading-control"><span class="text-xs font-semibold text-fg-strong">پنجره‌ی همیشه رو</span><span class="text-3xs text-fg-muted">با شروع تایمر باز میشه</span></span><button type="button" role="switch" aria-checked="true" aria-label="پنجره‌ی همیشه رو" class="w-10 h-6 relative rounded-full transition-colors duration-200 bg-brand cursor-pointer active:scale-95 shrink-0 focus-visible:focus-ring"><span aria-hidden="true" class="absolute w-4 h-4 top-1 left-1 rounded-full shadow-sm transition-transform duration-300 ease-out translate-x-0 bg-on-brand"></span></button></li></ul></div><div class="flex flex-col gap-1.5 mt-auto"><span class="flex items-center h-10 gap-2 px-3 text-xs font-semibold rounded-xl bg-fill text-fg"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"></path><rect width="10" height="7" x="12" y="13" rx="2"></rect></svg>پنجره‌ی همیشه رو<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ms-auto text-fg-faint" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="m15 18-6-6 6-6"></path></svg></span><span class="flex items-center h-10 gap-2 px-3 text-xs font-semibold rounded-xl bg-fill text-fg"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-warning" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg>جدول برترین‌ها<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ms-auto text-fg-faint" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="m15 18-6-6 6-6"></path></svg></span></div></aside></div></div></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۶. از ویجت کوچک ابزارها</b><span class="leading-relaxed text-2xs text-fg-muted">پنجره یه ردیف بالای جدول برترین‌ها میشه</span></figcaption></figure></div></section><section class="flex flex-col gap-4"><header><h2 class="text-lg font-bold text-fg-strong">اعلان پایان</h2><p class="mt-1 text-xs leading-relaxed text-fg-muted max-w-180">ظاهرش دست ویندوز و مرورگره. متن‌ها همون قبلی‌ان. توی کروم تا وقتی مرورگر بازه میاد، حتی بدون هیچ تب ویجتیفای. توی فایرفاکس باید یه تب ویجتیفای باز باشه</p></header><div class="stage flex flex-wrap items-start gap-7"><figure class="flex flex-col gap-2.5 m-0" id="۱۷"><div class="flex items-start gap-3 p-4 shadow-lg win bg-surface" style="width:340px"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 shrink-0 text-brand" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg><div><p class="text-sm font-bold text-fg-strong">تایمر پومودورو</p><p class="mt-1 text-xs leading-relaxed text-fg-muted">وقت کار تموم شد، یه استراحت کوتاه بکن</p></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۷. پایان کار</b><span class="leading-relaxed text-2xs text-fg-muted">با صدای هشدار، اگه روشن باشه</span></figcaption></figure><figure class="flex flex-col gap-2.5 m-0" id="۱۸"><div class="flex items-start gap-3 p-4 shadow-lg win bg-surface" style="width:340px"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 shrink-0 text-brand" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg><div><p class="text-sm font-bold text-fg-strong">تایمر پومودورو</p><p class="mt-1 text-xs leading-relaxed text-fg-muted">استراحت تموم شد، آماده‌ای برگردی سر کار؟</p></div></div><figcaption class="flex flex-col gap-0.5 max-w-72"><b class="text-xs font-bold text-fg-strong">۱۸. پایان استراحت</b><span class="leading-relaxed text-2xs text-fg-muted">بدون صدا، مثل الان</span></figcaption></figure></div></section></main></body></html>

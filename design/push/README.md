@@ -18,4 +18,5 @@ Chrome and Edge only (Web Push through Firebase); Firefox gets nothing and shows
 - The card sits in the general settings tab, built like the lite mode card (`SectionPanel`, hint and `ToggleSwitch`). It is hidden where push is not available (Firefox).
 - Both overlap the wallpaper: the island is `bg-glass-surface-2` like the server island, check it in glass and icy over a busy wallpaper.
 - The copy is a draft until approved. The island text is the text the owner chose for the app.
+- Since 2026-12-24 (owner) the pomodoro's own dialog uses this same request: accepting it there turns push on too, and showing it counts as having asked, so the island does not come after it.
 - Pomodoro users: a refusal by the browser (not «بعدا») stops the island for good.
