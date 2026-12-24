@@ -37,6 +37,7 @@ Snow falls inside the bottom bar for everyone while the server says it is on. It
 ## Built
 
 - The switch: `christmasSnow` in `GET /extension/@me` (`UserProfile.christmasSnow`), a code constant in the API (`false` until the owner sets it). Signed out users never get it.
+- Wico's snowy animations follow the same switch (`design/wico-mascot/`).
 - `src/features/navbar/utils/snow-rule.ts` decides (switch on, signed in, bar open, not in optimal mode or reduced motion) and has a test.
 - The canvas sits in the bar, behind its content (`-z-10` in an `isolate` bar), clipped to the bar's corners, 16 flakes, no wind.
 - Idle cost measured in the web clone (dev server, glass theme, default widgets, headless Chrome): own renderer at 30 fps adds about 1.6 points of main-thread busy time (107 against 90 ms per second); the library version added about 5.6. It runs only while the bar is open.
