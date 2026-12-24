@@ -4,6 +4,7 @@ import { dateKeys } from '@/services/date/date.keys'
 
 export interface FetchedEvent {
 	isHoliday: boolean
+	isPinned: boolean
 	title: string
 	day: number
 	month: number

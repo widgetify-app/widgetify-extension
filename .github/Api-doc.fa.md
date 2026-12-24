@@ -228,18 +228,18 @@
 }
 ```
 
-`GET /date/events`. هر رویداد `{ isHoliday, title, day, month, icon }` است و `icon` یا آدرس است یا `null`.
+`GET /date/events`. هر رویداد `{ isHoliday, isPinned, title, day, month, icon }` است و `icon` یا آدرس است یا `null`. `isPinned` رویدادهایی رو نشون میده که روز خودشون باید به چشم بیان.
 
 ```json
 {
   "shamsiEvents": [
-    { "isHoliday": true, "title": "آغاز نوروز", "day": 1, "month": 1, "icon": null }
+    { "isHoliday": true, "isPinned": true, "title": "آغاز نوروز", "day": 1, "month": 1, "icon": null }
   ],
   "gregorianEvents": [
-    { "isHoliday": false, "title": "📱 معرفی اولین آیفون", "day": 9, "month": 1, "icon": null }
+    { "isHoliday": false, "isPinned": true, "title": "📱 معرفی اولین آیفون", "day": 9, "month": 1, "icon": null }
   ],
   "hijriEvents": [
-    { "isHoliday": true, "title": "تعطیل به مناسبت عید سعید فطر", "day": 2, "month": 10, "icon": null }
+    { "isHoliday": true, "isPinned": false, "title": "تعطیل به مناسبت عید سعید فطر", "day": 2, "month": 10, "icon": null }
   ]
 }
 ```

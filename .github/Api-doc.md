@@ -228,18 +228,18 @@ Source: `src/services/weather`, `src/services/cities`, `src/services/date`, `src
 }
 ```
 
-`GET /date/events`. Each event is `{ isHoliday, title, day, month, icon }`; `icon` is a URL or `null`.
+`GET /date/events`. Each event is `{ isHoliday, isPinned, title, day, month, icon }`; `icon` is a URL or `null`. `isPinned` marks the events worth showing on their own day.
 
 ```json
 {
   "shamsiEvents": [
-    { "isHoliday": true, "title": "آغاز نوروز", "day": 1, "month": 1, "icon": null }
+    { "isHoliday": true, "isPinned": true, "title": "آغاز نوروز", "day": 1, "month": 1, "icon": null }
   ],
   "gregorianEvents": [
-    { "isHoliday": false, "title": "📱 معرفی اولین آیفون", "day": 9, "month": 1, "icon": null }
+    { "isHoliday": false, "isPinned": true, "title": "📱 معرفی اولین آیفون", "day": 9, "month": 1, "icon": null }
   ],
   "hijriEvents": [
-    { "isHoliday": true, "title": "تعطیل به مناسبت عید سعید فطر", "day": 2, "month": 10, "icon": null }
+    { "isHoliday": true, "isPinned": false, "title": "تعطیل به مناسبت عید سعید فطر", "day": 2, "month": 10, "icon": null }
   ]
 }
 ```

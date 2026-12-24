@@ -21,7 +21,7 @@ function shamsi(text: string) {
 }
 
 function event(title: string, month: number, day: number): FetchedEvent {
-	return { isHoliday: false, title, month, day, icon: null }
+	return { isHoliday: false, isPinned: false, title, month, day, icon: null }
 }
 
 describe('formatDateStr', () => {
