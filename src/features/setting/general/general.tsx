@@ -7,11 +7,16 @@ import { useGeneralSetting } from '@/context/general-setting.context'
 import Analytics from '@/analytics'
 
 export function GeneralSettingTab() {
-	const { isOptimalMode, updateSetting } = useGeneralSetting()
+	const { isOptimalMode, wicoEnabled, updateSetting } = useGeneralSetting()
 
 	const toggleOptimal = () => {
 		updateSetting('isOptimalMode', !isOptimalMode)
 		Analytics.event('toggle_optimalMode')
+	}
+
+	const toggleWico = () => {
+		updateSetting('wicoEnabled', !wicoEnabled)
+		Analytics.event('wico_toggled', { on: !wicoEnabled })
 	}
 
 	return (
@@ -29,6 +34,16 @@ export function GeneralSettingTab() {
 						label={t('setting.general.liteModeLabel')}
 						enabled={isOptimalMode}
 						onToggle={toggleOptimal}
+					/>
+				</SettingRow>
+				<SettingRow
+					label={t('setting.general.wicoLabel')}
+					hint={t('setting.general.wicoHint')}
+				>
+					<ToggleSwitch
+						label={t('setting.general.wicoLabel')}
+						enabled={wicoEnabled}
+						onToggle={toggleWico}
 					/>
 				</SettingRow>
 			</SettingsGroup>

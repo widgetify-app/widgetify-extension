@@ -197,6 +197,8 @@ export const setting = {
 	'setting.timezone.loadError': 'نتونستیم فهرست منطقه‌های زمانی رو بیاریم',
 	'setting.timezone.placeholder': 'انتخاب منطقه زمانی...',
 	'setting.general.liteModeLabel': 'حالت بهینه',
+	'setting.general.wicoLabel': 'ویکو روی نوار',
+	'setting.general.wicoHint': 'ویکو پایین صفحه کنارت میشینه و باهات بازی میکنه',
 	'setting.general.groupPlace': 'مکان و زمان',
 	'setting.general.groupBehavior': 'رفتار',
 	'setting.general.liteModeHint':

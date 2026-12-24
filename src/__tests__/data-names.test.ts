@@ -69,6 +69,9 @@ const STORAGE_KEYS = [
 ]
 
 const ANALYTICS_EVENTS = [
+	'wico_clicked',
+	'wico_event_shown',
+	'wico_toggled',
 	'mobile_promo_shown',
 	'mobile_promo_closed',
 	'mobile_promo_link_opened',

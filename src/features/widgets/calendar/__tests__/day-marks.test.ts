@@ -10,6 +10,7 @@ const event = (month: number, dayOfMonth: number, extra = {}) => ({
 	month,
 	day: dayOfMonth,
 	isHoliday: false,
+	isPinned: false,
 	icon: null,
 	...extra,
 })

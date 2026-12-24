@@ -105,3 +105,4 @@ A board is a promise about the code. Anything it shows has to be something the c
 - [christmas-snow](christmas-snow/README.md): snow in the navbar, switched on and off from the server
 - [share-images](share-images/README.md): the mood and habit share pictures, to redraw like the mobile app (reference and task list)
 - [navbar-priority](navbar-priority/README.md): which buttons stay on the bottom bar and where the market lives
+- [wico-mascot](wico-mascot/README.md): the pixel mascot that stands on the bottom bar

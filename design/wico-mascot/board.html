@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ویکو روی نوار پایین</title>
+<style>
+@font-face{font-family:Vazirmatn;font-weight:400;src:url("../../src/assets/fonts/vazir/Vazirmatn-FD-Regular.woff2")}
+@font-face{font-family:Vazirmatn;font-weight:600;src:url("../../src/assets/fonts/vazir/Vazirmatn-FD-SemiBold.woff2")}
+@font-face{font-family:Vazirmatn;font-weight:700;src:url("../../src/assets/fonts/vazir/Vazirmatn-FD-Bold.woff2")}
+:root{--ink:70,70,71;--surface:#fff;--surface-2:#f8fafc;--surface-3:#f1f5f9;--fg-strong:#464647;--brand:#536dfe;--brand-fill:rgba(83,109,254,.1);--danger:#ff627d}
+.dark{--ink:249,250,251;--surface:#171717;--surface-2:#1a1a1a;--surface-3:#232323;--fg-strong:#f9fafb}
+.glass{--ink:255,255,255;--surface:rgba(23,23,23,.7);--surface-2:rgba(23,23,23,.55);--surface-3:rgba(255,255,255,.05);--fg-strong:rgba(255,255,255,.95)}
+*{box-sizing:border-box}
+.scope{--fg:rgba(var(--ink),.9);--fg-muted:rgba(var(--ink),.7);--fg-faint:rgba(var(--ink),.5);--fill:rgba(var(--ink),.05);--fill-2:rgba(var(--ink),.1);--line:rgba(var(--ink),.15);color:var(--fg-strong)}
+body{margin:0;background:#eef1f6;font-family:Vazirmatn,Tahoma,sans-serif;padding:32px;display:flex;flex-direction:column;gap:40px}
+h1{margin:0 0 4px;font-size:18px}h2{margin:0 0 4px;font-size:14px}
+.note{margin:0 0 12px;font-size:12px;line-height:1.8;color:var(--fg-muted);max-width:760px}
+.grid{display:flex;gap:16px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center;font-size:12px}
+.card.pick{border-color:var(--brand)}
+.row{display:flex;gap:20px;align-items:flex-end}
+.strip{width:920px;max-width:100%;display:block;image-rendering:pixelated}
+.live{position:relative;overflow:hidden;width:132px;height:132px;padding:0;border:0;background:none;cursor:pointer}
+.stage{position:relative;border-radius:24px;overflow:hidden;width:900px;max-width:100%;background:#c9d6ee;height:220px}
+.stage.dark{background:#2b2f3a}
+.stage.glass{background:linear-gradient(120deg,#31536b,#6b8f71 45%,#d9a066)}
+.stage.white{background:#fff;border:1px solid var(--line)}
+.stage.narrow{width:500px}
+.stage.tall{height:330px}
+.bar{position:absolute;bottom:8px;left:16px;right:16px;height:56px;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:24px;z-index:2}
+.stage.glass .bar{backdrop-filter:blur(14px) saturate(160%)}
+.stage.narrow .bar{left:8px;right:8px}
+.side{display:flex;align-items:center;gap:8px;flex:1}.side.end{justify-content:flex-end;gap:4px}
+.logo{width:32px;height:32px;border-radius:9999px}
+.greet{font-size:14px;font-weight:600}
+.stage.narrow .greet{display:none}
+.tabs{display:flex;gap:16px}.tab{position:relative;padding:8px;color:var(--fg-faint);display:block;height:36px}.tab.on{color:var(--brand)}
+.tab u{position:absolute;bottom:0;left:0;right:0;margin:auto;width:16px;height:4px;border-radius:4px 4px 0 0;background:var(--brand)}
+.ico{display:inline-flex}.ico svg{display:block}
+.nb{position:relative;padding:8px;color:var(--fg-muted);display:inline-flex}
+.badge{position:absolute;top:0;left:0;min-width:16px;height:16px;border-radius:9999px;background:var(--danger);color:#fff;font:700 10px/16px Vazirmatn;text-align:center}
+.av{width:28px;height:28px;border-radius:9999px;background:var(--fill-2);display:grid;place-items:center}.nb.prof{padding:2px}
+.wico{position:absolute;overflow:hidden;bottom:63px;width:66px;height:66px;padding:0;border:0;background:none;cursor:pointer;z-index:1;right:60px}
+.wico img,.live img{position:absolute;top:0;left:0;height:100%;max-width:none;image-rendering:pixelated}
+.say{position:absolute;bottom:131px;right:93px;transform:translateX(50%);image-rendering:pixelated;z-index:3;opacity:0;pointer-events:none}
+.wico:hover+.say,.says .say{opacity:1}
+.bubble{position:absolute;right:30px;bottom:86px;width:352px;height:190px;border-radius:24px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--fg-muted)}
+.stage.narrow .bubble{right:8px}
+.with-card .wico{right:386px}.with-card .say{right:419px}
+.stage.narrow.with-card .wico{right:364px}.stage.narrow.with-card .say{right:364px;transform:none;width:128px}
+.setting{width:480px;flex-direction:row;justify-content:space-between}
+.setting b{display:block;font-size:14px}.setting small{font-size:12px;color:var(--fg-muted)}
+.sw{width:40px;height:24px;border-radius:9999px;background:var(--brand);position:relative;flex-shrink:0}.sw i{position:absolute;top:4px;left:20px;width:16px;height:16px;border-radius:9999px;background:#fff}
+</style>
+</head>
+<body class="scope">
+<template id="bar"><div class="side"><img class="logo" src="../../public/icons/icon128.png" alt=""><b class="greet">سلام سجاد</b></div><div class="tabs"><span class="tab on"><span class="ico "><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z"></path><path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"></path></svg></span><u></u></span><span class="tab"><span class="ico "><svg stroke="currentColor" fill="none" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"></path></svg></span></span><span class="tab"><span class="ico "><svg stroke="currentColor" fill="none" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"></path></svg></span></span></div>
+<div class="side end"><span class="nb" title="بستن نوار"><span class="ico "><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></span></span><span class="nb" title="اعلان‌ها"><span class="ico "><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span><i class="badge">۲</i></span><span class="nb" title="دوستان"><span class="ico "><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M18 21a8 8 0 0 0-16 0"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"></path></svg></span></span><span class="nb" title="فروشگاه"><span class="ico "><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span></span><span class="nb" title="چیدمان ویجت‌ها"><span class="ico "><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13"></path><path d="m8 6 2-2"></path><path d="m18 16 2-2"></path><path d="m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17"></path><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></span></span><span class="nb prof"><span class="av"><span class="ico "><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="14" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span></span></span></div></template>
+<header><h1>ویکو روی نوار پایین</h1><p class="note">ویکو همیشه بیداره و حرکت می‌کنه. روی هر کدوم کلیک کن تا انیمیشنش عوض بشه، و موس رو ببر روش تا مناسبت سنجاق‌شده‌ی امروز رو بگه</p></header>
+<section><h2>W1 · «گلوله‌های برفی»، حالت شروع</h2><p class="note">با شال گردن وسط برف وایساده و سه تا گلوله‌ی برفی رو می‌چرخونه. حلقه ته نداره</p><div class="grid" id="snowballs"></div></section>
+<section><h2>W2 · «اسکی»، بعد از کلیک</h2><p class="note">با عینک و چوب اسکی روی برف سر می‌خوره، از کنار یه کاج رد میشه و از روی تپه می‌پره. کلیک بعدی برش می‌گردونه</p><div class="grid" id="ski"></div></section>
+<section><h2>W3 · کنار لوگو، بدون کارت</h2><p class="note">تم روشن، تیره، شیشه‌ای، و روشن روی زمینه‌ی کاملا سفید</p><div class="grid"><div class="stage"></div><div class="stage dark"></div><div class="stage glass"></div><div class="stage white"></div></div></section>
+<section><h2>W4 · وقتی کارت هدیه یا تبلیغ بازه</h2><p class="note">ویکو میره سمت چپ کارت. دومی پنجره‌ی ۵۰۰ پیکسلیه</p><div class="grid"><div class="stage tall with-card"><div class="bubble">کارت هدیه یا تبلیغ</div></div><div class="stage tall narrow with-card"><div class="bubble">کارت هدیه یا تبلیغ</div></div></div></section>
+<section><h2>W5 · مناسبت امروز، وقتی موس روی ویکوئه</h2><p class="note">یه مناسبت، و روزی که دو تا داره. توی هر دو انیمیشن و بعد از کلیک هم بالای سرش می‌مونه. روزی که مناسبت سنجاق‌شده نداره چیزی نشون نمیده</p><div class="grid"><div class="stage says"></div><div class="stage dark says two"></div></div></section>
+<section><h2>W6 · ردیف تنظیمات، تب عمومی، گروه رفتار</h2><p class="note">متن‌ها تایید شدن</p><div class="card setting"><span><b>ویکو روی نوار</b><small>ویکو پایین صفحه کنارت میشینه و باهات بازی میکنه</small></span><span class="sw"><i></i></span></div></section>
+<script>
+const ANIMATIONS = [
+  { name: 'snowballs', frames: 24, ms: 100 },
+  { name: 'ski', frames: 26, ms: 90 },
+]
+const play = (button, width, first) => {
+  let animation = first
+  let frame = 0
+  let timer
+  const pictures = ANIMATIONS.map(({ name }) => {
+    const picture = new Image()
+    picture.src = 'assets/' + name + '.png'
+    button.append(picture)
+    return picture
+  })
+  const show = () => {
+    const { frames, ms } = ANIMATIONS[animation]
+    pictures.forEach((picture, index) => {
+      picture.style.opacity = index === animation ? 1 : 0
+      picture.style.transform = 'translateX(' + -frame * width + 'px)'
+    })
+    timer = setTimeout(() => { frame = (frame + 1) % frames; show() }, ms)
+  }
+  button.ariaLabel = 'بازی با ویکو'
+  button.onclick = () => { clearTimeout(timer); animation = (animation + 1) % ANIMATIONS.length; frame = 0; show() }
+  show()
+}
+ANIMATIONS.forEach(({ name }, index) => {
+  const row = document.getElementById(name)
+  row.innerHTML = '<div class="card"><button class="live"></button>زنده</div><div class="card"><img class="strip" src="assets/' + name + '.png" alt="">فریم‌ها</div>'
+  play(row.querySelector('.live'), 132, index)
+})
+for (const stage of document.querySelectorAll('.stage')) {
+  stage.classList.add('scope')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  bar.append(document.getElementById('bar').content.cloneNode(true))
+  const wico = document.createElement('button')
+  wico.className = 'wico'
+  play(wico, 66, 0)
+  const say = new Image()
+  say.className = 'say'
+  say.src = 'assets/note-' + (stage.classList.contains('two') ? 'two' : 'one') + '.png'
+  stage.append(bar, wico, say)
+}
+</script>
+</body>
+</html>

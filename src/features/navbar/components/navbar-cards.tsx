@@ -2,6 +2,7 @@ import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'rea
 import { t } from '@/common/i18n'
 import { Motion as motion } from '@/common/motion'
 import { cn } from '@/common/utils/cn'
+import { useGeneralSetting } from '@/context/general-setting.context'
 import { useFeaturedBubble, useGiftBubble } from '@/features/gifts/gifts'
 import { useMobilePromoBubble } from '@/features/mobile-promo/mobile-promo'
 import { Icon } from '@/icons'
@@ -15,7 +16,9 @@ import {
 	promoShift,
 } from '../utils/bubble-anchor'
 import { type CardName, GRACE_MS, stackLayout, stackNext } from '../utils/bubble-stack'
+import { wicoRight } from '../utils/wico-place'
 import { BubbleTail } from './bubble-tail'
+import { Wico } from './wico'
 
 const GIFT_WIDTH = 300
 const PROMO_WIDTH = 352
@@ -54,6 +57,7 @@ export function NavbarCards({
 		{ wrap: wrapRef, inner: innerRef, logo: logoRef, handle: handleRef },
 		mode === 'open'
 	)
+	const { wicoEnabled } = useGeneralSetting()
 	const [expanded, setExpanded] = useState(false)
 	const [picked, setPicked] = useState<CardName | null>(null)
 	const graceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -141,7 +145,35 @@ export function NavbarCards({
 
 	useEffect(() => () => clearTimeout(graceTimer.current), [])
 
-	if (!anchor || (!gift && !featured && !promo)) return null
+	const hasCard = anchor !== null && layout.front !== null
+	const wicoSpot =
+		measured && wicoEnabled
+			? wicoRight({
+					viewportWidth,
+					barStartX: measured.barStartX,
+					logoCenterX: measured.logoCenterX,
+					card: hasCard
+						? {
+								right: anchor.right,
+								width: bubbleWidth(
+									hasBehind ? PROMO_WIDTH : frontWidth,
+									viewportWidth
+								),
+							}
+						: null,
+				})
+			: null
+	const wico = measured && wicoSpot !== null && (
+		<Wico
+			viewportWidth={viewportWidth}
+			right={wicoSpot}
+			barTop={measured.barTopFromBottom}
+			besideCard={hasCard}
+			shown={mode === 'open'}
+		/>
+	)
+
+	if (!anchor || (!gift && !featured && !promo)) return <>{wico}</>
 
 	const hoverIn = (pointerType: string) => {
 		if (pointerType === 'touch') return
@@ -179,87 +211,90 @@ export function NavbarCards({
 	)
 
 	return (
-		<motion.div
-			ref={stackRef}
-			initial={{ right: anchor.right, bottom: anchor.bottom }}
-			animate={{ right: anchor.right, bottom: anchor.bottom }}
-			transition={SPRING}
-			className="fixed flex flex-col items-start z-float"
-			style={{ width: anchor.width }}
-			onPointerEnter={(event) => hoverIn(event.pointerType)}
-			onPointerLeave={(event) => hoverOut(event.pointerType)}
-			onFocus={(event) => {
-				if ((event.target as EventTarget | null) === peekRef.current) {
-					setExpanded((current) => stackNext(current, 'focus-in', expands))
-				}
-			}}
-			onBlur={(event) => {
-				if (!stackRef.current?.contains(event.relatedTarget as Node | null)) {
-					setExpanded((current) => stackNext(current, 'focus-out', expands))
-				}
-			}}
-			onKeyDown={(event) => {
-				if (event.key !== 'Escape' || !open) return
+		<>
+			{wico}
+			<motion.div
+				ref={stackRef}
+				initial={{ right: anchor.right, bottom: anchor.bottom }}
+				animate={{ right: anchor.right, bottom: anchor.bottom }}
+				transition={SPRING}
+				className="fixed flex flex-col items-start z-float"
+				style={{ width: anchor.width }}
+				onPointerEnter={(event) => hoverIn(event.pointerType)}
+				onPointerLeave={(event) => hoverOut(event.pointerType)}
+				onFocus={(event) => {
+					if ((event.target as EventTarget | null) === peekRef.current) {
+						setExpanded((current) => stackNext(current, 'focus-in', expands))
+					}
+				}}
+				onBlur={(event) => {
+					if (!stackRef.current?.contains(event.relatedTarget as Node | null)) {
+						setExpanded((current) => stackNext(current, 'focus-out', expands))
+					}
+				}}
+				onKeyDown={(event) => {
+					if (event.key !== 'Escape' || !open) return
 
-				event.stopPropagation()
-				focusPeek.current = true
-				setExpanded((current) => stackNext(current, 'escape', expands))
-			}}
-		>
-			{hasBehind && (
-				<motion.div
-					initial={{ opacity: 0, y: 12 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ ...ENTRY, delay: 0.1 }}
-					className={cn(open ? 'sr-only' : '-mb-4')}
-					style={{
-						marginInline: 14,
-						width: bubbleWidth(frontWidth, viewportWidth) - 28,
-					}}
-				>
-					<button
-						ref={peekRef}
-						type="button"
-						aria-expanded={expands ? open : undefined}
-						aria-controls={expands ? PROMO_CARD_ID : undefined}
-						onClick={() => {
-							if (layout.press === 'swap') {
-								setPicked(layout.behind)
-								return
-							}
-
-							setExpanded((current) =>
-								stackNext(current, 'press-peek', expands)
-							)
+					event.stopPropagation()
+					focusPeek.current = true
+					setExpanded((current) => stackNext(current, 'escape', expands))
+				}}
+			>
+				{hasBehind && (
+					<motion.div
+						initial={{ opacity: 0, y: 12 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ ...ENTRY, delay: 0.1 }}
+						className={cn(open ? 'sr-only' : '-mb-4')}
+						style={{
+							marginInline: 14,
+							width: bubbleWidth(frontWidth, viewportWidth) - 28,
 						}}
-						className="flex h-13.5 w-full cursor-pointer items-start gap-2 rounded-t-2xl border border-b-0 border-line bg-glass-surface-2 px-4 pt-2.5 text-start shadow-md focus-visible:focus-ring"
 					>
-						<span className="flex-1 min-w-0 text-xs font-semibold truncate text-fg-strong">
-							{layout.behind && peekTitle[layout.behind]}
-						</span>
-						{layout.behind === 'featured' && (
-							<span className="px-2 font-semibold rounded-full shrink-0 bg-fill-2 text-2xs text-fg">
-								{t('gifts.featured.chip')}
+						<button
+							ref={peekRef}
+							type="button"
+							aria-expanded={expands ? open : undefined}
+							aria-controls={expands ? PROMO_CARD_ID : undefined}
+							onClick={() => {
+								if (layout.press === 'swap') {
+									setPicked(layout.behind)
+									return
+								}
+
+								setExpanded((current) =>
+									stackNext(current, 'press-peek', expands)
+								)
+							}}
+							className="flex h-13.5 w-full cursor-pointer items-start gap-2 rounded-t-2xl border border-b-0 border-line bg-glass-surface-2 px-4 pt-2.5 text-start shadow-md focus-visible:focus-ring"
+						>
+							<span className="flex-1 min-w-0 text-xs font-semibold truncate text-fg-strong">
+								{layout.behind && peekTitle[layout.behind]}
 							</span>
-						)}
-						<Icon name="chevronUp" size={14} className="text-fg" />
-					</button>
-				</motion.div>
-			)}
-			{open && (
-				<div
-					className="mb-2.5"
-					style={{
-						width: bubbleWidth(PROMO_WIDTH, viewportWidth),
-						transform: `translateX(${shift}px)`,
-					}}
-				>
-					<Entry>{promo}</Entry>
-				</div>
-			)}
-			{layout.front === 'gift' && shell(gift, GIFT_WIDTH)}
-			{layout.front === 'featured' && shell(featured, PROMO_WIDTH)}
-			{layout.front === 'promo' && shell(promo, PROMO_WIDTH)}
-		</motion.div>
+							{layout.behind === 'featured' && (
+								<span className="px-2 font-semibold rounded-full shrink-0 bg-fill-2 text-2xs text-fg">
+									{t('gifts.featured.chip')}
+								</span>
+							)}
+							<Icon name="chevronUp" size={14} className="text-fg" />
+						</button>
+					</motion.div>
+				)}
+				{open && (
+					<div
+						className="mb-2.5"
+						style={{
+							width: bubbleWidth(PROMO_WIDTH, viewportWidth),
+							transform: `translateX(${shift}px)`,
+						}}
+					>
+						<Entry>{promo}</Entry>
+					</div>
+				)}
+				{layout.front === 'gift' && shell(gift, GIFT_WIDTH)}
+				{layout.front === 'featured' && shell(featured, PROMO_WIDTH)}
+				{layout.front === 'promo' && shell(promo, PROMO_WIDTH)}
+			</motion.div>
+		</>
 	)
 }

@@ -18,6 +18,7 @@ interface GeneralData {
 	selected_timezone: FetchedTimezone
 	browserBookmarksEnabled: boolean
 	browserTabsEnabled: boolean
+	wicoEnabled: boolean
 }
 
 interface GeneralSettingContextType extends GeneralData {
@@ -39,6 +40,7 @@ const DEFAULT_SETTINGS: GeneralData = {
 	browserBookmarksEnabled: false,
 	browserTabsEnabled: false,
 	isOptimalMode: false,
+	wicoEnabled: true,
 }
 
 const GeneralSettingContext = createContext<GeneralSettingContextType | null>(null)
@@ -259,6 +261,7 @@ export function GeneralSettingProvider({ children }: { children: React.ReactNode
 		browserTabsEnabled: settings.browserTabsEnabled,
 		setBrowserTabsEnabled,
 		isOptimalMode: isOptimalModeActive,
+		wicoEnabled: settings.wicoEnabled,
 	}
 
 	return (
