@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 import { ToggleSwitch } from '@/components/ui'
 import { Icon } from '@/icons'
 import { stepDuration } from '../../utils/pomodoro-time'
-import type { PomodoroSettings } from '../types'
+import type { PomodoroSettings } from '@/common/types/pomodoro.interface'
+import { canOpenPomodoroWindow } from '../utils/pomodoro-window'
 
 interface PomodoroSettingsFormProps {
 	settings: PomodoroSettings
@@ -45,6 +46,18 @@ export function PomodoroSettingsForm({ settings, onChange }: PomodoroSettingsFor
 					onToggle={() => update({ alarmEnabled: !settings.alarmEnabled })}
 				/>
 			</SettingRow>
+			{canOpenPomodoroWindow() && (
+				<SettingRow
+					label={t('widgets.pomodoro.window.title')}
+					description={t('widgets.pomodoro.window.settingHint')}
+				>
+					<ToggleSwitch
+						label={t('widgets.pomodoro.window.title')}
+						enabled={!settings.isWindowOff}
+						onToggle={() => update({ isWindowOff: !settings.isWindowOff })}
+					/>
+				</SettingRow>
+			)}
 		</ul>
 	)
 }

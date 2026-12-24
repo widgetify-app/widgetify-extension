@@ -138,6 +138,7 @@ const DEPRECATED_STORAGE_KEYS = [
 	'todos',
 	'deletedTodos',
 	'seenTodoNewViewMode',
+	'pomodoro_session',
 ] as const
 
 export async function purgeDeprecatedStorageKeys() {

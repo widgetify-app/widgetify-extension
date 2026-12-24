@@ -1,9 +1,9 @@
-import { t } from '@/common/i18n'
-import type { TimerMode } from './types'
+import type { PomodoroSettings } from '@/common/types/pomodoro.interface'
 
-export const modeFullLabels: Record<TimerMode, string> = {
-	work: t('widgets.pomodoro.settings.workLabel'),
-	'short-break': t('widgets.pomodoro.mode.shortBreak'),
+export const DEFAULT_SETTINGS: PomodoroSettings = {
+	workTime: 25,
+	shortBreakTime: 5,
+	longBreakTime: 15,
+	cyclesBeforeLongBreak: 4,
+	alarmEnabled: true,
 }
-
-export const ALARM_SOUND_URL = 'https://cdn.widgetapp.ir/effects/alarm_1.mp3'

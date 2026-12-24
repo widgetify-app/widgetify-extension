@@ -1,38 +1,36 @@
 import Analytics from '@/analytics'
 import { Button, Modal } from '@/components/ui'
+import { setToStorage } from '@/common/storage'
 import { showToast } from '@/common/toast'
+import { useAskForNotifications } from '@/features/push/push'
 import { t } from '@/common/i18n'
 
 interface Prop {
 	showRequireNotificationModal: boolean
 	setShowRequireNotificationModal: (value: boolean) => void
-	startPomodoro: () => void
 }
 export function RequestNotificationModal({
 	showRequireNotificationModal,
 	setShowRequireNotificationModal,
-	startPomodoro,
 }: Prop) {
+	const askForNotifications = useAskForNotifications()
+
 	useEffect(() => {
-		if (showRequireNotificationModal)
-			Analytics.event('view_request_notification_modal')
+		if (!showRequireNotificationModal) return
+		Analytics.event('view_request_notification_modal')
+		setToStorage('pushAskedAt', Date.now())
 	}, [showRequireNotificationModal])
 
 	async function onRequestPermission() {
-		try {
-			const perm = await Notification.requestPermission()
-			if (perm === 'granted') {
-				showToast(t('widgets.pomodoro.notify.enabledToast'), 'success')
-				setShowRequireNotificationModal(false)
-				startPomodoro()
-				Analytics.event('grant_notification_permission')
-			} else {
-				showToast(t('widgets.pomodoro.notify.continueWithout'), 'info')
-				setShowRequireNotificationModal(false)
-				Analytics.event('deny_notification_permission')
-			}
-		} catch {
-			showToast(t('widgets.pomodoro.notify.permissionError'), 'error')
+		const isGranted = await askForNotifications()
+		setShowRequireNotificationModal(false)
+
+		if (isGranted) {
+			showToast(t('widgets.pomodoro.notify.enabledToast'), 'success')
+			Analytics.event('grant_notification_permission')
+		} else {
+			showToast(t('widgets.pomodoro.notify.continueWithout'), 'info')
+			Analytics.event('deny_notification_permission')
 		}
 	}
 

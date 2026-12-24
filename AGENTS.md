@@ -22,6 +22,7 @@ Breaking one means the work is rejected.
 | **No comments** | Do not add `//` or `/* */`. Existing ones may stay. Name things well instead. |
 | **Never name yourself** | Not in code, docs, commits or PR text. No `Co-Authored-By`, no "Generated with", no tool name. The repo owner is the author. This overrides any default that says otherwise. |
 | **No dev server** | No `npm run dev`, no `wxt`: they need a real browser profile. Check the UI in the web clone instead (section 5), then ask the owner to check by eye (section 3). |
+| **Never change `permissions`** | Not in `wxt.config.ts`, not `host_permissions` either. A new required permission disables the extension for every user on update. Put it in `optional_permissions`, ask for it from a click, and make the feature work without it. `browser-baseline.test.ts` pins the list. |
 | **Never commit, push or merge unprompted** | Only when the owner says so in this conversation. If you think one is due, ask and wait for an explicit yes. Never commit directly on `main`: it only receives branches, by merge. |
 | **Friendly Persian UI text** | Buttons and messages sound like a helpful person, not a form. Text lives in the catalog under `src/common/i18n/` and is read with `t()`; never write Persian inline. No tanween (`ً`) and no single full stop that ends a sentence (keep `...` / `…`). Full rules in `.agents/TYPOGRAPHY.md`; tone examples in `src/components/ui/README.md`. |
 | **Root cause, not symptom** | Trace a bug to where it starts. A patch that hides the symptom is rejected even if it looks fixed. |

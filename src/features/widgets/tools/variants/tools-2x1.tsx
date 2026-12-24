@@ -6,7 +6,7 @@ import { WidgetHeader } from '@/features/widgets/components/widget-header'
 import { Icon, type IconName } from '@/icons'
 import { CONVERTER_DEFAULT_PAIR } from '../constants'
 import { useReligiousTimes } from '../hooks/use-religious-times'
-import { usePomodoroGlance } from '../hooks/use-pomodoro-glance'
+import { usePomodoroTimer } from '../hooks/use-pomodoro-timer'
 import { formatTimer } from '../utils/pomodoro-time'
 import type { ToolsTabType } from '../types'
 import { nextPrayerIndex } from '../utils/next-prayer'
@@ -17,7 +17,7 @@ interface ToolsCompactRowProps {
 }
 
 export function ToolsCompactRow({ currentDate, onSelectTab }: ToolsCompactRowProps) {
-	const pomodoro = usePomodoroGlance()
+	const pomodoro = usePomodoroTimer()
 	const { times } = useReligiousTimes(currentDate)
 
 	const nextIndex = nextPrayerIndex(
@@ -38,7 +38,7 @@ export function ToolsCompactRow({ currentDate, onSelectTab }: ToolsCompactRowPro
 					label={t('widgets.tools.tab.pomodoro')}
 					onClick={() => onSelectTab('pomodoro')}
 				>
-					{formatTimer(pomodoro.secondsLeft)}
+					{formatTimer(pomodoro.seconds)}
 				</ToolTile>
 				<ToolTile
 					icon={prayer.icon}

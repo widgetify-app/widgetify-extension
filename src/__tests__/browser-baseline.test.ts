@@ -106,4 +106,22 @@ describe('the oldest browsers we support', () => {
 		expect(declared.length).toBeGreaterThan(0)
 		expect(declared.filter((version) => version > FIREFOX)).toEqual([])
 	})
+
+	it('never require a new permission, which would disable the extension for everyone', () => {
+		const config = readFileSync('wxt.config.ts', 'utf8')
+		const required = [...config.matchAll(/^\s*permissions:\s*(.+)$/gm)].map(
+			(match) => match[1]
+		)
+		const hosts = /host_permissions:\s*\[([^\]]*)\]/.exec(config)?.[1] ?? ''
+
+		expect(required).toEqual(["['storage', 'search'],"])
+		expect([...hosts.matchAll(/'([^']+)'/g)].map((match) => match[1])).toEqual([
+			'https://github.com/*',
+			'https://raw.githubusercontent.com/*',
+			'https://api.github.com/*',
+			'https://api.widgetify.ir/*',
+			'https://www.google-analytics.com/collect*',
+			'https://storage.c2.liara.space/*',
+		])
+	})
 })
