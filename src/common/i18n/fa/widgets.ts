@@ -346,7 +346,7 @@ export const widgets = {
 	'widgets.pomodoro.notify.sampleTitle': 'نمونه‌ی اعلان تایمر',
 	'widgets.pomodoro.notify.sampleBody': 'آخر هر دور، یه همچین اعلانی میگیری',
 	'widgets.pomodoro.notify.description':
-		'وقتی کار یا استراحتت تموم شد خبرت میکنیم، حتی اگه این صفحه باز نباشه؛ مناسبت‌ها و یادآوری‌های ویجتیفای هم از همین راه میرسه',
+		'وقتی کار یا استراحتت تموم شد خبرت میکنیم؛ مناسبت‌ها و یادآوری‌های ویجتیفای هم از همین راه میرسه',
 	'widgets.pomodoro.notify.notNow': 'فعلا نه',
 	'widgets.pomodoro.notify.enable': 'روشن کردن اعلان‌ها',
 	'widgets.pomodoro.settings.workLabel': 'زمان کار',

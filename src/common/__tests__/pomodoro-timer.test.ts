@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test'
 import {
-	alarmTimeOf,
 	finishTimer,
 	idleTimer,
 	isSameTimer,
@@ -73,8 +72,8 @@ describe('finishTimer', () => {
 	const due = NOW + 25 * MINUTE
 	const work = { ...startTimer('work', 25, NOW), isSynced: true, isDayFull: true }
 
-	it('starts the break after work when a page is open', () => {
-		const next = finishTimer(work, settings, due + 1000, true)
+	it('starts the break after work', () => {
+		const next = finishTimer(work, settings, due + 1000)
 
 		expect(next).toMatchObject({
 			mode: 'short-break',
@@ -87,17 +86,16 @@ describe('finishTimer', () => {
 		})
 	})
 
-	it('waits for a start when nothing is open, or when the end was missed', () => {
+	it('waits for a start when the end was missed', () => {
 		const waiting = { mode: 'work', status: 'idle', endsAt: null }
 
-		expect(finishTimer(work, settings, due + 1000, false)).toMatchObject(waiting)
-		expect(finishTimer(work, settings, due + 61_000, true)).toMatchObject(waiting)
+		expect(finishTimer(work, settings, due + 61_000)).toMatchObject(waiting)
 	})
 
 	it('goes back to work after a break and never starts it', () => {
 		const rest = startTimer('short-break', 5, NOW)
 
-		expect(finishTimer(rest, settings, NOW + 5 * MINUTE, true)).toMatchObject({
+		expect(finishTimer(rest, settings, NOW + 5 * MINUTE)).toMatchObject({
 			mode: 'work',
 			status: 'idle',
 			finished: { mode: 'short-break' },
@@ -148,18 +146,8 @@ describe('shouldAskServer', () => {
 	})
 })
 
-describe('alarmTimeOf', () => {
-	it('rings only for a running timer, after the pages had their chance', () => {
-		const timer = startTimer('work', 25, NOW)
-
-		expect(alarmTimeOf(timer)).toBe(NOW + 25 * MINUTE + 3000)
-		expect(alarmTimeOf(pauseTimer(timer, NOW))).toBeNull()
-		expect(alarmTimeOf(null)).toBeNull()
-	})
-})
-
 describe('isSameTimer', () => {
-	const timer = finishTimer(startTimer('work', 25, NOW), settings, NOW, false)
+	const timer = finishTimer(startTimer('work', 25, NOW), settings, NOW)
 	const sorted = Object.fromEntries(Object.entries(timer).sort()) as typeof timer
 
 	it('sees through the key order Chrome gives a stored object', () => {

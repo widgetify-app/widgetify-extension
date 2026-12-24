@@ -8,7 +8,6 @@ type Lengths = Pick<PomodoroSettings, 'workTime' | 'shortBreakTime'>
 
 const MINUTE_MS = 60_000
 const MISSED_END_MS = 60_000
-const BACKGROUND_GRACE_MS = 3000
 const ASK_ACTIVE_EVERY_MS = 5 * MINUTE_MS
 const ASK_IDLE_EVERY_MS = 30 * MINUTE_MS
 
@@ -100,12 +99,11 @@ export function isTimerDue(timer: PomodoroTimer | null, now: number): boolean {
 export function finishTimer(
 	timer: PomodoroTimer,
 	settings: Lengths | null,
-	now: number,
-	isPageOpen: boolean
+	now: number
 ): PomodoroTimer {
 	const kept = { ...timer, finished: { mode: timer.mode, at: now } }
 
-	if (timer.mode === 'work' && isPageOpen && !isMissedEnd(timer, now)) {
+	if (timer.mode === 'work' && !isMissedEnd(timer, now)) {
 		return startTimer('short-break', minutesOf('short-break', settings), now, kept)
 	}
 	return idleTimer('work', kept)
@@ -130,11 +128,6 @@ export function shouldAskServer(
 	if (!timer) return false
 	const every = timer.status === 'idle' ? ASK_IDLE_EVERY_MS : ASK_ACTIVE_EVERY_MS
 	return Math.abs(now - askedAt) >= every
-}
-
-export function alarmTimeOf(timer: PomodoroTimer | null): number | null {
-	if (timer?.status !== 'running' || timer.endsAt === null) return null
-	return timer.endsAt + BACKGROUND_GRACE_MS
 }
 
 export function isSameTimer(a: PomodoroTimer | null, b: PomodoroTimer | null): boolean {

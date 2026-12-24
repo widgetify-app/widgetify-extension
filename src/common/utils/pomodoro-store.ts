@@ -28,16 +28,14 @@ export interface FinishedPomodoro {
 	isMissed: boolean
 }
 
-export async function finishDuePomodoro(
-	isPageOpen: boolean
-): Promise<FinishedPomodoro | null> {
+export async function finishDuePomodoro(): Promise<FinishedPomodoro | null> {
 	return navigator.locks.request(FINISH_LOCK, async () => {
 		const ended = await readPomodoroTimer()
 		const now = Date.now()
 		if (!ended || !isTimerDue(ended, now)) return null
 
 		const settings = await getFromStorage('pomodoro_settings')
-		const next = finishTimer(ended, settings, now, isPageOpen)
+		const next = finishTimer(ended, settings, now)
 		await writePomodoroTimer(next)
 
 		return { ended, isMissed: isMissedEnd(ended, now) }

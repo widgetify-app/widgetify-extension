@@ -25,7 +25,6 @@ import { TimerDisplay } from './components/timer-display'
 import { DEFAULT_SETTINGS } from './constants'
 import { TopUsersTab } from './top-users/top-users'
 import { pausePomodoro, playPomodoro, resetPomodoro } from '../utils/pomodoro-actions'
-import { askToRingInBackground } from './utils/ask-to-ring'
 import { canOpenPomodoroWindow, openPomodoroWindow } from './utils/pomodoro-window'
 import { timerHintKey, timerLabelKey } from './utils/timer-label'
 
@@ -58,7 +57,6 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({ tabs }) => {
 
 	const handleStart = () => {
 		if (!settings.isWindowOff) openPomodoroWindow()
-		askToRingInBackground()
 		if (Notification.permission === 'default') setShowRequireNotificationModal(true)
 
 		Analytics.event('pomodoro_start_timer', { mode, remaining_time: seconds })
