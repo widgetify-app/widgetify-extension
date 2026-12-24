@@ -21,7 +21,7 @@ const MEASURES_ITS_OWN_TIME: Record<string, number> = {
 	'src/features/widgets/search/hooks/use-search-history.ts': 1,
 	'src/features/widgets/tools/hooks/use-pomodoro-timer.ts': 4,
 	'src/features/widgets/tools/pomodoro/components/request-notification-modal.tsx': 1,
-	'src/features/widgets/tools/utils/pomodoro-actions.ts': 9,
+	'src/features/widgets/tools/utils/pomodoro-actions.ts': 8,
 	'src/features/widgets/utils/browser-bookmarks.ts': 1,
 	'src/features/widgets/utils/instance-id.ts': 1,
 	'src/features/widgets/utils/layout-engine/layout-engine.ts': 1,
@@ -30,6 +30,7 @@ const MEASURES_ITS_OWN_TIME: Record<string, number> = {
 	'src/services/date/sync-clock.hook.ts': 2,
 	'src/services/extension/get-notifications.hook.ts': 2,
 	'src/services/network/get-network-info.ts': 2,
+	'src/services/pomodoro/settle-pomodoro-end.ts': 2,
 }
 
 function walk(dir: string): string[] {

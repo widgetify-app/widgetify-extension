@@ -2,17 +2,14 @@ import Analytics from '@/analytics'
 import { t } from '@/common/i18n'
 import { getFromStorage, setToStorage } from '@/common/storage'
 import type { PomodoroTimer, TimerMode } from '@/common/types/pomodoro.interface'
-import {
-	finishDuePomodoro,
-	readPomodoroTimer,
-	writePomodoroTimer,
-} from '@/common/utils/pomodoro-store'
+import { readPomodoroTimer, writePomodoroTimer } from '@/common/utils/pomodoro-store'
 import {
 	idleTimer,
 	isSameTimer,
 	minutesOf,
 	pauseTimer,
 	resumeTimer,
+	shouldAskServer,
 	startTimer,
 } from '@/common/utils/pomodoro-timer'
 import type { ApiError } from '@/services/api'
@@ -25,8 +22,9 @@ import {
 	resumePomodoroTimer,
 	startPomodoroTimer,
 } from '@/services/pomodoro/pomodoro-timer'
+import { settlePomodoroEnd } from '@/services/pomodoro/settle-pomodoro-end'
 
-const SYNC_EVERY_MS = 60_000
+const SYNC_LOCK = 'pomodoro-sync'
 const NEAR_END_MS = 3000
 
 async function isSignedIn() {
@@ -43,9 +41,9 @@ export async function playPomodoro(): Promise<boolean> {
 	const mode = current?.mode ?? 'work'
 	const minutes = minutesOf(mode, await getFromStorage('pomodoro_settings'))
 
-	if (await isSignedIn()) {
+	if (mode === 'work' && (await isSignedIn())) {
 		try {
-			const server = await startPomodoroTimer(mode, minutes)
+			const server = await startPomodoroTimer(minutes)
 			await writePomodoroTimer(adoptServerTimer(current, server, Date.now()))
 			return true
 		} catch (error) {
@@ -91,12 +89,19 @@ export async function resetPomodoro(mode: TimerMode): Promise<boolean> {
 	return change(idleTimer(mode, current), current, resetPomodoroTimer)
 }
 
-export async function syncPomodoro() {
-	const checkedAt = (await getFromStorage('pomodoro_checked_at')) ?? 0
-	if (Math.abs(Date.now() - checkedAt) < SYNC_EVERY_MS || !(await isSignedIn())) return
+export async function syncPomodoro({ isForced = false } = {}) {
+	await navigator.locks.request(SYNC_LOCK, { ifAvailable: true }, async (lock) => {
+		if (lock) await askServer(isForced)
+	})
+}
+
+async function askServer(isForced: boolean) {
+	const before = await readPomodoroTimer()
+	const askedAt = (await getFromStorage('pomodoro_checked_at')) ?? 0
+	if (!isForced && !shouldAskServer(before, askedAt, Date.now())) return
+	if (!(await isSignedIn())) return
 
 	await setToStorage('pomodoro_checked_at', Date.now())
-	const before = await readPomodoroTimer()
 
 	try {
 		const server = await getPomodoroTimer()
@@ -106,26 +111,9 @@ export async function syncPomodoro() {
 		if (isEnding || !isSameTimer(before, await readPomodoroTimer())) return
 
 		const next = adoptServerTimer(before, server, now)
-		if (!isSameTimer(before, next)) await writePomodoroTimer(next)
+		const isNothing = !before && next.status === 'idle' && !next.isBanned
+		if (!isNothing && !isSameTimer(before, next)) await writePomodoroTimer(next)
 	} catch {}
-}
-
-async function moveBreakToServer(local: PomodoroTimer) {
-	for (const isLastTry of [false, true]) {
-		try {
-			const server = await startPomodoroTimer(local.mode, local.minutes)
-
-			if (server.mode === 'SHORT_BREAK') {
-				if (isSameTimer(local, await readPomodoroTimer())) {
-					await writePomodoroTimer(adoptServerTimer(local, server, Date.now()))
-				}
-				return
-			}
-		} catch {
-			return
-		}
-		if (!isLastTry) await new Promise((resolve) => setTimeout(resolve, NEAR_END_MS))
-	}
 }
 
 function notifyEnd(mode: TimerMode) {
@@ -142,10 +130,6 @@ function notifyEnd(mode: TimerMode) {
 }
 
 export async function finishPomodoro() {
-	const finished = await finishDuePomodoro(true)
-	if (!finished) return
-
-	const { ended, next, isMissed } = finished
-	if (!isMissed) notifyEnd(ended.mode)
-	if (ended.isSynced && next.status === 'running') await moveBreakToServer(next)
+	const finished = await settlePomodoroEnd(true)
+	if (finished && !finished.isMissed) notifyEnd(finished.ended.mode)
 }

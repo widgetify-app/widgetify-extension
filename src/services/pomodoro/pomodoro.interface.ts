@@ -1,5 +1,6 @@
 export interface ServerPomodoroTimer {
 	state: 'IDLE' | 'RUNNING' | 'PAUSED' | 'FINISHED'
+	runId: string | null
 	mode: 'WORK' | 'SHORT_BREAK' | 'LONG_BREAK'
 	plannedMinutes: number
 	endsAt: string | null

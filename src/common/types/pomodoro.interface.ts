@@ -15,6 +15,7 @@ export interface PomodoroTimer {
 	minutes: number
 	endsAt: number | null
 	remainingMs: number | null
+	runId: string | null
 	isSynced: boolean
 	isDayFull: boolean
 	isBanned: boolean

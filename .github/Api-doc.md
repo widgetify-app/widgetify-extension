@@ -309,8 +309,8 @@ Source: `src/services/pomodoro`, `src/services/mood-log`
 
 | Endpoint | Token | Request | Reply |
 |---|---|---|---|
-| `GET /pomodoro/timer` | yes | | `{ state, mode, plannedMinutes, endsAt, remainingMs, serverTime, countedToday, dailyCapMinutes, banned }`. `state` is `IDLE`, `RUNNING`, `PAUSED` or `FINISHED`; the end is measured from `serverTime`, never from this computer's clock |
-| `POST /pomodoro/timer/start` | yes | `{ mode*, minutes* }`. `mode` is `WORK` (up to 90) or `SHORT_BREAK` (up to 30). Answers the running timer when there is one; 403 when the person is banned | the timer |
+| `GET /pomodoro/timer` | yes | | `{ state, runId, mode, plannedMinutes, endsAt, remainingMs, serverTime, countedToday, dailyCapMinutes, banned }`. `state` is `IDLE`, `RUNNING`, `PAUSED` or `FINISHED`; the end is measured from `serverTime`, never from this computer's clock |
+| `POST /pomodoro/timer/start` | yes | `{ mode*, minutes* }`. `mode` is `WORK` (up to 90) or `SHORT_BREAK` (up to 30); the app sends only `WORK`. Answers the running timer when there is one, continues a paused round of the same mode, and never replaces paused work with a break; 403 when the person is banned | the timer |
 | `POST /pomodoro/timer/pause` | yes | | the timer |
 | `POST /pomodoro/timer/resume` | yes | | the timer |
 | `POST /pomodoro/timer/reset` | yes | | the timer |

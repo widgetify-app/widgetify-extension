@@ -309,8 +309,8 @@
 
 | مسیر | توکن | درخواست | پاسخ |
 |---|---|---|---|
-| `GET /pomodoro/timer` | بله | | `{ state, mode, plannedMinutes, endsAt, remainingMs, serverTime, countedToday, dailyCapMinutes, banned }`. `state` یکی از `IDLE`، `RUNNING`، `PAUSED` یا `FINISHED` است و پایان نسبت به `serverTime` حساب می‌شود، نه ساعت این کامپیوتر |
-| `POST /pomodoro/timer/start` | بله | `{ mode*, minutes* }`. `mode` یکی از `WORK` (تا ۹۰) یا `SHORT_BREAK` (تا ۳۰) است. اگر تایمری در حال اجرا باشد همان را برمی‌گرداند و برای کاربر بن‌شده 403 می‌دهد | تایمر |
+| `GET /pomodoro/timer` | بله | | `{ state, runId, mode, plannedMinutes, endsAt, remainingMs, serverTime, countedToday, dailyCapMinutes, banned }`. `state` یکی از `IDLE`، `RUNNING`، `PAUSED` یا `FINISHED` است و پایان نسبت به `serverTime` حساب می‌شود، نه ساعت این کامپیوتر |
+| `POST /pomodoro/timer/start` | بله | `{ mode*, minutes* }`. `mode` یکی از `WORK` (تا ۹۰) یا `SHORT_BREAK` (تا ۳۰) است؛ برنامه فقط `WORK` می‌فرستد. اگر تایمری در حال اجرا باشد همان را برمی‌گرداند، دور مکث‌شده از همان نوع را ادامه می‌دهد، هیچ‌وقت استراحت را جای کار مکث‌شده نمی‌گذارد و برای کاربر بن‌شده 403 می‌دهد | تایمر |
 | `POST /pomodoro/timer/pause` | بله | | تایمر |
 | `POST /pomodoro/timer/resume` | بله | | تایمر |
 | `POST /pomodoro/timer/reset` | بله | | تایمر |

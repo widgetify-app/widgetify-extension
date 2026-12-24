@@ -11,6 +11,7 @@ import {
 	pauseTimer,
 	resumeTimer,
 	secondsLeft,
+	shouldAskServer,
 	startTimer,
 } from '../utils/pomodoro-timer'
 
@@ -120,6 +121,30 @@ describe('isUncounted', () => {
 		expect(isUncounted(startTimer('short-break', 5, NOW), true)).toBe(false)
 		expect(isUncounted(idleTimer('work'), true)).toBe(false)
 		expect(isUncounted(null, true)).toBe(false)
+	})
+})
+
+describe('shouldAskServer', () => {
+	const running = { ...startTimer('work', 25, NOW), isSynced: true }
+	const minutesAgo = (minutes: number) => NOW - minutes * MINUTE
+
+	it('never asks for someone who has not used the timer in this browser', () => {
+		expect(shouldAskServer(null, 0, NOW)).toBe(false)
+	})
+
+	it('asks at most every 5 minutes while a timer is active', () => {
+		expect(shouldAskServer(running, minutesAgo(4), NOW)).toBe(false)
+		expect(shouldAskServer(running, minutesAgo(5), NOW)).toBe(true)
+		expect(shouldAskServer(pauseTimer(running, NOW), minutesAgo(5), NOW)).toBe(true)
+	})
+
+	it('asks at most every 30 minutes while nothing runs', () => {
+		expect(shouldAskServer(idleTimer('work'), minutesAgo(29), NOW)).toBe(false)
+		expect(shouldAskServer(idleTimer('work'), minutesAgo(30), NOW)).toBe(true)
+	})
+
+	it('asks again when the clock was moved back', () => {
+		expect(shouldAskServer(running, NOW + 60 * MINUTE, NOW)).toBe(true)
 	})
 })
 

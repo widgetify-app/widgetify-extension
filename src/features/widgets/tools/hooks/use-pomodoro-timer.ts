@@ -35,7 +35,7 @@ export function usePomodoroTimer(clock: Window = window) {
 			watchStorage('pomodoro_settings', (value) => setSettings(value)),
 			watchStorage('auth_token', (token) => {
 				setIsSignedIn(Boolean(token))
-				if (token) syncPomodoro()
+				if (token) syncPomodoro({ isForced: true })
 			}),
 		]
 
