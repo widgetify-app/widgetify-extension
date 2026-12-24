@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { t } from '@/common/i18n'
+import { type MessageKey, t } from '@/common/i18n'
 import { getCurrentDate } from '@/common/utils/date-events'
 import { useGeneralSetting } from '@/context/general-setting.context'
 import { useGetEvents } from '@/services/date/get-events.hook'
@@ -16,6 +16,7 @@ interface WicoNoteProps {
 	wicoRight: number
 	wicoBottom: number
 	besideCard: boolean
+	line: MessageKey
 	onShown: () => void
 }
 
@@ -25,17 +26,20 @@ export function WicoNote({
 	wicoRight,
 	wicoBottom,
 	besideCard,
+	line,
 	onShown,
 }: WicoNoteProps) {
 	const { selected_timezone: timezone } = useGeneralSetting()
-	const { data: events } = useGetEvents()
+	const { data: events, isFetching } = useGetEvents()
 	const canvasRef = useRef<HTMLCanvasElement>(null)
 	const titles = events ? pinnedTitles(events, getCurrentDate(timezone.value)) : []
-	const text = titles.join(TITLE_SEPARATOR)
+	const hasEvent = titles.length > 0
+	const isWaiting = !events && isFetching
+	const text = hasEvent ? titles.join(TITLE_SEPARATOR) : isWaiting ? '' : t(line)
 
 	useEffect(() => {
-		if (text) onShown()
-	}, [text, onShown])
+		if (hasEvent) onShown()
+	}, [hasEvent, onShown])
 
 	useEffect(() => {
 		if (!text) return
@@ -66,9 +70,13 @@ export function WicoNote({
 			ref={canvasRef}
 			id={id}
 			role="img"
-			aria-label={t('navbar.wico.today', {
-				events: titles.join(t('navbar.wico.and')),
-			})}
+			aria-label={
+				hasEvent
+					? t('navbar.wico.today', {
+							events: titles.join(t('navbar.wico.and')),
+						})
+					: text
+			}
 			width={0}
 			height={0}
 			className="fixed pointer-events-none z-float [image-rendering:pixelated]"

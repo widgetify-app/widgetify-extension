@@ -2,6 +2,7 @@ import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'rea
 import { t } from '@/common/i18n'
 import { Motion as motion } from '@/common/motion'
 import { cn } from '@/common/utils/cn'
+import { useAuth } from '@/context/auth.context'
 import { useGeneralSetting } from '@/context/general-setting.context'
 import { useFeaturedBubble, useGiftBubble } from '@/features/gifts/gifts'
 import { useMobilePromoBubble } from '@/features/mobile-promo/mobile-promo'
@@ -58,6 +59,7 @@ export function NavbarCards({
 		mode === 'open'
 	)
 	const { wicoEnabled } = useGeneralSetting()
+	const isChristmas = useAuth().user?.christmasSnow === true
 	const [expanded, setExpanded] = useState(false)
 	const [picked, setPicked] = useState<CardName | null>(null)
 	const graceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -165,6 +167,8 @@ export function NavbarCards({
 			: null
 	const wico = measured && wicoSpot !== null && (
 		<Wico
+			key={isChristmas ? 'christmas' : 'ordinary'}
+			isChristmas={isChristmas}
 			viewportWidth={viewportWidth}
 			right={wicoSpot}
 			barTop={measured.barTopFromBottom}

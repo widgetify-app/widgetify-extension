@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Analytics from '@/analytics'
+import danceSheet from '@/assets/images/wico/dance.webp'
+import helloSheet from '@/assets/images/wico/hello.webp'
 import skiSheet from '@/assets/images/wico/ski.webp'
 import snowballsSheet from '@/assets/images/wico/snowballs.webp'
 import { t } from '@/common/i18n'
 import { cn } from '@/common/utils/cn'
 import { useGeneralSetting } from '@/context/general-setting.context'
-import { WICO_ANIMATIONS } from '../utils/wico-animations'
+import { wicoAnimations } from '../utils/wico-animations'
+import { nextWicoLine, wicoLines } from '../utils/wico-lines'
 import {
 	coversWico,
 	WICO_ART_SIZE,
@@ -15,7 +18,12 @@ import {
 } from '../utils/wico-place'
 import { WicoNote } from './wico-note'
 
-const SHEETS = { snowballs: snowballsSheet, ski: skiSheet }
+const SHEETS = {
+	snowballs: snowballsSheet,
+	ski: skiSheet,
+	hello: helloSheet,
+	dance: danceSheet,
+}
 
 interface WicoProps {
 	viewportWidth: number
@@ -23,13 +31,26 @@ interface WicoProps {
 	barTop: number
 	besideCard: boolean
 	shown: boolean
+	isChristmas: boolean
 }
 
-export function Wico({ viewportWidth, right, barTop, besideCard, shown }: WicoProps) {
+export function Wico({
+	viewportWidth,
+	right,
+	barTop,
+	besideCard,
+	shown,
+	isChristmas,
+}: WicoProps) {
 	const { isOptimalMode } = useGeneralSetting()
+	const animations = wicoAnimations(isChristmas)
 	const [animation, setAnimation] = useState(0)
+	const { name, frames, frameMs, order } = animations[animation]
 	const [hovered, setHovered] = useState(false)
 	const [focused, setFocused] = useState(false)
+	const [line, setLine] = useState(() =>
+		nextWicoLine(wicoLines(isChristmas), null, Math.random())
+	)
 	const [isInTheWay, setIsInTheWay] = useState(false)
 	const stripRef = useRef<HTMLSpanElement>(null)
 	const frameRef = useRef(0)
@@ -72,7 +93,6 @@ export function Wico({ viewportWidth, right, barTop, besideCard, shown }: WicoPr
 
 		if (!moves || !strip) return
 
-		const { frames, frameMs } = WICO_ANIMATIONS[animation]
 		let paint = 0
 		let timer = setTimeout(waitForPaint, frameMs)
 
@@ -83,8 +103,13 @@ export function Wico({ viewportWidth, right, barTop, besideCard, shown }: WicoPr
 		function showNext() {
 			if (!strip) return
 
-			frameRef.current = (frameRef.current + 1) % frames
-			strip.style.transform = `translateX(${-frameRef.current * WICO_ART_SIZE}px)`
+			const shownFrame = order[frameRef.current]
+			frameRef.current = (frameRef.current + 1) % order.length
+			const nextFrame = order[frameRef.current]
+
+			if (nextFrame !== shownFrame) {
+				strip.style.transform = `translateX(${-nextFrame * WICO_ART_SIZE}px)`
+			}
 			timer = setTimeout(waitForPaint, frameMs)
 		}
 
@@ -92,7 +117,12 @@ export function Wico({ viewportWidth, right, barTop, besideCard, shown }: WicoPr
 			clearTimeout(timer)
 			cancelAnimationFrame(paint)
 		}
-	}, [moves, animation])
+	}, [moves, frameMs, order])
+
+	useEffect(() => {
+		if (showsNote) return
+		setLine((last) => nextWicoLine(wicoLines(isChristmas), last, Math.random()))
+	}, [showsNote, isChristmas])
 
 	const announceNote = useCallback(() => {
 		if (announced.current) return
@@ -101,15 +131,13 @@ export function Wico({ viewportWidth, right, barTop, besideCard, shown }: WicoPr
 		Analytics.event('wico_event_shown')
 	}, [])
 
-	const { name, frames } = WICO_ANIMATIONS[animation]
-
 	const playNext = () => {
-		const next = (animation + 1) % WICO_ANIMATIONS.length
+		const next = (animation + 1) % animations.length
 
 		frameRef.current = 0
 		if (stripRef.current) stripRef.current.style.transform = ''
 		setAnimation(next)
-		Analytics.event('wico_clicked', { animation: WICO_ANIMATIONS[next].name })
+		Analytics.event('wico_clicked', { animation: animations[next].name })
 	}
 
 	return (
@@ -172,6 +200,7 @@ export function Wico({ viewportWidth, right, barTop, besideCard, shown }: WicoPr
 					wicoRight={right}
 					wicoBottom={bottom}
 					besideCard={besideCard}
+					line={line}
 					onShown={announceNote}
 				/>
 			)}
