@@ -130,6 +130,6 @@ function notifyEnd(mode: TimerMode) {
 }
 
 export async function finishPomodoro() {
-	const finished = await settlePomodoroEnd(true)
+	const finished = await settlePomodoroEnd()
 	if (finished && !finished.isMissed) notifyEnd(finished.ended.mode)
 }

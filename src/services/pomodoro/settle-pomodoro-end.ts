@@ -11,9 +11,7 @@ import { getPomodoroTimer } from './pomodoro-timer'
 const END_LOCK = 'pomodoro-end'
 const ANSWER_WITHIN_MS = 2500
 
-export async function settlePomodoroEnd(
-	isPageOpen: boolean
-): Promise<FinishedPomodoro | null> {
+export async function settlePomodoroEnd(): Promise<FinishedPomodoro | null> {
 	return navigator.locks.request(END_LOCK, { ifAvailable: true }, async (lock) => {
 		const timer = lock && (await readPomodoroTimer())
 		if (!timer || !isTimerDue(timer, Date.now())) return null
@@ -29,6 +27,6 @@ export async function settlePomodoroEnd(
 			}
 		}
 
-		return finishDuePomodoro(isPageOpen)
+		return finishDuePomodoro()
 	})
 }

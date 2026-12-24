@@ -620,12 +620,7 @@ describe('layers', () => {
 
 	it('keep a global file only while two areas use it', () => {
 		const users = new Map<string, string[]>()
-		const backgroundEdges = [...imports]
-			.filter(
-				([importer]) => importer.startsWith('background/') && !isTest(importer)
-			)
-			.flatMap(([, targets]) => targets.map((target) => ['background', target]))
-		for (const [importer, target] of [...productEdges, ...backgroundEdges]) {
+		for (const [importer, target] of productEdges) {
 			users.set(target, [...(users.get(target) ?? []), importer])
 		}
 		const misplaced = projectFiles.filter((path) => {

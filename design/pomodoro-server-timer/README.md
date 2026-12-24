@@ -54,7 +54,7 @@ It is a Document Picture-in-Picture window, and one opened from a tab closes wit
 | Menu, modal row | پنجره‌ی همیشه رو |
 | Settings switch | پنجره‌ی همیشه رو / با شروع تایمر باز میشه |
 | Toast, pause or reset failed | به سرور وصل نشدیم، دوباره امتحان کن |
-| Notification dialog | وقتی کار یا استراحتت تموم شد خبرت میکنیم، حتی اگه این صفحه باز نباشه؛ مناسبت‌ها و یادآوری‌های ویجتیفای هم از همین راه میرسه |
+| Notification dialog | وقتی کار یا استراحتت تموم شد خبرت میکنیم؛ مناسبت‌ها و یادآوری‌های ویجتیفای هم از همین راه میرسه |
 | Settings hint | زمان جدید از دور بعدی حساب میشه |
 
 ## Open questions

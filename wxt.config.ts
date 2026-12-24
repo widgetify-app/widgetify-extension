@@ -102,7 +102,7 @@ export default defineConfig({
 			optional_permissions: [
 				'tabGroups',
 				'bookmarks',
-				...(!isFirefox ? ['identity', 'alarms'] : []),
+				...(!isFirefox ? ['identity'] : []),
 			],
 
 			browser_specific_settings: {
