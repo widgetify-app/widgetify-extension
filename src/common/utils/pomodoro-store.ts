@@ -23,9 +23,8 @@ export function watchPomodoroTimer(callback: (timer: PomodoroTimer | null) => vo
 	)
 }
 
-interface FinishedPomodoro {
+export interface FinishedPomodoro {
 	ended: PomodoroTimer
-	next: PomodoroTimer
 	isMissed: boolean
 }
 
@@ -41,6 +40,6 @@ export async function finishDuePomodoro(
 		const next = finishTimer(ended, settings, now, isPageOpen)
 		await writePomodoroTimer(next)
 
-		return { ended, next, isMissed: isMissedEnd(ended, now) }
+		return { ended, isMissed: isMissedEnd(ended, now) }
 	})
 }

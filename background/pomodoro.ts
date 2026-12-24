@@ -1,11 +1,8 @@
 import { t } from '../src/common/i18n'
 import type { PomodoroTimer } from '../src/common/types/pomodoro.interface'
-import {
-	finishDuePomodoro,
-	readPomodoroTimer,
-	watchPomodoroTimer,
-} from '../src/common/utils/pomodoro-store'
+import { readPomodoroTimer, watchPomodoroTimer } from '../src/common/utils/pomodoro-store'
 import { alarmTimeOf } from '../src/common/utils/pomodoro-timer'
+import { settlePomodoroEnd } from '../src/services/pomodoro/settle-pomodoro-end'
 
 const ALARM = 'pomodoro-end'
 
@@ -34,7 +31,7 @@ async function finish() {
 		type: 'window',
 		includeUncontrolled: true,
 	})
-	const finished = await finishDuePomodoro(pages.length > 0)
+	const finished = await settlePomodoroEnd(pages.length > 0)
 	if (!finished || finished.isMissed || Notification.permission !== 'granted') return
 
 	await worker.registration.showNotification(t('widgets.tools.tab.pomodoroTitle'), {

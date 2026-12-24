@@ -25,6 +25,7 @@ export function adoptServerTimer(
 				? now + Date.parse(server.endsAt ?? '') - Date.parse(server.serverTime)
 				: null,
 			remainingMs: isRunning ? null : server.remainingMs,
+			runId: server.runId,
 			isSynced: true,
 		}
 	}
@@ -33,4 +34,11 @@ export function adoptServerTimer(
 		return { ...current, ...kept }
 	}
 	return idleTimer(current?.mode ?? 'work', kept)
+}
+
+export function hasEndedOnServer(
+	timer: PomodoroTimer,
+	server: ServerPomodoroTimer
+): boolean {
+	return server.state === 'FINISHED' && server.runId === timer.runId
 }

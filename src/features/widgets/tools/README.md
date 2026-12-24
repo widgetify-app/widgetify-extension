@@ -20,7 +20,7 @@ Pomodoro, prayer times and a currency converter. 2x3 with tabs in the header; 2x
 | `components/currency-converter.tsx` | Two amount fields, swap, and the price of the source currency. |
 | `variants/tools-2x1.tsx` | `WidgetHeader` «ابزارها», the header of the tasks 2x1, then three tiles: «پومودورو» with the time left, the next time by its full name («اذان ظهر», «طلوع آفتاب») and «تبدیل ارز» with the symbols of the pair the converter opens with («€ ⇄ $», from `CONVERTER_DEFAULT_PAIR`). |
 | `hooks/use-religious-times.ts` | Prayer times for the user's city, or Tehran. Shared by the tab and the 2x1 tile. |
-| `hooks/use-pomodoro-timer.ts` | The timer, settings and seconds left, for the widget, the 2x1 tile and the window. Ends a round that is due, asks the server at most once a minute, plays the alarm. |
+| `hooks/use-pomodoro-timer.ts` | The timer, settings and seconds left, for the widget, the 2x1 tile and the window. Ends a round that is due, plays the alarm. |
 | `utils/pomodoro-actions.ts` | Play, pause, reset, sync and finish: each changes the stored timer and tells the server. |
 | `utils/next-prayer.ts`, `utils/pomodoro-time.ts`, `utils/normalize-tools-tab.ts` | Tested helpers. `stepDuration` moves a stepper by whole steps and snaps an odd stored value onto them. |
 
@@ -30,10 +30,13 @@ Pomodoro, prayer times and a currency converter. 2x3 with tabs in the header; 2x
 
 ## The timer
 
-The server owns the timer of a signed in person (`/pomodoro/timer`). It records a round when its time is over, whether or not anything is open. What runs here is a copy of it, one record in storage (`pomodoro_timer`) that every tab, the window and the background read and write. Nothing keeps its own countdown.
+The server owns the work rounds of a signed in person (`/pomodoro/timer`). It records a round when its time is over, whether or not anything is open. What runs here is a copy of it, one record in storage (`pomodoro_timer`) that every tab, the window and the background read and write. Nothing keeps its own countdown.
 
 - **`isSynced`** says the server knows this round. A round that starts without the server runs only here and shows «حساب نمیشه». Guests always run here, without that text.
 - **The end is a time, never a count of ticks.** `adoptServerTimer` works it out from `serverTime`, so a wrong clock on this computer does not matter.
+- **The server confirms the end.** Another browser may have paused or reset the round, so `settlePomodoroEnd` asks before anything is announced, and takes over what the server says when it did not finish this `runId`. Without an answer in 2.5 seconds the round ends here. Before this, a second browser announced a paused round as done and its break replaced it.
+- **Ask the server as little as possible** (owner, 2026-12-24). A whole round is two requests: the start and the check at the end. Pause, resume and reset are one each. Pomodoro is the default tab of a default widget, so anything asked on every new tab is asked by everyone. `shouldAskServer` decides: never for someone without a stored timer, at most every 5 minutes with an active one and every 30 minutes with an idle one, and once after a sign in. There is no polling. A pause in another browser therefore shows up late, but never does harm: the end is confirmed first and the server never replaces paused work.
+- **Breaks stay here.** They never count, so the server does not hear of them, and another browser does not show them.
 - **One place ends a round.** `finishDuePomodoro` runs under a browser wide lock, so one tab notifies and starts the break however many are open. The background waits 3 seconds more, and does it when no page did. It needs the optional `alarms` permission, which `ask-to-ring.ts` requests on start; without it the round still counts, only the notification with every page closed is missing.
 - After work the break starts by itself when a page is open. With nothing open, or when the end was missed by more than a minute (the computer slept), it waits for a start.
 - **Read storage, not the screen, before you act.** `playPomodoro` reads the length and the mode from storage. It took them from the component before, and a click in the first moment started 25 minutes whatever the setting was.

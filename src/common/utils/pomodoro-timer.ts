@@ -9,6 +9,8 @@ type Lengths = Pick<PomodoroSettings, 'workTime' | 'shortBreakTime'>
 const MINUTE_MS = 60_000
 const MISSED_END_MS = 60_000
 const BACKGROUND_GRACE_MS = 3000
+const ASK_ACTIVE_EVERY_MS = 5 * MINUTE_MS
+const ASK_IDLE_EVERY_MS = 30 * MINUTE_MS
 
 const LENGTHS: Record<TimerMode, { initial: number; max: number }> = {
 	work: { initial: 25, max: 90 },
@@ -35,6 +37,7 @@ export function idleTimer(
 		minutes: 0,
 		endsAt: null,
 		remainingMs: null,
+		runId: null,
 		isSynced: false,
 		isDayFull: kept.isDayFull ?? false,
 		isBanned: kept.isBanned ?? false,
@@ -117,6 +120,16 @@ export function isUncounted(timer: PomodoroTimer | null, isSignedIn: boolean): b
 		return false
 	}
 	return !timer.isSynced || timer.isDayFull
+}
+
+export function shouldAskServer(
+	timer: PomodoroTimer | null,
+	askedAt: number,
+	now: number
+): boolean {
+	if (!timer) return false
+	const every = timer.status === 'idle' ? ASK_IDLE_EVERY_MS : ASK_ACTIVE_EVERY_MS
+	return Math.abs(now - askedAt) >= every
 }
 
 export function alarmTimeOf(timer: PomodoroTimer | null): number | null {
