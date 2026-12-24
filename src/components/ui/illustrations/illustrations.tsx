@@ -51,16 +51,6 @@ function Blob({ as, tone = 'brand', round = 3, ring = false, ...geometry }: Blob
 	)
 }
 
-function Spark({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
-	return (
-		<path
-			className="fill-brand-muted"
-			transform={`translate(${x} ${y}) scale(${scale})`}
-			d="M0-5 1.8-1.8 5 0 1.8 1.8 0 5-1.8 1.8-5 0-1.8-1.8z"
-		/>
-	)
-}
-
 function Shine({ cx, cy, rx = 2, ry = 5, rotate = 0 }: Record<string, number>) {
 	return (
 		<ellipse
@@ -92,7 +82,6 @@ function Badge({ cx, cy, children }: { cx: number; cy: number; children: ReactEl
 
 const newspaper = (
 	<>
-		<Spark x={53} y={9} />
 		<Blob as="rect" x="12" y="12" width="40" height="40" rx="7" />
 		<rect className="fill-on-brand" x="17" y="17" width="30" height="30" rx="3.5" />
 		<rect className="fill-brand" x="21" y="21" width="22" height="5" rx="2.5" />
@@ -134,8 +123,6 @@ const newspaper = (
 const arts = {
 	tasks: (
 		<>
-			<Spark x={54} y={14} />
-			<Spark x={9} y={50} scale={0.7} />
 			<Blob as="rect" x="14" y="10" width="36" height="44" rx="8" round={4} />
 			<rect className="fill-on-brand" x="19" y="17" width="26" height="33" rx="4" />
 			<Blob
@@ -202,7 +189,6 @@ const arts = {
 	),
 	habits: (
 		<>
-			<Spark x={53} y={20} />
 			<path
 				className="stroke-brand-hover"
 				d="M32 40V26"
@@ -223,7 +209,6 @@ const arts = {
 	),
 	notes: (
 		<>
-			<Spark x={53} y={12} />
 			<Blob
 				as="path"
 				d="M15 14a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v25L35 52H21a6 6 0 0 1-6-6Z"
@@ -286,7 +271,6 @@ const arts = {
 	),
 	account: (
 		<>
-			<Spark x={53} y={9} />
 			<Blob as="circle" cx="28" cy="20" r="10" />
 			<Blob
 				as="path"
@@ -307,8 +291,6 @@ const arts = {
 	),
 	lock: (
 		<>
-			<Spark x={54} y={10} />
-			<Spark x={9} y={22} scale={0.7} />
 			<path
 				className="stroke-brand-hover"
 				d="M21 28V21a11 11 0 0 1 22 0v7"
@@ -352,7 +334,6 @@ const arts = {
 	),
 	photo: (
 		<>
-			<Spark x={54} y={9} />
 			<Blob as="rect" x="8" y="14" width="44" height="38" rx="8" round={4} />
 			<rect className="fill-on-brand" x="13" y="19" width="34" height="28" rx="4" />
 			<circle className="fill-brand-muted" cx="38" cy="27" r="4.6" />
@@ -396,7 +377,6 @@ const arts = {
 	),
 	target: (
 		<>
-			<Spark x={10} y={12} />
 			<path
 				className="stroke-brand-muted"
 				d="M23 49 17 58M41 49 47 58"
@@ -422,7 +402,6 @@ const arts = {
 	),
 	calendar: (
 		<>
-			<Spark x={9} y={16} />
 			<Blob as="rect" x="13" y="12" width="38" height="42" rx="8" round={4} />
 			<rect
 				className="fill-brand-hover"
@@ -453,8 +432,6 @@ const arts = {
 	),
 	coin: (
 		<>
-			<Spark x={54} y={10} />
-			<Spark x={55} y={42} scale={0.7} />
 			<Blob as="circle" cx="35" cy="28" r="17" round={3} />
 			<circle
 				className="stroke-on-brand"
@@ -540,8 +517,6 @@ const arts = {
 	outlineNewspaper: newspaper,
 	users: (
 		<>
-			<Spark x={53} y={11} />
-			<Spark x={10} y={16} scale={0.7} />
 			<Blob as="circle" tone="soft" cx="17" cy="27" r="6.5" round={2} />
 			<Blob
 				as="path"
@@ -567,7 +542,6 @@ const arts = {
 	),
 	consent: (
 		<>
-			<Spark x={54} y={9} />
 			<Blob
 				as="path"
 				d="M30 7 48 13v14c0 11-7 20-18 25C19 47 12 38 12 27V13Z"
@@ -588,7 +562,6 @@ const arts = {
 	),
 	unavailable: (
 		<>
-			<Spark x={54} y={9} />
 			<Blob as="rect" x="8" y="14" width="44" height="38" rx="8" round={4} />
 			<rect className="fill-on-brand" x="13" y="19" width="34" height="28" rx="4" />
 			<rect
@@ -620,7 +593,6 @@ const arts = {
 	),
 	folder: (
 		<>
-			<Spark x={54} y={10} />
 			<Blob
 				as="path"
 				tone="deep"
@@ -654,7 +626,6 @@ const arts = {
 	),
 	search: (
 		<>
-			<Spark x={10} y={9} />
 			<Blob as="rect" x="12" y="12" width="32" height="40" rx="7" round={4} />
 			<rect className="fill-on-brand" x="17" y="17" width="22" height="30" rx="3" />
 			<rect
