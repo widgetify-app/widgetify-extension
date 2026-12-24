@@ -1149,3 +1149,14 @@ describe('tooltips', () => {
 		expect(titled).toEqual([])
 	})
 })
+
+describe('pictures', () => {
+	it('draw no star or sparkle', () => {
+		const starPath = /[Mm]\s*0\s*-5\s+1\.8|<Spark\b|<Star\b/
+		const drawn = [...walk('src', '.tsx'), ...walk('src', '.svg')].filter((path) =>
+			starPath.test(readFileSync(path, 'utf8'))
+		)
+
+		expect(drawn).toEqual([])
+	})
+})

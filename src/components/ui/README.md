@@ -35,7 +35,7 @@ Look here before writing any UI. If a component other areas would reuse is missi
 - **A decorative icon** takes `aria-hidden`. `Spinner` announces itself as a status, so pass `aria-hidden` when the text beside it already says "loading".
 - **Focus** uses `focus-visible:focus-ring`.
 - **Loading** is `Spinner` only. `animate-spin` appears nowhere else.
-- **Illustrations are cute.** A coloured picture is always in the soft style of `src/assets/images/push/bell.svg`: chubby rounded shapes, gloss, a highlight and a ground shadow. Build new ones in `illustrations/illustrations.tsx` with `Blob`, `Shine` and `Spark`.
+- **Illustrations are cute.** A coloured picture is always in the soft style of `src/assets/images/push/bell.svg`: chubby rounded shapes, gloss, a highlight and a ground shadow. Build new ones in `illustrations/illustrations.tsx` with `Blob` and `Shine`. Never draw a star or a sparkle.
 - **No app knowledge.** A primitive never imports `@/services` and never reads a feature type.
 - Tests: `architecture.test.ts` ("name each components/ui folder after its entry file") and `design-system.test.ts` ("spins only through Spinner or Icon spin").
 

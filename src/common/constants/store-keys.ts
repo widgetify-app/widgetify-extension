@@ -7,6 +7,7 @@ import type { ExtensionConfigResponse } from '@/services/config-data/config-data
 import type { FetchedCurrency } from '@/services/currency/get-currency-by-code.hook'
 import type { RecommendedSite, TrendItem } from '@/services/trends/get-trends.hook'
 import type { UserProfile } from '@/services/user/user-service.hook'
+import type { PomodoroSettings, PomodoroTimer } from '../types/pomodoro.interface'
 import type { StoredWallpaper, Wallpaper } from '../types/wallpaper.interface'
 
 export interface StorageKV {
@@ -14,6 +15,9 @@ export interface StorageKV {
 	currencyColorMode: 'normal' | 'reverse'
 	clockSync: { offset: number; syncedAt: number }
 	hasShownPwaModal: boolean
+	pomodoro_settings: PomodoroSettings | null
+	pomodoro_timer: PomodoroTimer | null
+	pomodoro_checked_at: number
 	currentWeather: FetchedWeather
 	wallpaper: StoredWallpaper
 	customWallpaper: Wallpaper

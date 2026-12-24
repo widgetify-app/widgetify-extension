@@ -309,7 +309,11 @@ Source: `src/services/pomodoro`, `src/services/mood-log`
 
 | Endpoint | Token | Request | Reply |
 |---|---|---|---|
-| `POST /pomodoro/session` | yes | `{ duration*, mode*, startTime*, endTime*, status* }`. `mode` is `WORK`, `SHORT_BREAK` or `LONG_BREAK`, `status` is always `COMPLETED`, the times are ISO dates | |
+| `GET /pomodoro/timer` | yes | | `{ state, mode, plannedMinutes, endsAt, remainingMs, serverTime, countedToday, dailyCapMinutes, banned }`. `state` is `IDLE`, `RUNNING`, `PAUSED` or `FINISHED`; the end is measured from `serverTime`, never from this computer's clock |
+| `POST /pomodoro/timer/start` | yes | `{ mode*, minutes* }`. `mode` is `WORK` (up to 90) or `SHORT_BREAK` (up to 30). Answers the running timer when there is one; 403 when the person is banned | the timer |
+| `POST /pomodoro/timer/pause` | yes | | the timer |
+| `POST /pomodoro/timer/resume` | yes | | the timer |
+| `POST /pomodoro/timer/reset` | yes | | the timer |
 | `GET /pomodoro/tops` | yes | `type`: `DAILY`, `WEEKLY`, `MONTHLY` or `ALL_TIME` | `{ tops: [{ id, name, avatar, username, duration, rank, friendshipStatus, isSelf? }] }` |
 | `PUT /users/@me/moods` | yes | `{ mood*, date* }`. `mood` is `sad`, `normal`, `happy` or `excited`. `date` is `YYYY-MM-DD`, not in the future and at most 7 days back | |
 | `GET /users/@me/moods` | yes | `start`, `end`: `YYYY-MM-DD` | `{ moods: [{ mood, date }] }`. The app also accepts a bare list, or the same inside `data` |
@@ -373,7 +377,6 @@ The app wins, so this file follows it. The backend team can use this list to cor
 | `GET /weather/current` | sends only `addForecast` | requires `useAI` and `addForecast`, and lists `lat`, `lon`, `count` |
 | `GET /users/@me/moods/stats` | sends no query | declares `year` and `month` |
 | `GET /user-widgets`, `POST /user-widgets/sync` | send `workspace` | also declare `ui` |
-| `POST /pomodoro/session` | sends `status` and a fixed list of `mode` values | `mode` is a plain string and there is no `status` |
 | `PATCH /users/@me` | also sends `birthdate` and `occupationId`, and `interestIds[]` is optional | lists neither, and `interestIds` is required |
 | `POST /auth/otp`, `POST /auth/otp/verify` | send `email` or `phone` | both are required |
 | `POST /users/@me/complete-wizard` | `referralCode` is optional | `referralCode` is required |

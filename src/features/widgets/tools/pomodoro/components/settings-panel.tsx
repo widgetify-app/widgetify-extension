@@ -1,5 +1,5 @@
 import { Modal } from '@/components/ui'
-import type { PomodoroSettings } from '../types'
+import type { PomodoroSettings } from '@/common/types/pomodoro.interface'
 import { PomodoroSettingsForm } from './settings-form'
 import { t } from '@/common/i18n'
 

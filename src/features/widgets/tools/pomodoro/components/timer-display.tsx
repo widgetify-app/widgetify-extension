@@ -1,7 +1,7 @@
 import { t } from '@/common/i18n'
 import type React from 'react'
 import { cn } from '@/common/utils/cn'
-import type { TimerMode } from '../types'
+import type { TimerMode } from '@/common/types/pomodoro.interface'
 import { formatTimer } from '../../utils/pomodoro-time'
 
 const RADIUS = 46

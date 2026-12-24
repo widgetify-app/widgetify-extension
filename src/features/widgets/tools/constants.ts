@@ -19,3 +19,5 @@ export const TOOLS_TAB_TITLES: Record<ToolsTabType, string> = {
 	'religious-time': t('widgets.tools.tab.religious'),
 	'currency-converter': t('widgets.tools.tab.currencyTitle'),
 }
+
+export const ALARM_SOUND_URL = 'https://cdn.widgetapp.ir/effects/alarm_1.mp3'

@@ -23,7 +23,9 @@ What follows from that:
 
 ## Permissions
 
-Ask only for a permission the code calls, or the Chrome Web Store rejects the release ("Use of Permissions"). It rejected 2.0.5 for an unused `tabs`. Creating and grouping tabs need no permission; `tabs` only unlocks reading a tab's `url`, `title` and `favIconUrl`, which nothing here does. Grouping needs `tabGroups`. `bookmarks` is used by the bookmark import and the search bookmark list, both behind the switch in Privacy settings, so tell the reviewer where to find them.
+**Never change `permissions` or `host_permissions`.** A new required permission disables the extension for every user on update. Anything new goes in `optional_permissions`, is requested from a click, and the feature works without it. `browser-baseline.test.ts` pins both lists.
+
+Ask only for a permission the code calls, or the Chrome Web Store rejects the release ("Use of Permissions"). It rejected 2.0.5 for an unused `tabs`. Creating and grouping tabs need no permission; `tabs` only unlocks reading a tab's `url`, `title` and `favIconUrl`, which nothing here does. Grouping needs `tabGroups`. `alarms` (optional, Chrome only) wakes the background when a pomodoro round ends with no page open; the start button asks for it, and Chrome grants it without a prompt. `browser.alarms` does not exist before that, so `background/pomodoro.ts` checks for it and listens to `permissions.onAdded`. `bookmarks` is used by the bookmark import and the search bookmark list, both behind the switch in Privacy settings, so tell the reviewer where to find them.
 
 A test can show that a newer API is absent. It cannot show that the build runs on those browsers. Open the build once in Chrome 109 and Firefox 115 (a Windows 7 machine or a VM) before a release.
 
@@ -62,7 +64,7 @@ To show a refactor changed nothing, record the size and hash of `.output/chrome-
 
 ## background
 
-`entrypoints/background.ts` starts the background worker from `background/`. `events.ts` wires the install and toolbar click listeners, `cache.ts` registers the Workbox routes (`cache-config.ts` lists the paths for each strategy; a request sent with `cache: 'reload'`, an explicit refresh, takes a network first route registered before the others; ordinary API requests from `src/services/api.ts` use `cache: 'no-cache'` and stay on their strategy), `wallpaper-cache.ts` keeps the active wallpaper cached, `catalog-media-cache.ts` keeps the explorer's catalog images within a budget, `cache-names.ts` names the caches and `utils.ts` prunes them. It imports from `src/common` and never from React or `@/components`.
+`entrypoints/background.ts` starts the background worker from `background/`. `events.ts` wires the install and toolbar click listeners, `cache.ts` registers the Workbox routes (`cache-config.ts` lists the paths for each strategy; a request sent with `cache: 'reload'`, an explicit refresh, takes a network first route registered before the others; ordinary API requests from `src/services/api.ts` use `cache: 'no-cache'` and stay on their strategy), `wallpaper-cache.ts` keeps the active wallpaper cached, `catalog-media-cache.ts` keeps the explorer's catalog images within a budget, `pomodoro.ts` ends a pomodoro round and notifies when no page did (Chrome only, see `src/features/widgets/tools/README.md`), `cache-names.ts` names the caches and `utils.ts` prunes them. It imports from `src/common` and never from React or `@/components`.
 
 ### Caches stay small
 

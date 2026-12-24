@@ -20,6 +20,8 @@ import { usePushActions } from './hooks/use-push-actions'
 import { usePushState } from './hooks/use-push-state'
 import { coldTap } from './utils/cold-tap'
 
+export { useAskForNotifications } from './hooks/use-ask-for-notifications'
+
 const REGISTER_EVERY_MS = 3 * 24 * 60 * 60 * 1000
 const ASK_AFTER_SIGN_IN_MS = 45_000
 
@@ -61,8 +63,9 @@ export function PushHost() {
 	const settled = useSignInPause(signIns, ASK_AFTER_SIGN_IN_MS)
 
 	useEffect(() => {
+		if (!settled) return
 		getFromStorage('pushAskedAt').then((saved) => setAskedAt(saved ?? null))
-	}, [])
+	}, [settled])
 
 	useEffect(() => {
 		if (!signedIn) return
