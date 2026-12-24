@@ -2,7 +2,7 @@
 
 Wico, the Widgetify mascot, stands on the top edge of the bottom bar, always awake and moving. A press switches between two winter animations, and hovering makes it say today's pinned event.
 
-**Status:** the look, the cell size and the settings copy are approved. The owner then asked for two winter animations and the pinned event over its head; both are built (`src/features/navbar/components/wico.tsx`, `wico-note.tsx`), wait for the owner's check, and are not committed yet.
+**Status:** the look, the cell size and the settings copy are approved. The owner then asked for two winter animations and the pinned event over its head; both are built (`src/features/navbar/components/wico.tsx`, `wico-note.tsx`). The owner approved the merge on 2026-12-24.
 
 ## Board
 
@@ -12,7 +12,7 @@ Wico, the Widgetify mascot, stands on the top edge of the bottom bar, always awa
 | `assets/snowballs.png`, `assets/ski.png` | The live sprite sheets, one row of square frames each |
 | `assets/hello.png`, `assets/dance.png` | The two earlier animations, kept for after the winter. The extension does not ship them |
 | `assets/note-one.png`, `assets/note-two.png` | The note as the extension draws it, for a day with one and with two pinned events |
-| `art/draw-wico.ts` | The script that draws the sheets. `bun design/wico-mascot/art/draw-wico.ts` writes them here, and the live ones also in `src/assets/images/wico/` |
+| `art/draw-wico.ts` | The script that draws the sheets. `bun design/wico-mascot/art/draw-wico.ts` writes them here as PNG. The extension ships the two live ones as lossless WebP: `cwebp -lossless -exact -z 9 ski.png -o ski.webp`, into `src/assets/images/wico/` |
 
 The board is plain HTML and every bar on it is live: click a Wico, or hover it.
 
@@ -40,14 +40,18 @@ The frame counts and times are in `src/features/navbar/utils/wico-animations.ts`
 - It lists today's events with `isPinned` from `GET /date/events`, in the user's time zone: Persian calendar first, then Hijri, then Gregorian, one under the other. On a day with none, nothing shows.
 - It shows on hover and on keyboard focus, and a press does not close it.
 - `src/features/navbar/utils/draw-wico-note.ts` draws it on a canvas: the text in the user's own font with its soft edges cut to whole pixels, the box in 2 px steps. A screen reader gets the same text as the button's description.
-- It is centred over the head, up to 240 px wide. In a narrow window it moves in from the edge, and beside a card it stays off the card and wraps to the room that is left.
+- It is centred over the head, up to 240 px wide; a longer word is cut. In a narrow window it moves in from the edge, and beside a card it stays off the card and wraps to the room that is left.
 
 ## Notes
 
 - A frame is 44 by 44 cells, 66 by 66 px on the bar. The button is only the body, 42 by 54 px; the snow around it does not take clicks.
 - A moustache or a hat for a special day has to follow the head and the ski jump, so draw it in the script per frame.
 - The colours of Wico and the note are the picture's own (content), not tokens, so they stay the same in every theme.
-- Frames change on a timer, and nothing is drawn in between. The timer stops while the bar is closed or the tab is hidden. In optimal mode Wico stands still; a press still swaps the picture and the note still shows.
+- Frames change on a timer, and nothing is drawn in between. The timer stops while the bar is closed, the tab is hidden or Wico is ducked. The strip has its own layer (`will-change-transform`): without it every frame redrew the page behind it. Measured in Chromium 148 on 2026-12-24, that halved what Wico adds to the browser's CPU (35 to 17 ms per second); a CSS or canvas animation was heavier. In optimal mode Wico stands still; a press still swaps the picture and the note still shows.
+
+## When it is in the way
+
+On a laptop Wico stands over the widget at the bottom and took its clicks. So it ducks behind the bar while the pointer is in a widget that reaches its place, and comes back when the pointer leaves or the page is scrolled past it. Coming from the bar, it stays and can be played with. It does not duck while it has keyboard focus.
 
 ## Overlaps to check
 

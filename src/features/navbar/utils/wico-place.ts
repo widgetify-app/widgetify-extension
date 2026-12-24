@@ -51,3 +51,25 @@ export function notePlace(
 
 	return { right, tailFromRight: headCenter - right }
 }
+
+interface WicoSpot {
+	viewportWidth: number
+	viewportHeight: number
+	right: number
+	bottom: number
+}
+
+export function coversWico(
+	widget: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>,
+	spot: WicoSpot
+): boolean {
+	const end = spot.viewportWidth - spot.right
+	const floor = spot.viewportHeight - spot.bottom
+
+	return (
+		widget.left < end &&
+		widget.right > end - WICO_WIDTH &&
+		widget.top < floor &&
+		widget.bottom > floor - WICO_HEIGHT
+	)
+}

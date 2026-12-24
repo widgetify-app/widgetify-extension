@@ -36,7 +36,6 @@ const COLOR = {
 	jacket: '#536dfe',
 	jacketShade: '#3f55d8',
 	navy: '#2b3158',
-	spark: '#ffc93c',
 	note: '#7f93ff',
 	scarf: '#ff6b7a',
 	scarfShade: '#d9465b',
@@ -505,16 +504,12 @@ function skiFrame(index: number): Layer {
 	)
 }
 
-function plain(body: Body, extra?: 'note-left' | 'note-right' | 'sparks'): Layer {
+function plain(body: Body, extra?: 'note-left' | 'note-right'): Layer {
 	const marks = createLayer(ORIGIN, ORIGIN)
 	const note = [' ##', ' # ', ' # ', '## ']
 
 	if (extra === 'note-right') marks.stamp(25, 0, note, COLOR.note)
 	if (extra === 'note-left') marks.stamp(0, 0, note, COLOR.note)
-	if (extra === 'sparks') {
-		marks.stamp(0, 5, [' # ', '###', ' # '], COLOR.spark)
-		marks.stamp(25, 3, [' # ', '###', ' # '], COLOR.spark)
-	}
 
 	return merge(drawBody(body), marks)
 }
@@ -553,7 +548,7 @@ const REST_OF_THE_YEAR = {
 			'note-left'
 		),
 		plain({ ...joy, leftArm: LEFT.down, rightArm: down, head: [0, 2] }),
-		plain({ ...joy, leftArm: LEFT.up, rightArm: up, lift: 3 }, 'sparks'),
+		plain({ ...joy, leftArm: LEFT.up, rightArm: up, lift: 3 }),
 	],
 }
 
@@ -617,4 +612,3 @@ const write = (folder: string, sheets: Record<string, Layer[]>) => {
 }
 
 write('../assets', { ...WINTER, ...REST_OF_THE_YEAR })
-write('../../../src/assets/images/wico', WINTER)

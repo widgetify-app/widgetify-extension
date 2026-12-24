@@ -26,6 +26,13 @@ describe('pinnedTitles', () => {
 		expect(pinnedTitles(events, date)).toEqual(['shamsi', 'gregorian'])
 	})
 
+	it('leaves out a pinned event without a title', () => {
+		const date = jalaliMoment.from('1405/12/05', 'fa', 'YYYY/MM/DD')
+		const blank = { ...events, shamsiEvents: [event('  ', 12, 5, true)] }
+
+		expect(pinnedTitles(blank, date)).toEqual(['gregorian'])
+	})
+
 	it('is empty on a day with nothing pinned', () => {
 		const date = jalaliMoment.from('1405/12/20', 'fa', 'YYYY/MM/DD')
 

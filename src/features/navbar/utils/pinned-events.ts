@@ -14,4 +14,5 @@ export function pinnedTitles(events: FetchedAllEvents, date: WidgetifyDate): str
 	]
 		.filter((event) => event.isPinned)
 		.map((event) => event.title.trim())
+		.filter(Boolean)
 }

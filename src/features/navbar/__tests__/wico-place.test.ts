@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'bun:test'
-import { noteMaxWidth, notePlace, WICO_ART_SPILL, wicoRight } from '../utils/wico-place'
+import {
+	coversWico,
+	noteMaxWidth,
+	notePlace,
+	WICO_ART_SPILL,
+	wicoRight,
+} from '../utils/wico-place'
 
 const wide = { viewportWidth: 1400, barStartX: 1224, logoCenterX: 1200 }
 const narrow = { viewportWidth: 500, barStartX: 492, logoCenterX: 470 }
@@ -25,6 +31,25 @@ describe('wicoRight', () => {
 		const tiny = { viewportWidth: 400, barStartX: 392, logoCenterX: 370 }
 
 		expect(wicoRight({ ...tiny, card: widestCard })).toBeNull()
+	})
+})
+
+describe('coversWico', () => {
+	const spot = { viewportWidth: 1366, viewportHeight: 650, right: 219, bottom: 63 }
+
+	it('is true for a widget that reaches the place where Wico stands', () => {
+		expect(coversWico({ left: 951, right: 1207, top: 316, bottom: 620 }, spot)).toBe(
+			true
+		)
+	})
+
+	it('is false for a widget above it or beside it', () => {
+		expect(coversWico({ left: 951, right: 1207, top: 58, bottom: 362 }, spot)).toBe(
+			false
+		)
+		expect(coversWico({ left: 687, right: 943, top: 316, bottom: 620 }, spot)).toBe(
+			false
+		)
 	})
 })
 

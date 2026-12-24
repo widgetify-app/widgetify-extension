@@ -12,8 +12,9 @@ describe('wrapWords', () => {
 		expect(wrap('one two three', 7)).toEqual(['one two', 'three'])
 	})
 
-	it('gives a word that is too long a line of its own', () => {
-		expect(wrap('a verylongword b', 5)).toEqual(['a', 'verylongword', 'b'])
+	it('cuts a word that is too long, so no line is wider than the note', () => {
+		expect(wrap('a verylongword b', 5)).toEqual(['a', 'veryl', 'ongwo', 'rd b'])
+		expect(wrap('abc', 0)).toEqual(['a', 'b', 'c'])
 	})
 
 	it('has no line for an empty title', () => {
