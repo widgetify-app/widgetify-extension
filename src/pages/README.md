@@ -10,7 +10,7 @@ The screens the new tab can show, and the shell that switches between them.
 | `home/home.page.tsx` | The widget canvas, the welcome flow and the product tour |
 | `explorer/explorer.page.tsx` | The explorer |
 | `mini-apps/mini-apps.page.tsx` | Mini apps |
-| `hooks/use-wallpaper-apply.ts` | The shell's own hook: puts the wallpaper on the page |
+| `hooks/use-wallpaper-apply.ts` | The shell's own hook: puts the wallpaper on the page. A CDN video is asked with CORS (`utils/video-cross-origin.ts`): the worker caches a CORS copy, and Chrome stops a video whose parts mix that copy with a plain network answer |
 | `hooks/use-block-browser-context-menu.ts` | The shell's own hook: turns off the browser's right-click menu on the whole page |
 | `utils/block-browser-context-menu.ts` | The listener behind that hook |
 

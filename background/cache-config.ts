@@ -15,3 +15,10 @@ export const CDN_NO_CACHE_PREFIXES = ['/wallpapers/', '/avatars/']
 export function asksForFreshCopy(request: Pick<Request, 'cache'>): boolean {
 	return request.cache === 'reload'
 }
+
+const WALLPAPER_ORIGIN = 'https://cdn.widgetapp.ir'
+
+export function isWallpaperRequest(url: URL, activeUrls: ReadonlySet<string>): boolean {
+	if (activeUrls.has(url.href)) return true
+	return url.origin === WALLPAPER_ORIGIN && url.pathname.includes('/wallpapers/')
+}

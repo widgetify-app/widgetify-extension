@@ -8,6 +8,7 @@ import { catalogMediaPlugin } from './catalog-media-cache'
 import {
 	asksForFreshCopy,
 	CDN_NO_CACHE_PREFIXES,
+	isWallpaperRequest,
 	NETWORK_FIRST_API_PATHS,
 	NEVER_CACHE_API_PATHS,
 	SWR_API_PATHS,
@@ -93,11 +94,11 @@ export function setupCaching() {
 		)
 
 		registerRoute(
-			({ url }) => activeWallpaperUrls.has(url.href),
+			({ url }) => isWallpaperRequest(url, activeWallpaperUrls),
 			new CacheFirst({
 				cacheName: CacheNames.wallpaper,
 				plugins: [
-					new CacheableResponsePlugin({ statuses: [200] }),
+					{ cacheWillUpdate: async () => null },
 					// Video wallpapers issue Range requests; serve proper 206 slices
 					// from the cached full 200 instead of relying on browser leniency.
 					new RangeRequestsPlugin(),
