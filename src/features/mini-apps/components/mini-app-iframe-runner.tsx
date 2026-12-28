@@ -1,6 +1,8 @@
+import { useEffect, useRef } from 'react'
 import { t } from '@/common/i18n'
 import { useAppearanceSetting } from '@/context/appearance.context'
 import { useTheme } from '@/context/theme.context'
+import { buildMiniAppUrl } from '../utils/mini-app-url'
 
 interface Prop {
 	launchUrl: string
@@ -9,6 +11,7 @@ interface Prop {
 	isAppReady: boolean
 	allowPermission: string[]
 	sandboxPermission: string[]
+	onInvalidUrl?: () => void
 }
 export function MiniAppIframe({
 	appName,
@@ -17,15 +20,19 @@ export function MiniAppIframe({
 	isAppReady,
 	allowPermission,
 	sandboxPermission,
+	onInvalidUrl,
 }: Prop) {
 	const { fontFamily } = useAppearanceSetting()
 	const { theme } = useTheme()
-	const urlObj = new URL(launchUrl || '')
-	urlObj.searchParams.set('theme', encodeURIComponent(theme))
-	urlObj.searchParams.set('font', encodeURIComponent(fontFamily))
-	urlObj.searchParams.set('referrer', 'EXTENSION')
-	urlObj.searchParams.set('client', 'EXTENSION')
-	const url = urlObj.toString()
+	const url = buildMiniAppUrl({ launchUrl, theme, fontFamily })
+	const onInvalidUrlRef = useRef(onInvalidUrl)
+	onInvalidUrlRef.current = onInvalidUrl
+
+	useEffect(() => {
+		if (!url) onInvalidUrlRef.current?.()
+	}, [url])
+
+	if (!url) return null
 
 	return (
 		<iframe

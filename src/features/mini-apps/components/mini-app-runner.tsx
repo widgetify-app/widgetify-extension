@@ -132,6 +132,14 @@ export function MiniAppRunner({
 		onClickToExist?.()
 	}
 
+	const handleInvalidUrl = () => {
+		clearTimer()
+		setIsAppReady(false)
+		setLaunchData(null)
+		setHasError(true)
+		Analytics.error('launch_failed', 'mini_app_launch')
+	}
+
 	const isLoading = isLoadingApp || isLaunching
 	const isConnecting = !isLoading && !!launchData && !isAppReady && !hasError
 
@@ -210,6 +218,7 @@ export function MiniAppRunner({
 							isAppReady={isAppReady}
 							allowPermission={app.allowPermission}
 							sandboxPermission={app.sandboxPermission}
+							onInvalidUrl={handleInvalidUrl}
 						/>
 					)}
 			</div>
