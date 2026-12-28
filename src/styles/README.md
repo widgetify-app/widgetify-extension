@@ -173,7 +173,7 @@ children draw the background, and `bg-glass-modal` is the modal's heavier one.
 
 A theme opts in with four variables: `--glass-bg` and `--glass-filter`, and
 `--glass-modal-bg` and `--glass-modal-filter`. Leave out any of them and that
-part falls back to the plain token. Optional `--glass-sheen` and `--glass-edge` (and `--glass-edge-stroke`, the same edge as a stroke colour for the bubble tails) add icy's gradient and rim, and `--color-raised` lifts a pill.
+part falls back to the plain token. Optional `--glass-sheen` and `--glass-edge` (and `--glass-edge-stroke`, the same edge as a stroke colour for the bubble tails) add icy's gradient and rim, and `--color-raised` lifts a pill. Do not animate `opacity` on a `bg-glass-*` element or an ancestor of one: an element with `opacity` below `1` creates a backdrop root, so `backdrop-filter` drops or snaps during the transition in `glass` and `icy`. Animate `transform` (`x`, `y`, `scale`) instead.
 
 ## Showing another theme inside the page
 
