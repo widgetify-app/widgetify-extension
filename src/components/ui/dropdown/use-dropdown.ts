@@ -38,6 +38,9 @@ export const useDropdown = () => {
 
 		const handleEscape = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
+				dropdownRef.current
+					?.querySelector<HTMLElement>('button:not(:disabled)')
+					?.focus()
 				close()
 			}
 		}

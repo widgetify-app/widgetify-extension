@@ -113,13 +113,16 @@ export function VoiceSearchPortal({
 							width="120px"
 							dropdownClassName="text-xs font-bold"
 							trigger={
-								<div className="flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-fill-2 rounded-xl transition-ui text-xs font-bold text-fg-muted">
+								<button
+									type="button"
+									className="flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-fill-2 rounded-xl transition-ui text-xs font-bold text-fg-muted focus-visible:focus-ring"
+								>
 									<Icon name="settings" size={14} aria-hidden="true" />
 									{
 										languages.find((l) => l.code === selectedLanguage)
 											?.name
 									}
-								</div>
+								</button>
 							}
 							options={languages.map((lang) => ({
 								id: lang.code,

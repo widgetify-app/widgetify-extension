@@ -204,7 +204,7 @@ export function Dropdown({
 					key={option.id}
 					onClick={() => handleOptionClick(option)}
 					disabled={option.disabled}
-					className="w-full px-3 py-2 text-sm text-left transition-colors hover:bg-brand-fill hover:text-brand disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-fg-muted focus:outline-none focus:bg-brand-fill focus:text-brand"
+					className="w-full px-3 py-2 text-sm text-start transition-ui hover:bg-brand-fill hover:text-brand disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-fg-muted focus-visible:focus-ring focus-visible:bg-brand-fill focus-visible:text-brand"
 				>
 					{option.label}
 				</button>
@@ -215,8 +215,23 @@ export function Dropdown({
 	return (
 		<div ref={dropdownRef} className={twMerge('relative inline-block', className)}>
 			<div
+				inert={disabled}
 				onClick={disabled ? undefined : toggle}
-				className={disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
+				onKeyDown={
+					disabled
+						? undefined
+						: (event) => {
+								if (event.key === 'ArrowDown' && !isOpen) {
+									event.preventDefault()
+									toggle()
+								}
+							}
+				}
+				className={
+					disabled
+						? 'cursor-not-allowed opacity-50 pointer-events-none'
+						: 'cursor-pointer'
+				}
 			>
 				{trigger}
 			</div>
