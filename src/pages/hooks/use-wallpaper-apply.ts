@@ -6,6 +6,7 @@ import { DEFAULT_WALLPAPER } from '@/common/constants/default-wallpaper'
 import { getRandomWallpaper } from '@/services/wallpapers/get-wallpaper-categories.hook'
 import { safeAwait } from '@/services/api'
 import { SwEventType } from '@/common/types/sw-events.interface'
+import { videoCrossOrigin } from '@/pages/utils/video-cross-origin'
 
 function pinWallpaperForOffline(wallpaper: StoredWallpaper) {
 	if (wallpaper.type !== 'IMAGE' && wallpaper.type !== 'VIDEO') return
@@ -86,6 +87,7 @@ function applyWallpaper(wallpaper: StoredWallpaper) {
 
 		const video = document.createElement('video')
 		video.id = 'background-video'
+		video.crossOrigin = videoCrossOrigin(wallpaper.src)
 		video.src = wallpaper.src
 		video.autoplay = true
 		video.loop = true
