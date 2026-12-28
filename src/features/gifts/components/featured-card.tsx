@@ -7,6 +7,7 @@ import type { FeaturedBrand } from '@/services/gifts/gifts.interface'
 import { useCloseCountdown } from '../hooks/use-close-countdown'
 import {
 	closeRingValue,
+	closeWaitSeconds,
 	type FeaturedGiftLine,
 	needsDarkText,
 } from '../utils/featured-rule'
@@ -18,6 +19,7 @@ interface FeaturedCardProps {
 	line: FeaturedGiftLine
 	coins: number
 	balance?: number
+	seenBefore: boolean
 	onClaim: () => void
 	onVisit: () => void
 	onClose: () => void
@@ -160,15 +162,23 @@ function GiftRow({
 
 	return (
 		<div className="flex items-center min-h-8 gap-2 px-1 pt-2.5 pb-0.5 border-t border-line">
-			{line === 'added' && (
+			{(line === 'added' || line === 'claimed') && (
 				<Icon
 					name="check"
-					size={14}
+					size={line === 'claimed' ? 16 : 14}
 					className="text-success"
 					aria-hidden="true"
 				/>
 			)}
-			<span aria-live="polite" className="flex-1 text-xs font-semibold text-fg">
+			<span
+				aria-live="polite"
+				className={cn(
+					'flex-1 text-xs',
+					line === 'claimed'
+						? 'font-medium text-fg-muted'
+						: 'font-semibold text-fg'
+				)}
+			>
 				{giftText(line, coins, balance)}
 			</span>
 			{claimable && (
@@ -194,12 +204,13 @@ export function FeaturedCard({
 	line,
 	coins,
 	balance,
+	seenBefore,
 	onClaim,
 	onVisit,
 	onClose,
 }: FeaturedCardProps) {
 	const color = brand.buttonColor
-	const left = useCloseCountdown()
+	const left = useCloseCountdown(closeWaitSeconds(seenBefore))
 	const [failed, setFailed] = useState(false)
 	const banner = pictureHeight > 0 && !failed ? brand.bannerUrl : null
 

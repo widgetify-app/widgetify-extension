@@ -180,8 +180,22 @@ function readFeatured(value: unknown): FeaturedItem[] {
 
 		if (!programId || !brand) return []
 
-		return [{ programId, brand, gift: readFeaturedGift(entry.gift) }]
+		const gift = readFeaturedGift(entry.gift)
+
+		return [{ programId, brand, gift, seenBefore: entry.seenBefore === true }]
 	})
+}
+
+export function markFeaturedSeen(raw: unknown, programId: string): unknown {
+	if (!isRecord(raw) || !Array.isArray(raw.featured)) return raw
+
+	const featured = raw.featured.map((entry) =>
+		isRecord(entry) && entry.programId === programId
+			? { ...entry, seenBefore: true }
+			: entry
+	)
+
+	return { ...raw, featured }
 }
 
 function countAvailable(items: GiftInboxItem[]): number {

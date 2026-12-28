@@ -64,6 +64,7 @@ export interface FeaturedItem {
 	programId: string
 	brand: FeaturedBrand
 	gift: FeaturedGift | null
+	seenBefore: boolean
 }
 
 export type FeaturedEventType = 'viewed' | 'clicked' | 'closed'

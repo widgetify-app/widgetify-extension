@@ -5,6 +5,7 @@ import { useAuth } from '@/context/auth.context'
 import { useModalOpen } from '@/hooks/use-modal-open'
 import { useSignInPause } from '@/hooks/use-sign-in-pause'
 import {
+	rememberFeaturedSeen,
 	sendFeaturedEvent,
 	useClaimGift,
 	useDropFeatured,
@@ -50,9 +51,11 @@ export function useFeaturedBubble(): FeaturedBubble | null {
 			Analytics.event('featured_card_shown')
 		}
 
-		const sent = sendFeaturedEvent(programId, 'viewed').catch(() => {
-			views.current.delete(programId)
-		})
+		const sent = sendFeaturedEvent(programId, 'viewed')
+			.then(() => rememberFeaturedSeen(programId))
+			.catch(() => {
+				views.current.delete(programId)
+			})
 
 		views.current.set(programId, sent)
 
@@ -99,7 +102,7 @@ export function useFeaturedBubble(): FeaturedBubble | null {
 	const close = () => {
 		Analytics.event('featured_card_closed')
 		setClosed(true)
-		view(programId)
+		Promise.resolve(views.current.get(programId))
 			.then(() => sendFeaturedEvent(programId, 'closed'))
 			.catch(() => undefined)
 			.finally(() => drop(programId))

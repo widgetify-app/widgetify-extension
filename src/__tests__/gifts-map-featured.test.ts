@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import {
 	applyClaimResults,
+	markFeaturedSeen,
 	normalizeInbox,
 	withoutFeatured,
 } from '@/services/gifts/gifts-map'
@@ -42,8 +43,29 @@ describe('featured in the inbox', () => {
 				programId: 'a',
 				brand: { ...brand, bannerType: 'IMAGE' },
 				gift: { coins: 50, state: 'AVAILABLE' },
+				seenBefore: false,
 			},
 		])
+	})
+
+	it('knows an ad this person has seen before', () => {
+		expect(read([ad('a', { seenBefore: true })])[0].seenBefore).toBe(true)
+		expect(read([ad('a', { seenBefore: 'yes' })])[0].seenBefore).toBe(false)
+	})
+
+	it('marks one ad as seen in the stored server answer', () => {
+		const raw = { items: [], featured: [ad('a'), ad('b')] }
+		const marked = markFeaturedSeen(raw, 'a') as typeof raw
+
+		expect(read(marked.featured).map((entry) => entry.seenBefore)).toEqual([
+			true,
+			false,
+		])
+	})
+
+	it('leaves an answer it cannot read as it is', () => {
+		expect(markFeaturedSeen(null, 'a')).toBeNull()
+		expect(markFeaturedSeen({ items: [] }, 'a')).toEqual({ items: [] })
 	})
 
 	it('keeps an ad without a gift, and treats a broken gift as none', () => {

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { CLOSE_WAIT_SECONDS, nextSecond } from '../utils/featured-rule'
+import { nextSecond } from '../utils/featured-rule'
 import { useTabVisible } from './use-tab-visible'
 
-export function useCloseCountdown(): number {
+export function useCloseCountdown(seconds: number): number {
 	const visible = useTabVisible()
-	const [left, setLeft] = useState(CLOSE_WAIT_SECONDS)
+	const [left, setLeft] = useState(seconds)
 
 	useEffect(() => {
 		if (!visible || left === 0) return

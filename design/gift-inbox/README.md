@@ -102,5 +102,6 @@ Page «تبلیغ + هدیه» of the canvas. The API design is in the widgetify
 | `A9-ButtonColor.dc.html` | The site button in the colour chosen for the ad |
 | `A10-SponsorStack.dc.html` | With an ad the cards never open together: a press on the peek brings the next one forward |
 | `A11-SponsorNoBanner.dc.html` | An ad without a banner: the close button sits beside the advertiser |
+| `A12-SponsorRepeat.dc.html` | The same ad seen again: gift already claimed, not claimed yet, ad out of coins (approved by the owner, 2026-12-28) |
 
 «کافه دم» and all sponsored copy on the boards are placeholders.
