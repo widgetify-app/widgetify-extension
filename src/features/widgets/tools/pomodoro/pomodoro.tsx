@@ -57,7 +57,12 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({ tabs }) => {
 
 	const handleStart = () => {
 		if (!settings.isWindowOff) openPomodoroWindow()
-		if (Notification.permission === 'default') setShowRequireNotificationModal(true)
+		if (
+			typeof Notification !== 'undefined' &&
+			Notification.permission === 'default'
+		) {
+			setShowRequireNotificationModal(true)
+		}
 
 		Analytics.event('pomodoro_start_timer', { mode, remaining_time: seconds })
 

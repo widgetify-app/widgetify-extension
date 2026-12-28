@@ -22,7 +22,7 @@ Pomodoro, prayer times and a currency converter. 2x3 with tabs in the header; 2x
 | `hooks/use-religious-times.ts` | Prayer times for the user's city, or Tehran. Shared by the tab and the 2x1 tile. |
 | `hooks/use-pomodoro-timer.ts` | The timer, settings and seconds left, for the widget, the 2x1 tile and the window. Ends a round that is due, plays the alarm. |
 | `utils/pomodoro-actions.ts` | Play, pause, reset, sync and finish: each changes the stored timer and tells the server. |
-| `utils/next-prayer.ts`, `utils/pomodoro-time.ts`, `utils/normalize-tools-tab.ts` | Tested helpers. `stepDuration` moves a stepper by whole steps and snaps an odd stored value onto them. |
+| `utils/next-prayer.ts`, `utils/pomodoro-time.ts`, `utils/pomodoro-alarm.ts`, `utils/normalize-tools-tab.ts` | Tested helpers (`__tests__/pomodoro-alarm.test.ts` covers alarm settings gating). `stepDuration` moves a stepper by whole steps and snaps an odd stored value onto them. |
 
 ## Storage
 

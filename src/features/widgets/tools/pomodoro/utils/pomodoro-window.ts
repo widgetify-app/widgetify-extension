@@ -19,50 +19,74 @@ export async function openPomodoroWindow() {
 		if (!lock) return
 
 		const channel = new BroadcastChannel(CHANNEL)
-		const isReady = await askFor(channel, ['ready'], ANSWER_MS, 'are-you-there')
+		try {
+			const isReady = await startAsk(channel, ['ready'], ANSWER_MS, 'are-you-there')
+				.promise
 
-		if (!isReady) {
-			const loaded = askFor(channel, ['ready'], LOAD_MS)
-			await browser.windows
-				.create({
-					url: browser.runtime.getURL('/pomodoro-window.html'),
-					type: 'popup',
-					state: 'minimized',
-					focused: false,
-				})
-				.catch(() => {})
-			await loaded
+			if (!isReady) {
+				const loaded = startAsk(channel, ['ready'], LOAD_MS)
+				const isCreated = await browser.windows
+					.create({
+						url: browser.runtime.getURL('/pomodoro-window.html'),
+						type: 'popup',
+						state: 'minimized',
+						focused: false,
+					})
+					.then(() => true)
+					.catch(() => false)
+
+				if (!isCreated) {
+					loaded.cancel()
+					Analytics.event('pomodoro_window_failed')
+					return
+				}
+
+				const hasLoaded = (await loaded.promise) === 'ready'
+				if (!hasLoaded) {
+					Analytics.event('pomodoro_window_failed')
+					return
+				}
+			}
+
+			const answer = startAsk(channel, ['opened', 'failed'], LOAD_MS)
+			browser.runtime.sendMessage({ type: OPEN_MESSAGE }).catch(() => {})
+			const isOpened = (await answer.promise) === 'opened'
+
+			if (isOpened) Analytics.event('pomodoro_window_opened')
+			else Analytics.event('pomodoro_window_failed')
+		} finally {
+			channel.close()
 		}
-
-		const answer = askFor(channel, ['opened', 'failed'], LOAD_MS)
-		browser.runtime.sendMessage({ type: OPEN_MESSAGE }).catch(() => {})
-		const isOpened = (await answer) === 'opened'
-		channel.close()
-
-		if (isOpened) Analytics.event('pomodoro_window_opened')
-		else Analytics.event('pomodoro_window_failed')
 	})
 }
 
-function askFor(
+function startAsk(
 	channel: BroadcastChannel,
 	answers: WindowNews[],
 	timeoutMs: number,
 	question?: WindowNews
-): Promise<WindowNews | null> {
-	return new Promise((resolve) => {
-		const finish = (news: WindowNews | null) => {
+): { promise: Promise<WindowNews | null>; cancel: () => void } {
+	let finish = (_news: WindowNews | null) => {}
+
+	const promise = new Promise<WindowNews | null>((resolve) => {
+		const done = (news: WindowNews | null) => {
 			clearTimeout(timeout)
 			channel.removeEventListener('message', onMessage)
 			resolve(news)
 		}
+		finish = done
 		const onMessage = ({ data }: MessageEvent<WindowNews>) => {
-			if (answers.includes(data)) finish(data)
+			if (answers.includes(data)) done(data)
 		}
-		const timeout = setTimeout(() => finish(null), timeoutMs)
+		const timeout = setTimeout(() => done(null), timeoutMs)
 		channel.addEventListener('message', onMessage)
 		if (question) channel.postMessage(question)
 	})
+
+	return {
+		promise,
+		cancel: () => finish(null),
+	}
 }
 
 export function hostPomodoroWindow(open: () => Promise<boolean>): () => void {
