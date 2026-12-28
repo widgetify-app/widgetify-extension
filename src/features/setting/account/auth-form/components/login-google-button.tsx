@@ -66,7 +66,7 @@ export default function LoginGoogleButton() {
 					await sleep(300)
 				}
 
-				login(response.data)
+				await login(response.data)
 			}
 		} finally {
 			setIsLoading(false)

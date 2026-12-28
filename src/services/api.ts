@@ -7,6 +7,7 @@ import axios, {
 } from 'axios'
 import { getFromStorage, setToStorage } from '@/common/storage'
 import { callEvent } from '@/common/utils/call-event'
+import { createRefreshCoordinator } from '@/services/auth/refresh-policy'
 
 export type ApiError = AxiosError
 
@@ -23,7 +24,6 @@ const IGNORE_ENDPOINTS = [
 ]
 
 let instance: AxiosInstance | null = null
-let refreshPromise: Promise<string | null> | null = null
 
 export const FRESH_REQUEST: AxiosRequestConfig = {
 	fetchOptions: { cache: 'reload' },
@@ -32,6 +32,24 @@ export const FRESH_REQUEST: AxiosRequestConfig = {
 export const QUICK_REQUEST: AxiosRequestConfig = {
 	timeout: 10_000,
 }
+
+const refreshCoordinator = createRefreshCoordinator({
+	getRefreshToken: () => getFromStorage('refresh_token'),
+	requestRefresh: async (refreshToken) => {
+		const response = await axios.post(
+			`${API_URL}/auth/refresh`,
+			{
+				refresh_token: refreshToken,
+			},
+			{ timeout: QUICK_REQUEST.timeout }
+		)
+		return response.data
+	},
+	saveAccessToken: (token) => setToStorage('auth_token', token),
+	onUnauthorized: () => {
+		callEvent('auth_logout', null)
+	},
+})
 
 export function getMainClient(): AxiosInstance {
 	if (instance) {
@@ -67,8 +85,14 @@ export function getMainClient(): AxiosInstance {
 	instance.interceptors.response.use(
 		(response: AxiosResponse) => response,
 		async (error: AxiosError) => {
-			const originalRequest = error.config as InternalAxiosRequestConfig & {
-				_retry?: boolean
+			const originalRequest = error.config as
+				| (InternalAxiosRequestConfig & {
+						_retry?: boolean
+				  })
+				| undefined
+
+			if (!originalRequest) {
+				return Promise.reject(error)
 			}
 
 			if (
@@ -82,49 +106,23 @@ export function getMainClient(): AxiosInstance {
 			if (error.response?.status === 401 && !originalRequest._retry) {
 				originalRequest._retry = true
 
-				try {
-					if (!refreshPromise) {
-						refreshPromise = (async () => {
-							const refreshToken = await getFromStorage('refresh_token')
+				const outcome = await refreshCoordinator.refresh()
 
-							if (!refreshToken) {
-								return null
-							}
-
-							const response = await axios.post(`${API_URL}/auth/refresh`, {
-								refresh_token: refreshToken,
-							})
-
-							const newToken = response.data.data
-
-							if (!newToken) {
-								return null
-							}
-
-							await setToStorage('auth_token', newToken)
-
-							return newToken
-						})()
-
-						refreshPromise.finally(() => {
-							refreshPromise = null
-						})
-					}
-
-					const newToken = await refreshPromise
-
-					if (!newToken) {
-						callEvent('auth_logout', null)
-						return Promise.reject(error)
-					}
-
-					originalRequest.headers.Authorization = `Bearer ${newToken}`
-
-					return getMainClient()(originalRequest)
-				} catch (_refreshError) {
-					callEvent('auth_logout', null)
+				if (outcome.status === 'unauthorized') {
 					return Promise.reject(error)
 				}
+
+				if (outcome.status === 'transient') {
+					return Promise.reject(outcome.error)
+				}
+
+				if (!originalRequest.headers) {
+					return Promise.reject(error)
+				}
+
+				originalRequest.headers.Authorization = `Bearer ${outcome.token}`
+
+				return getMainClient()(originalRequest)
 			}
 
 			return Promise.reject(error)
