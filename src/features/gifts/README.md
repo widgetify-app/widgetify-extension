@@ -34,11 +34,12 @@ The corner card, the modal and the settings section for gifts (Gift and Incentiv
 
 ## Featured card (ads)
 
-Boards A1 to A9. `GET /v2/gifts` returns `featured`; `services/gifts/gifts-map.ts` drops an ad without an `https` link or a web icon. The banner is optional: without one, or when it fails to load, the card starts at the advertiser row and the close button sits there (board A11). `hooks/use-featured-bubble.tsx` shows `featured[0]` to a signed in person when no modal is open, with the same wait after sign in as the gift card. It comes before the own gift card and the mobile promo, which wait behind it: a press on the peek brings the next one to the front, so only one card is ever open. A waiting card is not reported as shown.
+Boards A1 to A12. `GET /v2/gifts` returns `featured`; `services/gifts/gifts-map.ts` drops an ad without an `https` link or a web icon. The banner is optional: without one, or when it fails to load, the card starts at the advertiser row and the close button sits there (board A11). `hooks/use-featured-bubble.tsx` shows `featured[0]` to a signed in person when no modal is open, with the same wait after sign in as the gift card. It comes before the own gift card and the mobile promo, which wait behind it: a press on the peek brings the next one to the front, so only one card is ever open. A waiting card is not reported as shown.
 
-- `viewed` is sent once the card is on a visible tab; a claim waits for it. A refused claim refetches the list, and the retry sends `viewed` again.
-- × hides the card for this page, sends `closed` and drops the ad from the cached list.
-- The close button comes after 5 seconds (a draining ring around the number, board A6), counted only while the tab is visible, every time the card appears (`utils/featured-rule.ts`). The claim button and the site link work from the start.
+- `viewed` is sent after the card has been on a visible tab for 1 second; a claim or the site link sends it at once, and a claim waits for it. Once the server has it, the stored copy of the list marks the ad `seenBefore`, so the next new tab shows it as seen. A refused claim refetches the list, and the retry sends `viewed` again.
+- × hides the card for this page, sends `closed` and drops the ad from the cached list. It never sends `viewed` itself. The server keeps a closed ad away for a few hours, not for good.
+- The first time a person sees an ad, the close button comes after 5 seconds (a draining ring around the number, board A6), counted only while the tab is visible. On a later look (`seenBefore`) it is there at once (`utils/featured-rule.ts`). The claim button and the site link work from the start.
+- On a later look (board A12) the gift row says the gift was claimed, or offers it again; when the ad ran out of coins there is no row.
 - The advertiser's button colour comes from the server; its text turns dark when white is under 3:1.
 - Events: `featured_card_shown`, `featured_card_closed`, `featured_link_opened`, `featured_claimed`, `featured_claim_failed` (`reason`).
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import {
 	CLOSE_WAIT_SECONDS,
+	closeWaitSeconds,
+	VIEW_DELAY_MS,
 	featuredGiftLine,
 	needsDarkText,
 	nextSecond,
@@ -21,30 +23,51 @@ describe('the close countdown', () => {
 	})
 })
 
+describe('a repeated ad', () => {
+	it('waits to close only the first time', () => {
+		expect(closeWaitSeconds(false)).toBe(5)
+		expect(closeWaitSeconds(true)).toBe(0)
+	})
+
+	it('counts a view after one second on screen', () => {
+		expect(VIEW_DELAY_MS).toBe(1000)
+	})
+
+	it('drops the gift row when the coins ran out before this look', () => {
+		const ended = { coins: 50, state: 'ENDED' } as const
+
+		expect(featuredGiftLine(ended, undefined, true)).toBe('none')
+		expect(featuredGiftLine(offer, 'LIMIT_REACHED', true)).toBe('full')
+		expect(featuredGiftLine(offer, undefined, true)).toBe('offer')
+	})
+})
+
 describe('featuredGiftLine', () => {
 	it('has no line without a gift', () => {
-		expect(featuredGiftLine(null, undefined)).toBe('none')
+		expect(featuredGiftLine(null, undefined, false)).toBe('none')
 	})
 
 	it('offers, waits and reports the answer of a claim', () => {
-		expect(featuredGiftLine(offer, undefined)).toBe('offer')
-		expect(featuredGiftLine(offer, 'PENDING')).toBe('pending')
-		expect(featuredGiftLine(offer, 'RETRY_LATER')).toBe('later')
-		expect(featuredGiftLine(offer, 'NOT_AVAILABLE')).toBe('later')
-		expect(featuredGiftLine(offer, 'LIMIT_REACHED')).toBe('full')
-		expect(featuredGiftLine(offer, 'ENDED')).toBe('full')
+		expect(featuredGiftLine(offer, undefined, false)).toBe('offer')
+		expect(featuredGiftLine(offer, 'PENDING', false)).toBe('pending')
+		expect(featuredGiftLine(offer, 'RETRY_LATER', false)).toBe('later')
+		expect(featuredGiftLine(offer, 'NOT_AVAILABLE', false)).toBe('later')
+		expect(featuredGiftLine(offer, 'LIMIT_REACHED', false)).toBe('full')
+		expect(featuredGiftLine(offer, 'ENDED', false)).toBe('full')
 	})
 
 	it('tells a claim made now from one made before', () => {
 		const claimed = { coins: 50, state: 'CLAIMED' } as const
 
-		expect(featuredGiftLine(claimed, 'CLAIMED')).toBe('added')
-		expect(featuredGiftLine(claimed, undefined)).toBe('claimed')
-		expect(featuredGiftLine(offer, 'ALREADY_CLAIMED')).toBe('claimed')
+		expect(featuredGiftLine(claimed, 'CLAIMED', false)).toBe('added')
+		expect(featuredGiftLine(claimed, undefined, false)).toBe('claimed')
+		expect(featuredGiftLine(offer, 'ALREADY_CLAIMED', false)).toBe('claimed')
 	})
 
 	it('shows a full gift the server already ended', () => {
-		expect(featuredGiftLine({ coins: 50, state: 'ENDED' }, undefined)).toBe('full')
+		expect(featuredGiftLine({ coins: 50, state: 'ENDED' }, undefined, false)).toBe(
+			'full'
+		)
 	})
 })
 

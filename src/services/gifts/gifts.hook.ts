@@ -14,6 +14,7 @@ import {
 	applyClaimResults,
 	chunkIds,
 	claimFailureFromHttp,
+	markFeaturedSeen,
 	needsInboxRefresh,
 	normalizeClaimAll,
 	normalizeInbox,
@@ -114,6 +115,17 @@ export async function sendFeaturedEvent(programId: string, type: FeaturedEventTy
 		`/v2/gifts/programs/${encodeURIComponent(programId)}/events`,
 		{ type }
 	)
+}
+
+export async function rememberFeaturedSeen(programId: string) {
+	const saved = await getFromStorage('giftsCopy')
+
+	if (!saved) return
+
+	await setToStorage('giftsCopy', {
+		value: markFeaturedSeen(saved.value, programId),
+		at: saved.at,
+	})
 }
 
 export function useDropFeatured() {

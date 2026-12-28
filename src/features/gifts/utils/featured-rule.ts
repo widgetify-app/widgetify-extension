@@ -2,6 +2,8 @@ import type { FeaturedGift, GiftClaimStatus } from '@/services/gifts/gifts.inter
 
 export const CLOSE_WAIT_SECONDS = 5
 
+export const VIEW_DELAY_MS = 1000
+
 const READABLE_CONTRAST = 3
 
 export type FeaturedOutcome = GiftClaimStatus | 'PENDING' | undefined
@@ -19,16 +21,21 @@ export function nextSecond(left: number, visible: boolean): number {
 	return visible && left > 0 ? left - 1 : left
 }
 
+export function closeWaitSeconds(seenBefore: boolean): number {
+	return seenBefore ? 0 : CLOSE_WAIT_SECONDS
+}
+
 export function featuredGiftLine(
 	gift: FeaturedGift | null,
-	outcome: FeaturedOutcome
+	outcome: FeaturedOutcome,
+	seenBefore: boolean
 ): FeaturedGiftLine {
 	if (!gift) return 'none'
 
 	if (outcome === 'CLAIMED') return 'added'
 	if (gift.state === 'CLAIMED' || outcome === 'ALREADY_CLAIMED') return 'claimed'
 
-	if (gift.state === 'ENDED') return 'full'
+	if (gift.state === 'ENDED') return seenBefore && !outcome ? 'none' : 'full'
 	if (outcome === 'ENDED' || outcome === 'LIMIT_REACHED') return 'full'
 	if (outcome === 'PENDING') return 'pending'
 	if (outcome === 'RETRY_LATER' || outcome === 'NOT_AVAILABLE') return 'later'

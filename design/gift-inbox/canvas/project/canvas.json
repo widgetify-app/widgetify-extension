@@ -364,7 +364,34 @@
       "title": "A9 · رنگ دکمه‌ی سایت رو موقع ساخت تبلیغ انتخاب می‌کنیم",
       "page": "sponsor",
       "radius": 24
-    },"A10-SponsorStack.dc.html": {"x": 2560, "y": 2030, "w": 840, "h": 640, "title": "A10 · تبلیغ و کارت موبایل هیچ‌وقت هم‌زمان باز نمی‌شن", "page": "sponsor", "radius": 24},"A11-SponsorNoBanner.dc.html": {"x":3480,"y":2030,"w":840,"h":420,"title":"A11 · تبلیغ بدون بنر","page":"sponsor","radius":24}
+    },
+    "A10-SponsorStack.dc.html": {
+      "x": 2560,
+      "y": 2030,
+      "w": 840,
+      "h": 640,
+      "title": "A10 · تبلیغ و کارت موبایل هیچ‌وقت هم‌زمان باز نمی‌شن",
+      "page": "sponsor",
+      "radius": 24
+    },
+    "A11-SponsorNoBanner.dc.html": {
+      "x": 3480,
+      "y": 2030,
+      "w": 840,
+      "h": 420,
+      "title": "A11 · تبلیغ بدون بنر",
+      "page": "sponsor",
+      "radius": 24
+    },
+    "A12-SponsorRepeat.dc.html": {
+      "x": 1280,
+      "y": 1680,
+      "w": 1200,
+      "h": 620,
+      "title": "A12 · بار دوم به بعد",
+      "page": "sponsor",
+      "radius": 24
+    }
   },
   "order": [
     "N1-Gifts.dc.html",
@@ -403,7 +430,10 @@
     "A6-Timer.dc.html",
     "A7-Journey.dc.html",
     "A8-Media.dc.html",
-    "A9-ButtonColor.dc.html","A10-SponsorStack.dc.html","A11-SponsorNoBanner.dc.html"
+    "A9-ButtonColor.dc.html",
+    "A10-SponsorStack.dc.html",
+    "A11-SponsorNoBanner.dc.html",
+    "A12-SponsorRepeat.dc.html"
   ],
   "notes": {
     "titleModal": {
