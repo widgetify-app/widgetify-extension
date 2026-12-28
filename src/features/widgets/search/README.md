@@ -15,6 +15,7 @@ The search box. 4x1, and a 2x1 for PRO. No header. The 4x1 is a card with the bo
 | `utils/bookmark-tree.ts` | Pure helpers for that panel: top folders, the path to a folder, the folder to open, search with each result's path. Tested. |
 | `components/search-history-portal.tsx`, `components/suggestions.tsx` | History and suggestions under the box. |
 | `components/image/`, `components/voice/` | Image and voice search buttons and portals. |
+| `hooks/use-voice-search.ts`, `utils/voice-recognition-session.ts` | Voice recognition hook and pure session lifecycle helper (abort on close/language change, detached handlers). Tested in `__tests__/voice-recognition-session.test.ts`. |
 | `hooks/use-search-history.ts`, `utils/normalize-search-history.ts` | History, normalised on read. Tested. |
 
 ## Layout
