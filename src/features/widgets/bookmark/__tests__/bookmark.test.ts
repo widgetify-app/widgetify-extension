@@ -3,6 +3,25 @@ import type { Bookmark } from '@/services/bookmark/bookmark.interface'
 import type { FetchedBookmark } from '@/services/bookmark/get-bookmarks.hook'
 import type { WidgetSize } from '../../utils/layout-engine/types'
 import { validate } from 'uuid'
+import { getInitials } from '../utils/get-initials'
+
+describe('bookmark initials', () => {
+	it('keeps complete code points at the start of each word', () => {
+		expect(getInitials('😀 Smith')).toBe('😀S')
+		expect(getInitials('hello 🚀')).toBe('H🚀')
+		expect(getInitials('😀 🚀 later')).toBe('😀🚀')
+		expect(getInitials('😀')).toBe('😀')
+	})
+
+	it('preserves ordinary, empty and numeric titles', () => {
+		expect(getInitials('  alpha  beta gamma ')).toBe('AB')
+		expect(getInitials('')).toBe('')
+		expect(getInitials('   ')).toBe('')
+		expect(getInitials('-1000000 items')).toBe('-I')
+		expect(getInitials('1234567890')).toBe('1')
+		expect(getInitials('ß eta')).toBe('SSE')
+	})
+})
 
 function mapBookmarks(fetchedBookmarks: FetchedBookmark[]): Bookmark[] {
 	return fetchedBookmarks.map((bookmark) => ({

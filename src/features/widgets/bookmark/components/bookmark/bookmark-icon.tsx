@@ -2,6 +2,7 @@ import { getFaviconFromUrl } from '@/features/widgets/utils/icon'
 import type { Bookmark } from '@/services/bookmark/bookmark.interface'
 import { useState } from 'react'
 import { Icon } from '@/icons'
+import { getInitials } from '../../utils/get-initials'
 const colors = [
 	'bg-[#2b7fff99]',
 	'bg-[#ad46ff99]',
@@ -15,16 +16,6 @@ const colors = [
 	'bg-[#615fff99]',
 ]
 const DEF = 'https://cdn.widgetapp.ir/system/bookmark.png'
-
-const getInitials = (title: string) => {
-	return title
-		.split(' ')
-		.filter((word) => word.length > 0)
-		.slice(0, 2)
-		.map((word) => word[0])
-		.join('')
-		.toUpperCase()
-}
 
 const getColorFromTitle = (title: string) => {
 	let hash = 0
