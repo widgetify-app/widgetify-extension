@@ -6,6 +6,7 @@ import { Icon } from '@/icons'
 import type { ItemState, StoreItem } from '../../types'
 import { faNumber, isAnimatedWallpaper, wallpaperCaption } from '../../utils/store-item'
 import { WallpaperMedia } from '../previews/wallpaper-media'
+import { FavouriteButton } from './favourite-button'
 
 interface WallpaperTileProps {
 	item: StoreItem
@@ -13,6 +14,8 @@ interface WallpaperTileProps {
 	selected: boolean
 	onPick: () => void
 	onTry?: () => void
+	favourite?: boolean
+	onToggleFavourite?: () => void
 }
 
 export function WallpaperTile({
@@ -21,6 +24,8 @@ export function WallpaperTile({
 	selected,
 	onPick,
 	onTry,
+	favourite = false,
+	onToggleFavourite,
 }: WallpaperTileProps) {
 	const locked = state === 'locked'
 	const canTry = locked && Boolean(onTry)
@@ -58,7 +63,12 @@ export function WallpaperTile({
 						</span>
 					)}
 					{(caption || locked) && (
-						<span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2 pt-6 bg-linear-to-t from-scrim to-transparent">
+						<span
+							className={cn(
+								'absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2 pt-6 bg-linear-to-t from-scrim to-transparent',
+								onToggleFavourite && 'ps-9'
+							)}
+						>
 							<span className="font-medium truncate text-2xs text-image-fg">
 								{caption}
 							</span>
@@ -98,6 +108,16 @@ export function WallpaperTile({
 						<Icon name="outlineEye" size={12} />
 						{t('market.wallpaperTile.tryOn')}
 					</button>
+				)
+			}
+			corner={
+				onToggleFavourite && (
+					<FavouriteButton
+						name={item.name}
+						favourite={favourite}
+						onToggle={onToggleFavourite}
+						className="size-7 text-image-fg"
+					/>
 				)
 			}
 		/>
