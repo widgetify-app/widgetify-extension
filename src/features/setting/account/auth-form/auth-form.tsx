@@ -156,7 +156,7 @@ const AuthForm = () => {
 				email: trimmed,
 				password,
 			})
-			login(response.data)
+			await login(response.data)
 			Analytics.event('sign_in')
 		} catch (err: any) {
 			const content = translateError(err)
@@ -205,7 +205,7 @@ const AuthForm = () => {
 				await sleep(500)
 			}
 
-			login(response.data)
+			await login(response.data)
 			Analytics.event('auth_otp_verified')
 		} catch (err: any) {
 			const content = translateError(err)
