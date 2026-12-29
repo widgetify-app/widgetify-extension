@@ -63,9 +63,9 @@ export function IslandNotification() {
 			{visible && (
 				<motion.div
 					key={island.id}
-					initial={{ y: -96, opacity: 0, scale: 0.9 }}
-					animate={{ y: 0, opacity: 1, scale: 1 }}
-					exit={{ y: -96, opacity: 0, scale: 0.9 }}
+					initial={{ y: -96, scale: 0.9 }}
+					animate={{ y: 0, scale: 1 }}
+					exit={{ y: -96, scale: 0.9 }}
 					transition={{ type: 'spring', stiffness: 420, damping: 32 }}
 					className="fixed inset-x-0 top-4 z-popover flex justify-center px-4 pointer-events-none"
 				>

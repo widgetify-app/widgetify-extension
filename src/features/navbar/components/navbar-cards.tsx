@@ -38,8 +38,8 @@ interface NavbarCardsProps {
 function Entry({ children }: { children: ReactNode }) {
 	return (
 		<motion.div
-			initial={{ opacity: 0, y: 12 }}
-			animate={{ opacity: 1, y: 0 }}
+			initial={{ y: 12, scale: 0.98 }}
+			animate={{ y: 0, scale: 1 }}
 			transition={ENTRY}
 		>
 			{children}
@@ -246,8 +246,8 @@ export function NavbarCards({
 			>
 				{hasBehind && (
 					<motion.div
-						initial={{ opacity: 0, y: 12 }}
-						animate={{ opacity: 1, y: 0 }}
+						initial={{ y: 12 }}
+						animate={{ y: 0 }}
 						transition={{ ...ENTRY, delay: 0.1 }}
 						className={cn(open ? 'sr-only' : '-mb-4')}
 						style={{

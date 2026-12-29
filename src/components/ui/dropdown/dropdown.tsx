@@ -232,12 +232,11 @@ export function Dropdown({
 						<Motion.div
 							ref={dropdownContentRef}
 							className={`fixed shadow-xl overflow-hidden rounded-2xl border border-line bg-glass-modal ${isReady ? 'pointer-events-auto' : 'pointer-events-none'} ${dropdownClassName}`}
-							initial={{ opacity: 0, scale: 0.95 }}
+							initial={{ scale: 0.95 }}
 							animate={{
-								opacity: isReady ? 1 : 0,
 								scale: isReady ? 1 : 0.95,
 							}}
-							exit={{ opacity: 0, scale: 0.95 }}
+							exit={{ scale: 0.95 }}
 							transition={{ duration: 0.15, ease: 'easeOut' }}
 							style={{
 								maxHeight,
