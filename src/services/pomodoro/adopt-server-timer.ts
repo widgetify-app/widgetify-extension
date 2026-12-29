@@ -17,13 +17,22 @@ export function adoptServerTimer(
 
 	if (server.state === 'RUNNING' || server.state === 'PAUSED') {
 		const isRunning = server.state === 'RUNNING'
+		const mode = server.mode === 'WORK' ? 'work' : 'short-break'
+		const serverEndsAt = isRunning ? Date.parse(server.endsAt ?? '') : 0
+		const serverNow = isRunning ? Date.parse(server.serverTime) : 0
+
+		if (
+			isRunning &&
+			(!Number.isFinite(serverEndsAt) || !Number.isFinite(serverNow))
+		) {
+			return idleTimer(mode, kept)
+		}
+
 		return {
-			...idleTimer(server.mode === 'WORK' ? 'work' : 'short-break', kept),
+			...idleTimer(mode, kept),
 			status: isRunning ? 'running' : 'paused',
 			minutes: server.plannedMinutes,
-			endsAt: isRunning
-				? now + Date.parse(server.endsAt ?? '') - Date.parse(server.serverTime)
-				: null,
+			endsAt: isRunning ? now + serverEndsAt - serverNow : null,
 			remainingMs: isRunning ? null : server.remainingMs,
 			runId: server.runId,
 			isSynced: true,

@@ -84,6 +84,29 @@ describe('adoptServerTimer', () => {
 			finished,
 		})
 	})
+
+	it('falls back to idle when a running server timer has invalid timestamps', () => {
+		const finished = { mode: 'work' as const, at: NOW }
+		const mine = { ...startTimer('work', 25, NOW), finished, isSynced: true }
+
+		for (const bad of [
+			server({ state: 'RUNNING', runId: 'run-1', endsAt: null }),
+			server({ state: 'RUNNING', runId: 'run-1', endsAt: 'invalid-date' }),
+			server({
+				state: 'RUNNING',
+				runId: 'run-1',
+				endsAt: '2026-12-24T10:20:00.000Z',
+				serverTime: 'invalid-date',
+			}),
+		]) {
+			expect(adoptServerTimer(mine, bad, NOW)).toMatchObject({
+				status: 'idle',
+				mode: 'work',
+				endsAt: null,
+				finished,
+			})
+		}
+	})
 })
 
 describe('hasEndedOnServer', () => {
