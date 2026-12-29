@@ -72,6 +72,15 @@ export function drawWicoNote(
 	const measure = (line: string) => textCtx.measureText(line).width
 	const room = noteMaxWidth(spot) - 2 * PADDING_X
 	const lines = titles.flatMap((title) => wrapWords(title, room, measure))
+
+	if (lines.length === 0) {
+		canvas.width = 0
+		canvas.height = 0
+		canvas.style.width = '0px'
+		canvas.style.height = '0px'
+		return
+	}
+
 	const width = Math.ceil(Math.max(...lines.map(measure))) + 2 * PADDING_X
 	const height = lines.length * LINE_HEIGHT + 2 * PADDING_Y
 	const { right, tailFromRight } = notePlace(spot, width)
