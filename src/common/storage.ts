@@ -77,8 +77,7 @@ export async function getFromStorage<K extends keyof StorageKV>(
 	key: K
 ): Promise<StorageKV[K] | null> {
 	const value = await storage.getItem(`local:${key}`)
-	if (typeof value === 'boolean') return value as StorageKV[K]
-	if (!value) return null
+	if (value === null || value === undefined) return null
 
 	if (import.meta.env.FIREFOX) {
 		return sanitizeFirefoxStorageValue<StorageKV[K]>(key, value)
@@ -179,15 +178,16 @@ export async function getWithExpiry<K extends keyof StorageKV>(
 	key: K
 ): Promise<StorageKV[K] | null> {
 	const data = await getFromStorage(key as any)
-	if (!data) return null
+	if (!data || typeof data !== 'object' || Array.isArray(data)) return null
 
-	const { value, expiry } = data as any
+	const { value, expiry } = data as { value?: StorageKV[K]; expiry?: unknown }
+	if (typeof expiry !== 'number' || !Number.isFinite(expiry)) return null
 	if (Date.now() > expiry) {
 		await removeFromStorage(key)
 		return null
 	}
 
-	return value as StorageKV[K]
+	return (value ?? null) as StorageKV[K] | null
 }
 
 export interface CacheMeasurement {
