@@ -20,6 +20,7 @@ Notes kept locally and synced for signed-in users. Four variants: a list (2x3), 
 | `utils/resolve-notes-variant.ts` | Which variant a widget is: the stored `meta.variant` when it is one of the four, else the size (2x2 sticky, 4x3 notebook, 2x6 panel, anything else the list). Tested. |
 | `utils/count-words.ts` | The notebook's word count. Tested. |
 | `utils/normalize-notes.ts` | Every note that enters `NotesProvider`, from storage, another tab, the fetch or a save reply, passes through it: a `null` title or body becomes `''`, a `null` priority no colour, an entry without an id is dropped. Tested. |
+| `utils/note-save-queue.ts` | Per-id save queue that merges debounced updates, tracks revisions and in-flight deletes, and preserves dirty notes across server syncs. Tested in `__tests__/note-save-queue.test.ts`. |
 | `constants.ts` | Sticky colours, priority colours, swatch order. |
 
 ## Layout

@@ -16,7 +16,8 @@ import { useGetNotes } from '@/services/note/get-notes.hook'
 import { useAuth } from '@/context/auth.context'
 import { useRemoveNote } from '@/services/note/delete-note.hook'
 import { useUpsertNote } from '@/services/note/upsert-note.hook'
-import type { FetchedNote, NoteCreateInput } from '@/services/note/note.interface'
+import type { FetchedNote } from '@/services/note/note.interface'
+import { createNoteSaveQueue } from './utils/note-save-queue'
 import { normalizeNote, normalizeNotes } from './utils/normalize-notes'
 
 interface NotesContextType {
@@ -45,6 +46,14 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 	const [isSaving, setIsSaving] = useState(false)
 	const [isCreatingNote, setIsCreatingNote] = useState(false)
 	const saveTimersRef = useRef<Map<string, NodeJS.Timeout>>(new Map())
+	const saveQueueRef = useRef(createNoteSaveQueue())
+	const activeRequestsRef = useRef(0)
+	const isMountedRef = useRef(true)
+
+	const changeActiveRequests = (delta: number) => {
+		activeRequestsRef.current = Math.max(0, activeRequestsRef.current + delta)
+		if (isMountedRef.current) setIsSaving(activeRequestsRef.current > 0)
+	}
 
 	const {
 		data: fetchedNotes,
@@ -59,9 +68,20 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 	const { mutateAsync: upsertNoteAsync } = useUpsertNote()
 
 	useEffect(() => {
+		isMountedRef.current = true
+		return () => {
+			isMountedRef.current = false
+			for (const timer of saveTimersRef.current.values()) {
+				clearTimeout(timer)
+			}
+			saveTimersRef.current.clear()
+		}
+	}, [])
+
+	useEffect(() => {
 		async function loadNotes() {
 			const storedNotes = normalizeNotes(await getFromStorage('notes_data'))
-			if (storedNotes.length > 0) {
+			if (storedNotes.length > 0 && isMountedRef.current) {
 				setNotes(storedNotes)
 			}
 		}
@@ -100,44 +120,57 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 			upsertNoteAsync(newNote)
 		)
 
-		setIsCreatingNote(false)
+		if (isMountedRef.current) setIsCreatingNote(false)
 
 		if (er) {
-			showToast(translateError(er) as string, 'error')
+			if (isMountedRef.current) {
+				showToast(translateError(er) as string, 'error')
+			}
 			return null
 		}
 
 		const note = normalizeNote(createdNote)
-		sync([note, ...notes], true)
-		setActiveNoteId(note.id)
+		if (isMountedRef.current) {
+			setNotes((prev) => {
+				const updated = [note, ...prev.filter((item) => item.id !== note.id)]
+				setToStorage('notes_data', updated)
+				return updated
+			})
+			setActiveNoteId(note.id)
+		}
 		Analytics.event('add_notes')
 		return note
 	}
 
 	const updateNote = (id: string, updates: Partial<FetchedNote>) => {
+		const isQueued = saveQueueRef.current.queue(id, updates)
+
 		setNotes((prev) => {
 			const updated = prev.map((n) => (n.id === id ? { ...n, ...updates } : n))
 			setToStorage('notes_data', updated)
 			return updated
 		})
 
+		if (!isQueued) return
+
 		const pending = saveTimersRef.current.get(id)
 		if (pending) clearTimeout(pending)
 
 		const timer = setTimeout(async () => {
 			saveTimersRef.current.delete(id)
-			setIsSaving(true)
+			const save = saveQueueRef.current.beginSave(id)
+			if (!save) return
+
+			changeActiveRequests(1)
 			Analytics.event('update_notes')
 
-			const payload: NoteCreateInput = { id }
-			if (updates.title !== undefined) payload.title = updates.title
-			if (updates.body !== undefined) payload.body = updates.body
-			if (updates.priority !== undefined) payload.priority = updates.priority
-
 			const [error, updatedNote] = await safeAwait<ApiError, FetchedNote>(
-				upsertNoteAsync(payload)
+				upsertNoteAsync(save.payload)
 			)
-			setIsSaving(false)
+			const shouldApply = saveQueueRef.current.finishSave(id, save.revision)
+			changeActiveRequests(-1)
+
+			if (!isMountedRef.current) return
 			if (error) {
 				const translatedError = translateError(error)
 				if (typeof translatedError === 'string') {
@@ -146,6 +179,8 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 				const key = Object.keys(translatedError)[0]
 				return showToast(`${key}: ${translatedError[key]}`, 'error')
 			}
+
+			if (!shouldApply) return
 
 			setNotes((prev) => {
 				const updated = prev.map((n) =>
@@ -160,26 +195,41 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 	}
 
 	const onDeleteNote = async (id: string): Promise<any> => {
-		setIsSaving(true)
-		const [err, _] = await safeAwait(removeNoteAsync(id))
-		if (err) {
-			setIsSaving(false)
-			return showToast(translateError(err) as string, 'error')
+		const pending = saveTimersRef.current.get(id)
+		if (pending) {
+			clearTimeout(pending)
+			saveTimersRef.current.delete(id)
 		}
+		saveQueueRef.current.markDeleting(id)
+		changeActiveRequests(1)
 
-		showToast(t('widgets.notes.toast.deleted'), 'success')
-		await refetch()
-		Analytics.event('delete_notes')
-		setActiveNoteId(null)
-		setIsSaving(false)
+		try {
+			const [err] = await safeAwait(removeNoteAsync(id))
+			if (err) {
+				saveQueueRef.current.restoreAfterDeleteError(id)
+				return showToast(translateError(err) as string, 'error')
+			}
+
+			showToast(t('widgets.notes.toast.deleted'), 'success')
+			await refetch()
+			Analytics.event('delete_notes')
+			if (isMountedRef.current) {
+				setActiveNoteId((prev) => (prev === id ? null : prev))
+			}
+		} finally {
+			changeActiveRequests(-1)
+		}
 	}
 
 	const sync = (data: FetchedNote[], syncLocal: boolean) => {
 		const normalized = normalizeNotes(data)
-		setNotes(normalized)
-		if (syncLocal) {
-			setToStorage('notes_data', normalized)
-		}
+		setNotes((prev) => {
+			const merged = saveQueueRef.current.mergeWithLocal(normalized, prev)
+			if (syncLocal) {
+				setToStorage('notes_data', merged)
+			}
+			return merged
+		})
 	}
 
 	return (
