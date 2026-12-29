@@ -48,6 +48,7 @@ export function Wico({
 	const { name, frames, frameMs, order } = animations[animation]
 	const [hovered, setHovered] = useState(false)
 	const [focused, setFocused] = useState(false)
+	const [dismissed, setDismissed] = useState(false)
 	const [line, setLine] = useState(() =>
 		nextWicoLine(wicoLines(isChristmas), null, Math.random())
 	)
@@ -59,7 +60,7 @@ export function Wico({
 	const ducks = isInTheWay && !focused
 	const isUp = shown && !ducks
 	const moves = isUp && !isOptimalMode
-	const showsNote = isUp && (hovered || focused)
+	const showsNote = isUp && (hovered || focused) && !dismissed
 	const bottom = barTop - 1
 
 	useEffect(() => {
@@ -89,9 +90,32 @@ export function Wico({
 	}, [shown, viewportWidth, right, bottom])
 
 	useEffect(() => {
+		if (shown) return
+
+		setHovered(false)
+		setFocused(false)
+		setDismissed(false)
+	}, [shown])
+
+	useEffect(() => {
+		if (!showsNote) return
+
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') setDismissed(true)
+		}
+
+		document.addEventListener('keydown', onKeyDown)
+		return () => document.removeEventListener('keydown', onKeyDown)
+	}, [showsNote])
+
+	useEffect(() => {
 		const strip = stripRef.current
 
-		if (!moves || !strip) return
+		if (!moves || !strip) {
+			frameRef.current = 0
+			if (strip) strip.style.transform = ''
+			return
+		}
 
 		let paint = 0
 		let timer = setTimeout(waitForPaint, frameMs)
@@ -116,6 +140,8 @@ export function Wico({
 		return () => {
 			clearTimeout(timer)
 			cancelAnimationFrame(paint)
+			frameRef.current = 0
+			strip.style.transform = ''
 		}
 	}, [moves, frameMs, order])
 
@@ -148,16 +174,29 @@ export function Wico({
 				aria-describedby={showsNote ? noteId : undefined}
 				inert={!isUp}
 				onClick={playNext}
-				onPointerEnter={() => setHovered(true)}
-				onPointerLeave={() => setHovered(false)}
-				onFocus={(event) =>
+				onPointerEnter={() => {
+					setDismissed(false)
+					setHovered(true)
+				}}
+				onPointerLeave={() => {
+					setHovered(false)
+					setDismissed(false)
+				}}
+				onFocus={(event) => {
+					setDismissed(false)
 					setFocused(event.currentTarget.matches(':focus-visible'))
-				}
-				onBlur={() => setFocused(false)}
-				className="fixed z-float cursor-pointer rounded-xl transition-[right,bottom] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:focus-ring"
+				}}
+				onBlur={() => {
+					setFocused(false)
+					setDismissed(false)
+				}}
+				className={cn(
+					'fixed right-0 bottom-0 z-float cursor-pointer rounded-xl focus-visible:focus-ring',
+					!isOptimalMode &&
+						'transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]'
+				)}
 				style={{
-					right,
-					bottom: shown ? bottom : -WICO_ART_SIZE,
+					transform: `translate3d(${-right}px, ${shown ? -bottom : WICO_ART_SIZE}px, 0)`,
 					width: WICO_WIDTH,
 					height: WICO_HEIGHT,
 				}}
