@@ -1,7 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Analytics from '@/analytics'
 import { t } from '@/common/i18n'
 import { showToast } from '@/common/toast'
+import {
+	createVoiceRecognitionSession,
+	type SpeechRecognitionLike,
+} from '../utils/voice-recognition-session'
 
 declare global {
 	interface Window {
@@ -29,87 +33,81 @@ export function useVoiceSearch(
 	const [isListening, setIsListening] = useState(false)
 	const [currentTranscript, setCurrentTranscript] = useState('')
 	const [error, setError] = useState<VoiceSearchError>(null)
-	const recognitionRef = useRef<any>(null)
+	const onResultRef = useRef(onResult)
+	onResultRef.current = onResult
+	const languageRef = useRef(language)
+	languageRef.current = language
+	const sessionRef = useRef<ReturnType<typeof createVoiceRecognitionSession> | null>(
+		null
+	)
 
-	const initSpeechRecognition = () => {
-		const SpeechRecognition =
-			window.SpeechRecognition || window.webkitSpeechRecognition
-		if (!SpeechRecognition) {
-			setError('unsupported')
-			showToast(t('widgets.search.voice.unsupported'), 'error')
-			return null
+	const getSession = () => {
+		if (!sessionRef.current) {
+			sessionRef.current = createVoiceRecognitionSession({
+				createRecognition: () => {
+					const SpeechRecognition =
+						window.SpeechRecognition || window.webkitSpeechRecognition
+					if (!SpeechRecognition) {
+						setError('unsupported')
+						showToast(t('widgets.search.voice.unsupported'), 'error')
+						return null
+					}
+
+					return new SpeechRecognition() as SpeechRecognitionLike
+				},
+				handlers: {
+					onStart: () => {
+						setIsListening(true)
+						setCurrentTranscript('')
+						setError(null)
+						Analytics.event('voice_search_started')
+					},
+					onResult: (finalTranscript, fullTranscript) => {
+						setCurrentTranscript(fullTranscript)
+
+						if (finalTranscript) {
+							onResultRef.current(finalTranscript)
+							Analytics.event('voice_search_transcribed')
+						}
+					},
+					onError: (errorCode) => {
+						setIsListening(false)
+						Analytics.event('voice_search_error', { error: errorCode })
+
+						if (errorCode === 'aborted' || errorCode === 'no-speech') return
+
+						setError(
+							PERMISSION_ERRORS.includes(errorCode)
+								? 'permission-denied'
+								: 'failed'
+						)
+					},
+					onEnd: () => {
+						setIsListening(false)
+					},
+					onStartFailed: () => {
+						setIsListening(false)
+						setError('failed')
+					},
+				},
+			})
 		}
 
-		const recognition = new SpeechRecognition()
-		recognition.continuous = true
-		recognition.interimResults = true
-		recognition.lang = language
-
-		recognition.onstart = () => {
-			setIsListening(true)
-			setCurrentTranscript('')
-			setError(null)
-			Analytics.event('voice_search_started')
-		}
-
-		recognition.onresult = (event: any) => {
-			let finalTranscript = ''
-			let interimTranscript = ''
-
-			for (let i = event.resultIndex; i < event.results.length; i++) {
-				const transcript = event.results[i][0].transcript
-				if (event.results[i].isFinal) {
-					finalTranscript += transcript
-				} else {
-					interimTranscript += transcript
-				}
-			}
-
-			const fullTranscript = finalTranscript + interimTranscript
-			setCurrentTranscript(fullTranscript)
-
-			if (finalTranscript) {
-				onResult(finalTranscript)
-				Analytics.event('voice_search_transcribed')
-			}
-		}
-
-		recognition.onerror = (event: any) => {
-			setIsListening(false)
-			Analytics.event('voice_search_error', { error: event.error })
-
-			if (event.error === 'aborted' || event.error === 'no-speech') return
-
-			setError(
-				PERMISSION_ERRORS.includes(event.error) ? 'permission-denied' : 'failed'
-			)
-		}
-
-		recognition.onend = () => {
-			setIsListening(false)
-		}
-
-		return recognition
+		return sessionRef.current
 	}
 
-	const startVoiceSearch = () => {
-		if (!recognitionRef.current) {
-			recognitionRef.current = initSpeechRecognition()
+	useEffect(() => {
+		return () => {
+			sessionRef.current?.abort()
 		}
+	}, [language])
 
-		if (recognitionRef.current) {
-			try {
-				recognitionRef.current.start()
-			} catch {
-				setError('failed')
-			}
-		}
+	const startVoiceSearch = () => {
+		getSession().start(languageRef.current)
 	}
 
 	const stopVoiceSearch = () => {
-		if (recognitionRef.current && isListening) {
-			recognitionRef.current.stop()
-		}
+		sessionRef.current?.stop()
 	}
 
 	return {
