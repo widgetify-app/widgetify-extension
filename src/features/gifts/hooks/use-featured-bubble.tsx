@@ -35,7 +35,7 @@ export function useFeaturedBubble(): FeaturedBubble | null {
 	const settled = useSignInPause(signIns, AFTER_SIGN_IN_MS)
 	const { mutateAsync: sendClaim } = useClaimGift()
 	const drop = useDropFeatured()
-	const views = useRef(new Map<string, Promise<void>>())
+	const views = useRef(new Map<string, Promise<boolean>>())
 	const announced = useRef(new Set<string>())
 	const claiming = useRef(false)
 	const [closed, setClosed] = useState(false)
@@ -52,9 +52,13 @@ export function useFeaturedBubble(): FeaturedBubble | null {
 		}
 
 		const sent = sendFeaturedEvent(programId, 'viewed')
-			.then(() => rememberFeaturedSeen(programId))
+			.then(() => {
+				rememberFeaturedSeen(programId).catch(() => undefined)
+				return true
+			})
 			.catch(() => {
 				views.current.delete(programId)
+				return false
 			})
 
 		views.current.set(programId, sent)
@@ -74,7 +78,14 @@ export function useFeaturedBubble(): FeaturedBubble | null {
 		claiming.current = true
 		setOutcomes((current) => ({ ...current, [programId]: 'PENDING' }))
 
-		await view(programId)
+		const viewed = await view(programId)
+
+		if (!viewed) {
+			Analytics.event('featured_claim_failed', { reason: 'RETRY_LATER' })
+			setOutcomes((current) => ({ ...current, [programId]: 'RETRY_LATER' }))
+			claiming.current = false
+			return
+		}
 
 		const status = await sendClaim(programId)
 			.then((result) => result.status)
@@ -95,7 +106,9 @@ export function useFeaturedBubble(): FeaturedBubble | null {
 	const visit = () => {
 		Analytics.event('featured_link_opened')
 		view(programId)
-			.then(() => sendFeaturedEvent(programId, 'clicked'))
+			.then((viewed) =>
+				viewed ? sendFeaturedEvent(programId, 'clicked') : undefined
+			)
 			.catch(() => undefined)
 	}
 

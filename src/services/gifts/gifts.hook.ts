@@ -10,6 +10,7 @@ import { nowMs } from '@/common/utils/trusted-time'
 import { whenIdle } from '@/common/utils/when-idle'
 import { getMainClient, QUICK_REQUEST } from '@/services/api'
 import { userKeys } from '@/services/user/user.keys'
+import { createGiftsCopyStore } from './gifts-copy'
 import {
 	applyClaimResults,
 	chunkIds,
@@ -26,6 +27,13 @@ import { giftsKeys } from './gifts.keys'
 
 const GIFTS_COPY_MS = 10 * 60 * 1000
 
+const giftsCopyStore = createGiftsCopyStore({
+	get: () => getFromStorage('giftsCopy'),
+	set: (entry) => setToStorage('giftsCopy', entry),
+	remove: () => removeFromStorage('giftsCopy'),
+	markSeen: markFeaturedSeen,
+})
+
 interface HttpFailure {
 	response?: { status?: number }
 }
@@ -35,7 +43,7 @@ function httpStatus(error: unknown): number | undefined {
 }
 
 async function fetchGifts({ signal }: { signal: AbortSignal }): Promise<GiftInbox> {
-	const saved = await getFromStorage('giftsCopy')
+	const saved = await giftsCopyStore.read()
 
 	if (saved && isFresh(saved.at, nowMs(), GIFTS_COPY_MS)) {
 		return { ...normalizeInbox(saved.value), fetchedAt: saved.at }
@@ -51,7 +59,7 @@ async function fetchGifts({ signal }: { signal: AbortSignal }): Promise<GiftInbo
 		const raw = response.data?.data ?? null
 		const at = nowMs()
 
-		await setToStorage('giftsCopy', { value: raw, at })
+		await giftsCopyStore.write({ value: raw, at })
 
 		return { ...normalizeInbox(raw), fetchedAt: at }
 	} catch (error) {
@@ -118,14 +126,7 @@ export async function sendFeaturedEvent(programId: string, type: FeaturedEventTy
 }
 
 export async function rememberFeaturedSeen(programId: string) {
-	const saved = await getFromStorage('giftsCopy')
-
-	if (!saved) return
-
-	await setToStorage('giftsCopy', {
-		value: markFeaturedSeen(saved.value, programId),
-		at: saved.at,
-	})
+	await giftsCopyStore.markSeen(programId)
 }
 
 export function useDropFeatured() {
@@ -135,12 +136,12 @@ export function useDropFeatured() {
 		queryClient.setQueryData<GiftInbox>(giftsKeys.inbox, (inbox) =>
 			inbox ? withoutFeatured(inbox, programId) : inbox
 		)
-		removeFromStorage('giftsCopy')
+		giftsCopyStore.clear()
 	}
 }
 
 export async function refreshGifts(queryClient: QueryClient) {
-	await removeFromStorage('giftsCopy')
+	await giftsCopyStore.clear()
 	await queryClient.invalidateQueries({ queryKey: giftsKeys.inbox })
 }
 
@@ -167,7 +168,7 @@ function refreshAfterClaims(queryClient: QueryClient, results: GiftClaimResult[]
 		return
 	}
 
-	removeFromStorage('giftsCopy')
+	giftsCopyStore.clear()
 }
 
 export function useClaimGift() {
