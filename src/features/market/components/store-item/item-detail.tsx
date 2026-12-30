@@ -3,8 +3,11 @@ import { cn } from '@/common/utils/cn'
 import { tileMediaVariants } from '@/components/ui'
 import { Icon } from '@/icons'
 import { ITEM_TYPE_META } from '../../constants'
+import { useWallpaperFavourites } from '../../hooks/use-wallpaper-favourites'
 import type { StoreItem } from '../../types'
+import { isFavourite } from '../../utils/wallpaper-browser'
 import { ItemPreview, previewAspect } from '../previews/item-preview'
+import { FavouriteButton } from './favourite-button'
 import { PurchaseBox } from './purchase-box'
 
 interface ItemDetailProps {
@@ -22,6 +25,8 @@ export function ItemDetail({
 }: ItemDetailProps) {
 	const meta = ITEM_TYPE_META[item.type]
 	const aspect = previewAspect(item.type)
+	const { favourites, toggleFavourite } = useWallpaperFavourites()
+	const canFavourite = item.type === 'WALLPAPER'
 
 	return (
 		<article aria-label={item.name} className="flex flex-col gap-3">
@@ -40,6 +45,14 @@ export function ItemDetail({
 					<Icon name={meta.icon} size={12} />
 					{meta.label}
 				</p>
+				{canFavourite && (
+					<FavouriteButton
+						name={item.name}
+						favourite={isFavourite(favourites, item.id)}
+						onToggle={() => toggleFavourite(item.id)}
+						className="size-7 ms-auto text-fg-muted"
+					/>
+				)}
 			</div>
 
 			<div

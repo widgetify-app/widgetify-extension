@@ -34,6 +34,10 @@ const ALLOWLIST: { path: string; reason: string }[] = [
 		reason: 'COUNTY_PREFIX regex strips شهرستان from city names; locale processing, not UI copy',
 	},
 	{
+		path: 'src/features/market/utils/wallpaper-browser.ts',
+		reason: 'Arabic/Persian yeh and kaf normalization map; locale processing, not UI copy',
+	},
+	{
 		path: 'src/features/widgets/wigi-arz/utils/get-price-change.ts',
 		reason: 'Percent formatting uses toLocaleString(fa-IR) plus ٪; number/digit work out of i18n scope',
 	},

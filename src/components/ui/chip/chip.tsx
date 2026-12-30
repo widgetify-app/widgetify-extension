@@ -8,6 +8,7 @@ interface ChipProps extends VariantProps<typeof chipVariants> {
 	className?: string
 	dir?: string
 	disabled?: boolean
+	'aria-pressed'?: boolean
 }
 
 export const Chip: React.FC<ChipProps> = ({
@@ -18,6 +19,7 @@ export const Chip: React.FC<ChipProps> = ({
 	className,
 	dir,
 	disabled,
+	'aria-pressed': ariaPressed,
 }) => {
 	return (
 		<button
@@ -26,6 +28,7 @@ export const Chip: React.FC<ChipProps> = ({
 			className={cn(chipVariants({ selected, size }), className)}
 			dir={dir}
 			disabled={disabled}
+			aria-pressed={ariaPressed}
 		>
 			{children}
 		</button>

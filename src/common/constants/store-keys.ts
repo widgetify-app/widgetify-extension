@@ -26,6 +26,7 @@ export interface StorageKV {
 	bookmarks: Bookmark[]
 	deletedBookmarkIds: string[]
 	friendSuggestionsDismissed: string[]
+	favoriteWallpapers: string[]
 	seenFriendActivities: string[]
 	seenFeatureIntros: string[]
 	showWelcomeModal: boolean
