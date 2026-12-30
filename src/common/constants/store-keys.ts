@@ -57,6 +57,7 @@ export interface StorageKV {
 		id: string
 		template: string
 		name: string
+		isCustom?: boolean
 	}
 	pendingOrders: any
 	showNewBadgeForReOrderWidgets: boolean

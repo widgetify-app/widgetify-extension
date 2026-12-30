@@ -1,5 +1,5 @@
 import { t } from '@/common/i18n'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { cn } from '@/common/utils/cn'
 import { SectionPanel, Tile } from '@/components/ui'
 import { useAuth } from '@/context/auth.context'
@@ -28,6 +28,7 @@ interface StoreItemPickerProps {
 	title: string
 	description: string
 	onOpenStore: () => void
+	extraOption?: ReactNode
 }
 
 export function StoreItemPicker({
@@ -35,6 +36,7 @@ export function StoreItemPicker({
 	title,
 	description,
 	onOpenStore,
+	extraOption,
 }: StoreItemPickerProps) {
 	const { isAuthenticated } = useAuth()
 	const { data: inventory } = useGetUserInventory(isAuthenticated, {
@@ -111,6 +113,7 @@ export function StoreItemPicker({
 						/>
 					)
 				})}
+				{extraOption}
 			</div>
 
 			{inStore.length > 0 && (
@@ -167,9 +170,9 @@ function usableOptions(
 	type: AppearanceItemType,
 	storeItems: StoreItem[]
 ): StoreItem[] {
-	const fromInventory = (inventory?.[INVENTORY_LIST[type]] ?? []).map((item) =>
-		inventoryItemToStoreItem(item, type)
-	)
+	const fromInventory = (inventory?.[INVENTORY_LIST[type]] ?? [])
+		.map((item) => inventoryItemToStoreItem(item, type))
+		.filter((item) => !item.isCustom)
 	return uniqueByValue([
 		...BUNDLED_OPTIONS[type],
 		...fromInventory,

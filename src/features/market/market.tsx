@@ -15,6 +15,7 @@ import { Storefront } from './storefront/storefront'
 import type { StoreItem, StoreView } from './types'
 import { toStoreTarget } from './utils/store-item'
 
+export { CustomTitleCard } from './components/custom-title-card'
 export { StoreItemPicker } from './components/store-item-picker'
 export { bundledItemName } from './constants'
 export { ThemePreview } from './components/previews/theme-preview'

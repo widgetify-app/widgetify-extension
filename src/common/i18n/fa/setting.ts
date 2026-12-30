@@ -191,6 +191,28 @@ export const setting = {
 	'setting.appearance.tabTitleLabel': 'عنوان تب',
 	'setting.appearance.tabTitleHint':
 		'اسمی که روی تب مرورگرت میبینی، تا بین تب‌ها زود پیداش کنی',
+	'setting.appearance.customTitleLabel': 'عنوان دلخواه',
+	'setting.appearance.customTitleHint':
+		'اگه عنوان‌های آماده‌ی فروشگاه رو نمی‌خوای، خودت یه اسم برای تب مرورگرت بنویس؛ بعد از خرید، عنوانت مثل بقیه‌ی آیتم‌ها پیشت می‌مونه و هر وقت بخوای عوضش می‌کنی',
+	'setting.appearance.customTitlePlaceholder': 'مثلا کارهای امروز',
+	'setting.appearance.customTitleSave': 'ذخیره',
+	'setting.appearance.customTitleSaved': 'عنوان تب ذخیره شد',
+	'setting.appearance.customTitleSaveFailed': 'ذخیره‌ی عنوان تب نشد',
+	'setting.appearance.customTitlePriceShort': '{p0} ویج‌کوین',
+	'setting.appearance.customTitleLoginRequired':
+		'برای خرید یا عوض کردن عنوان دلخواه اول وارد حسابت شو',
+	'setting.appearance.customTitleNotEnough':
+		'ویج‌کوین کافی نداری؛ این عنوان {p0} ویج‌کوین قیمت داره و الان {p1} ویج‌کوین داری',
+	'setting.appearance.customTitleChecking': 'داریم عنوان‌هات رو بررسی می‌کنیم...',
+	'setting.appearance.customTitleOwned': 'مال توئه',
+	'setting.appearance.customTitleBuy': 'خرید',
+	'setting.appearance.customTitleApply': 'استفاده',
+	'setting.appearance.customTitleActiveButton': 'فعاله',
+	'setting.appearance.customTitleWriteTitle': 'اول یه عنوان بنویس',
+	'setting.appearance.customTitleUpdated': 'عنوان تب عوض شد',
+	'setting.appearance.customTitleSavedNotApplied':
+		'عنوان ذخیره شد ولی فعال نشد؛ دوباره امتحان کن',
+	'setting.appearance.customTitleApplyFailed': 'فعال‌سازی عنوان تب نشد',
 	'setting.tabManager.sectionsAria': 'بخش‌های تنظیمات',
 	'setting.tabManager.newBadge': 'جدید',
 	'setting.timezone.label': 'منطقه‌ی زمانی',

@@ -1,13 +1,20 @@
 import { t } from '@/common/i18n'
 import { useState } from 'react'
-import { Button, Chip, EmptyState, TabNavigation } from '@/components/ui'
-import { CATEGORY_COPY } from '../constants'
+import Analytics from '@/analytics'
+import { Button, Chip, EmptyState, Modal, TabNavigation, Tile } from '@/components/ui'
+import { Icon } from '@/icons'
+import { CATEGORY_COPY, CUSTOM_TAB_TITLE_PRICE } from '../constants'
+import { useCustomBrowserTitle } from '../hooks/use-custom-browser-title'
 import { useItemState } from '../hooks/use-item-state'
 import { useStoreItems } from '../hooks/use-store-items'
 import type { CategoryType, ItemState, StoreItem } from '../types'
 import { faNumber, sortByState } from '../utils/store-item'
 import { CategoryHeader } from './category-header'
+import { CustomTitleCard } from './custom-title-card'
+import { CoinAmount } from './store-item/coin-amount'
+import { ItemStateTag } from './store-item/item-state-tag'
 import { StoreItemTile } from './store-item/store-item-tile'
+import { TabTitlePreview } from './previews/tab-title-preview'
 import { TileGrid, TileSkeletons } from './tile-grid'
 
 type Ownership = 'all' | 'buyable' | 'mine'
@@ -39,18 +46,35 @@ export function CategoryView({
 }: CategoryViewProps) {
 	const { items, isLoading, isError, refetch } = useStoreItems()
 	const stateOf = useItemState()
+	const { current, owned, active: customActive } = useCustomBrowserTitle()
 	const [ownership, setOwnership] = useState<Ownership>('all')
 	const [petKind, setPetKind] = useState<PetKind>(defaultPetKind)
+	const [customTitleOpen, setCustomTitleOpen] = useState(false)
 	const copy = CATEGORY_COPY[type]
 
 	const shownType = type === 'PET' ? petKind : type
 	const source = items.filter((item) => item.type === shownType)
+	const customTitle = owned?.value ?? (current?.isCustom ? current.template : null)
+	const hasCustomTitle = Boolean(owned || current?.isCustom)
+	const showsCustomTitle = (filter: Ownership) => {
+		if (type !== 'BROWSER_TITLE') return false
+		if (filter === 'all') return true
+		if (filter === 'buyable') return !hasCustomTitle
+		return hasCustomTitle
+	}
 	const countOf = (filter: Ownership) =>
-		source.filter((item) => OWNERSHIP_STATES[filter].includes(stateOf(item))).length
+		source.filter((item) => OWNERSHIP_STATES[filter].includes(stateOf(item))).length +
+		(showsCustomTitle(filter) ? 1 : 0)
 	const visible = sortByState(
 		source.filter((item) => OWNERSHIP_STATES[ownership].includes(stateOf(item))),
 		stateOf
 	)
+	const showCustomTitle = showsCustomTitle(ownership)
+
+	const openCustomTitle = () => {
+		Analytics.event('custom_tab_title_store_opened')
+		setCustomTitleOpen(true)
+	}
 
 	const filterChip = (filter: Ownership, label: string) => (
 		<Chip
@@ -98,13 +122,49 @@ export function CategoryView({
 				/>
 			) : isLoading ? (
 				<TileSkeletons count={6} wide={copy.wide} />
-			) : visible.length === 0 ? (
+			) : visible.length === 0 && !showCustomTitle ? (
 				<EmptyCategory
 					ownership={ownership}
 					onShowAll={() => setOwnership('all')}
 				/>
 			) : (
 				<TileGrid wide={copy.wide}>
+					{showCustomTitle && (
+						<Tile
+							media={
+								<TabTitlePreview
+									title={
+										customTitle ??
+										t('setting.appearance.customTitlePlaceholder')
+									}
+								/>
+							}
+							aspect="short"
+							title={t('setting.appearance.customTitleLabel')}
+							selected={customTitleOpen}
+							meta={
+								customActive ? (
+									<ItemStateTag
+										state="active"
+										price={CUSTOM_TAB_TITLE_PRICE}
+									/>
+								) : hasCustomTitle ? (
+									<ItemStateTag
+										state="owned"
+										price={CUSTOM_TAB_TITLE_PRICE}
+									/>
+								) : (
+									<CoinAmount amount={CUSTOM_TAB_TITLE_PRICE} />
+								)
+							}
+							overlay={
+								<span className="absolute z-10 grid rounded-lg top-2 start-2 size-6 place-items-center bg-scrim text-image-fg backdrop-glass">
+									<Icon name="pen" size={12} />
+								</span>
+							}
+							onClick={openCustomTitle}
+						/>
+					)}
 					{visible.map((item) => (
 						<StoreItemTile
 							key={item.id}
@@ -116,6 +176,19 @@ export function CategoryView({
 					))}
 				</TileGrid>
 			)}
+
+			<Modal
+				isOpen={customTitleOpen}
+				onClose={() => setCustomTitleOpen(false)}
+				title={t('setting.appearance.customTitleLabel')}
+				size="sm"
+				closeLabel={t('ui.common.close')}
+			>
+				<p className="mb-3 text-xs text-fg-muted">
+					{t('setting.appearance.customTitleHint')}
+				</p>
+				<CustomTitleCard onSaved={() => setCustomTitleOpen(false)} />
+			</Modal>
 		</>
 	)
 }
