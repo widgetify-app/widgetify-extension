@@ -10,17 +10,28 @@ function isBlank(char: string): boolean {
 	return code < 0x20 || code === 0x7f || /\s/.test(char)
 }
 
+export function countCustomTitleChars(value: string): number {
+	return Array.from(value).length
+}
+
+export function capCustomTitleInput(raw: string, maxLength: number): string {
+	return Array.from(raw).slice(0, maxLength).join('')
+}
+
 export function normalizeCustomTitle(raw: string, maxLength: number): string {
-	const spaced = [...raw].map((char) => (isBlank(char) ? ' ' : char)).join('')
-	return spaced.replace(/ +/g, ' ').trim().slice(0, maxLength).trim()
+	const spaced = Array.from(raw)
+		.map((char) => (isBlank(char) ? ' ' : char))
+		.join('')
+	const collapsed = spaced.replace(/ +/g, ' ').trim()
+	return Array.from(collapsed).slice(0, maxLength).join('').trim()
 }
 
 export function isCustomBrowserTitleItem(item: UserInventoryItem): boolean {
 	return item.meta?.custom === true
 }
 
-export function findCustomBrowserTitle(
+export function findCustomBrowserTitles(
 	inventory?: UserInventoryResponse
-): UserInventoryItem | undefined {
-	return inventory?.browser_titles?.find(isCustomBrowserTitleItem)
+): UserInventoryItem[] {
+	return (inventory?.browser_titles ?? []).filter(isCustomBrowserTitleItem)
 }

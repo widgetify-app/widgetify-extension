@@ -100,15 +100,21 @@ async function processBrowserTitle(browserTitle: UserInventoryItem | null) {
 		if (!browserTitle) return
 
 		const stored = await getFromStorage('browserTitle')
-		if (stored?.isCustom) return
-
-		if (browserTitle.value === document.title) return
+		const isCustom = browserTitle.meta?.custom === true
+		if (
+			stored?.id === browserTitle.id &&
+			stored?.template === browserTitle.value &&
+			Boolean(stored?.isCustom) === isCustom &&
+			browserTitle.value === document.title
+		) {
+			return
+		}
 
 		await setToStorage('browserTitle', {
 			id: browserTitle.id,
 			name: browserTitle.name || t('navbar.sync.unnamed'),
 			template: browserTitle.value,
-			isCustom: browserTitle.meta?.custom === true,
+			isCustom,
 		})
 
 		document.title = browserTitle.value

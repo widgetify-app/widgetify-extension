@@ -3,18 +3,14 @@ import { getFromStorage } from '@/common/storage'
 import { listenEvent } from '@/common/utils/call-event'
 import { useAuth } from '@/context/auth.context'
 import { useGetUserInventory } from '@/services/market/get-user-inventory.hook'
+import type { UserInventoryItem } from '@/services/market/market.interface'
 import { APPEARANCE_INVENTORY_TYPES } from '../constants'
-import { findCustomBrowserTitle } from '../utils/custom-title'
+import { findCustomBrowserTitles } from '../utils/custom-title'
 
 interface StoredBrowserTitle {
 	id: string
 	template: string
 	isCustom?: boolean
-}
-
-interface OwnedCustomTitle {
-	id: string
-	value: string
 }
 
 export function useCustomBrowserTitle() {
@@ -49,24 +45,11 @@ export function useCustomBrowserTitle() {
 		return stopListening
 	}, [])
 
-	const inventoryItem = findCustomBrowserTitle(inventory)
-	const localCustom = current?.isCustom
-		? { id: current.id, value: current.template }
-		: undefined
-	const owned: OwnedCustomTitle | undefined = inventoryItem
-		? { id: inventoryItem.id, value: inventoryItem.value }
-		: localCustom
-	const active = Boolean(
-		current &&
-			owned &&
-			(current.id === owned.id ||
-				(current.isCustom && current.template === owned.value))
-	)
+	const ownedTitles: UserInventoryItem[] = findCustomBrowserTitles(inventory)
 
 	return {
 		current,
-		owned,
-		active,
+		ownedTitles,
 		isLoading: isAuthenticated && isLoading,
 	}
 }

@@ -328,7 +328,8 @@ Source: `src/services/market`, `src/services/gallery`, `src/services/mini-apps`
 | `GET /market` | yes | `page`, `limit`, `type` | `{ items, totalPages, total? }` |
 | `GET /market/@me/inventory` | yes | `page`, `limit`, `type` | `{ fonts, browser_titles, themes, pets?, pet_backgrounds?, pagination: { totalPages, total } }` |
 | `POST /market/purchase` | yes | `{ itemId* }` | `{ success, message, remainingCoins }` |
-| `POST /market/browser-title/custom` | yes | `{ title*, browserTitleId? }`: `title` is non-empty and at most 60 characters; pass `browserTitleId` to edit a custom title the user already owns | `{ success, message, remainingCoins, browserTitle: { id, name?, value } }` |
+| `POST /market/browser-title/custom` | yes | `{ title* }`: non-empty, max 60 Unicode code points; always creates a new immutable item | `{ success, message, remainingCoins, browserTitle: { id, name?, value } }` |
+| `DELETE /market/browser-title/custom/:id` | yes | path param `id` (owned custom title) | `{ success, message }` |
 | `GET /market/packages/coins` | yes | `page`, `limit` | `{ data: { packages, totalPages, currentPage, totalCount } }`. A package is `{ id, price, title, description, coin }` |
 | `POST /market/packages/coins/purchase` | yes | `{ packageId* }` | `{ data: { url } }`. The app sends the user to `url` to pay |
 | `GET /market/packages/vip` | yes | | `{ data: { packages } }`. A plan is `{ id, title, price, days, isActive, isClaimed?, order?, meta?, createdAt?, updatedAt? }` |
@@ -342,7 +343,7 @@ Source: `src/services/market`, `src/services/gallery`, `src/services/mini-apps`
 
 The market `type` is one of `BROWSER_TITLE`, `FONT`, `THEME`, `PET`, `PET_BACKGROUND` or `wallpapers`. The shapes are in `src/services/market`, `src/services/gallery/get-gallery-assets.hook.ts` and `src/services/mini-apps/mini-apps.interface.ts`.
 
-A custom browser title is a normal `BROWSER_TITLE` inventory item with `meta.custom = true`. `GET /market/@me/inventory` must return it in `browser_titles` with its current `value` so the app keeps showing it as an owned card. The first `POST /market/browser-title/custom` call has no `browserTitleId`: it costs 60 coins, creates the item, and must reject with `NOT_ENOUGH_COINS` when the balance is short, deducting the price once in the same transaction. A call with `browserTitleId` edits that owned item and charges nothing; it must reject with `NOT_FOUND` or `FORBIDDEN` when the id does not exist or belongs to another user. Applying a title, custom or not, still uses `PUT /extension/@me/browser-title` with `{ browserTitleId }` and never charges coins.
+A custom browser title is an immutable `BROWSER_TITLE` inventory item with `meta.custom = true`. `GET /market/@me/inventory` must return all owned custom titles in `browser_titles` with their fixed `value` so the app shows each one as a selectable card with a Delete button. Every `POST /market/browser-title/custom` call charges 60 coins atomically in the same transaction that creates the new item, and must reject with `NOT_ENOUGH_COINS` when the balance is short; purchased titles cannot be edited (no `browserTitleId` update path). Deleting a custom title calls `DELETE /market/browser-title/custom/:id` only after the client's 5-second Undo toast expires; it must reject with `NOT_FOUND` or `FORBIDDEN` when the id does not exist or belongs to another user, and fall back to the default browser title if the deleted item was active. Applying a title, custom or not, still uses `PUT /extension/@me/browser-title` with `{ browserTitleId }` and never charges coins.
 
 ## Widgets on the canvas
 

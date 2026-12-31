@@ -328,7 +328,8 @@
 | `GET /market` | بله | `page`، `limit`، `type` | `{ items, totalPages, total? }` |
 | `GET /market/@me/inventory` | بله | `page`، `limit`، `type` | `{ fonts, browser_titles, themes, pets?, pet_backgrounds?, pagination: { totalPages, total } }` |
 | `POST /market/purchase` | بله | `{ itemId* }` | `{ success, message, remainingCoins }` |
-| `POST /market/browser-title/custom` | بله | `{ title*, browserTitleId? }`: `title` خالی نباشد و حداکثر ۶۰ حرف باشد؛ برای ویرایش عنوان دلخواهی که کاربر از قبل دارد `browserTitleId` را بفرستید | `{ success, message, remainingCoins, browserTitle: { id, name?, value } }` |
+| `POST /market/browser-title/custom` | بله | `{ title* }`: خالی نباشد، حداکثر ۶۰ کاراکتر یونیکد (code point)؛ همیشه یک آیتم ثابت جدید می‌سازد | `{ success, message, remainingCoins, browserTitle: { id, name?, value } }` |
+| `DELETE /market/browser-title/custom/:id` | بله | پارامتر مسیر `id` (عنوان دلخواه متعلق به کاربر) | `{ success, message }` |
 | `GET /market/packages/coins` | بله | `page`، `limit` | `{ data: { packages, totalPages, currentPage, totalCount } }`. هر پکیج `{ id, price, title, description, coin }` است |
 | `POST /market/packages/coins/purchase` | بله | `{ packageId* }` | `{ data: { url } }`. افزونه کاربر را برای پرداخت به `url` می‌برد |
 | `GET /market/packages/vip` | بله | | `{ data: { packages } }`. هر پلن `{ id, title, price, days, isActive, isClaimed?, order?, meta?, createdAt?, updatedAt? }` است |
@@ -342,7 +343,7 @@
 
 `type` فروشگاه یکی از `BROWSER_TITLE`، `FONT`، `THEME`، `PET`، `PET_BACKGROUND` یا `wallpapers` است. شکل‌ها در `src/services/market`، `src/services/gallery/get-gallery-assets.hook.ts` و `src/services/mini-apps/mini-apps.interface.ts` هستند.
 
-عنوان دلخواه یک آیتم عادی `BROWSER_TITLE` در انبار کاربر است که `meta.custom = true` دارد. `GET /market/@me/inventory` باید آن را با `value` فعلی‌اش در `browser_titles` برگرداند تا افزونه همیشه آن را به‌عنوان کارت خریده‌شده نشان دهد. اولین درخواست `POST /market/browser-title/custom` که `browserTitleId` ندارد ۶۰ ویج‌کوین هزینه دارد، آیتم را می‌سازد و اگر موجودی کم باشد باید با `NOT_ENOUGH_COINS` رد شود؛ کسر قیمت باید یک‌بار و در همان تراکنش ساخت آیتم انجام شود. درخواستی که `browserTitleId` دارد همان آیتم خریداری‌شده را ویرایش می‌کند و هزینه‌ای ندارد؛ اگر شناسه وجود نداشته باشد یا مال کاربر دیگری باشد باید با `NOT_FOUND` یا `FORBIDDEN` رد شود. فعال‌سازی هر عنوان، چه دلخواه چه آماده، همچنان با `PUT /extension/@me/browser-title` و `{ browserTitleId }` انجام می‌شود و ویج‌کوین کم نمی‌کند.
+عنوان دلخواه یک آیتم ثابت و غیرقابل‌ویرایش `BROWSER_TITLE` در انبار کاربر است که `meta.custom = true` دارد. `GET /market/@me/inventory` باید همهٔ عنوان‌های دلخواه خریداری‌شده را در `browser_titles` با `value` ثابت برگرداند تا افزونه هر کدام را به‌صورت کارت قابل‌انتخاب همراه با دکمهٔ حذف نشان دهد. هر درخواست `POST /market/browser-title/custom` به‌صورت اتمیک ۶۰ ویج‌کوین کم می‌کند و یک آیتم جدید می‌سازد و در صورت کمبود موجودی باید با `NOT_ENOUGH_COINS` رد شود؛ هیچ مسیر ویرایشی (`browserTitleId`) برای عنوان‌های خریداری‌شده وجود ندارد. حذف عنوان دلخواه فقط بعد از انقضای توست ۵ ثانیه‌ای بازگردانی (Undo) با `DELETE /market/browser-title/custom/:id` ارسال می‌شود؛ سرور باید مالکیت را بررسی کند (در غیر این صورت `NOT_FOUND` یا `FORBIDDEN`) و اگر عنوان حذف‌شده فعال بوده، عنوان تب حساب را به حالت پیش‌فرض برگرداند. فعال‌سازی هر عنوان، چه دلخواه چه آماده، همچنان با `PUT /extension/@me/browser-title` و `{ browserTitleId }` انجام می‌شود و ویج‌کوین کم نمی‌کند.
 
 ## ویجت‌های روی بوم
 

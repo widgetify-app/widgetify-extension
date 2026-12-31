@@ -9,6 +9,7 @@ import type { UserInventoryResponse } from '@/services/market/market.interface'
 import { APPEARANCE_INVENTORY_TYPES, BUNDLED_OPTIONS, INVENTORY_LIST } from '../constants'
 import { useActiveValues } from '../hooks/use-active-values'
 import { useApplyItem } from '../hooks/use-apply-item'
+import { useDeleteCustomTitle } from '../hooks/use-delete-custom-title'
 import { useStoreItems } from '../hooks/use-store-items'
 import type { AppearanceItemType, StoreItem } from '../types'
 import {
@@ -45,6 +46,7 @@ export function StoreItemPicker({
 	const { items } = useStoreItems()
 	const active = useActiveValues()
 	const apply = useApplyItem()
+	const deleteCustomTitle = useDeleteCustomTitle()
 	const [detail, setDetail] = useState<StoreItem | null>(null)
 	const [isDetailOpen, setIsDetailOpen] = useState(false)
 
@@ -96,8 +98,27 @@ export function StoreItemPicker({
 							key={item.id}
 							media={<ItemPreview item={item} />}
 							aspect={previewAspect(type)}
-							title={item.name}
+							title={item.isCustom ? item.value : item.name}
 							selected={isActive}
+							alwaysShowActions={Boolean(item.isCustom)}
+							actions={
+								item.isCustom ? (
+									<button
+										type="button"
+										aria-label={t(
+											'setting.appearance.customTitleDeleteAria',
+											{ p0: item.value }
+										)}
+										onClick={(e) => {
+											e.stopPropagation()
+											void deleteCustomTitle(item)
+										}}
+										className="grid rounded-lg cursor-pointer size-6 place-items-center bg-scrim text-image-fg hover:bg-danger hover:text-on-danger transition-ui focus-visible:focus-ring"
+									>
+										<Icon name="trash" size={12} />
+									</button>
+								) : undefined
+							}
 							meta={
 								isActive && (
 									<span className="grid rounded-full size-5 place-items-center bg-brand text-on-brand">
@@ -170,12 +191,14 @@ function usableOptions(
 	type: AppearanceItemType,
 	storeItems: StoreItem[]
 ): StoreItem[] {
-	const fromInventory = (inventory?.[INVENTORY_LIST[type]] ?? [])
-		.map((item) => inventoryItemToStoreItem(item, type))
-		.filter((item) => !item.isCustom)
-	return uniqueByValue([
+	const fromInventory = (inventory?.[INVENTORY_LIST[type]] ?? []).map((item) =>
+		inventoryItemToStoreItem(item, type)
+	)
+	const customItems = fromInventory.filter((item) => item.isCustom)
+	const regularItems = uniqueByValue([
 		...BUNDLED_OPTIONS[type],
-		...fromInventory,
+		...fromInventory.filter((item) => !item.isCustom),
 		...storeItems.filter((item) => item.isOwned),
 	])
+	return [...regularItems, ...customItems]
 }

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { getMainClient } from '@/services/api'
+import { buildCustomTitlePurchasePayload } from '@/services/market/custom-browser-title'
 import {
 	MarketItemType,
 	type UserInventoryItem,
@@ -10,7 +11,6 @@ import { userKeys } from '@/services/user/user.keys'
 
 interface PurchaseCustomBrowserTitleParams {
 	title: string
-	browserTitleId?: string
 }
 
 interface CustomBrowserTitle {
@@ -34,11 +34,11 @@ export const usePurchaseCustomBrowserTitle = () => {
 		Error,
 		PurchaseCustomBrowserTitleParams
 	>({
-		mutationFn: async ({ title, browserTitleId }) => {
+		mutationFn: async ({ title }) => {
 			const client = getMainClient()
 			const { data } = await client.post<PurchaseCustomBrowserTitleResponse>(
 				'/market/browser-title/custom',
-				{ title, browserTitleId }
+				buildCustomTitlePurchasePayload(title)
 			)
 			return data
 		},
@@ -56,16 +56,12 @@ export const usePurchaseCustomBrowserTitle = () => {
 							meta: { custom: true },
 						}
 						const titles = old.browser_titles ?? []
-						const exists = titles.some((title) => title.id === item.id)
+						if (titles.some((title) => title.id === item.id)) {
+							return old
+						}
 						return {
 							...old,
-							browser_titles: exists
-								? titles.map((title) =>
-										title.id === item.id
-											? { ...title, ...item }
-											: title
-									)
-								: [...titles, item],
+							browser_titles: [...titles, item],
 						}
 					}
 				)

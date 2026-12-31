@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'bun:test'
+import { buildCustomTitlePurchasePayload } from '@/services/market/custom-browser-title'
 import { MarketItemType } from '@/services/market/market.interface'
 import {
-	findCustomBrowserTitle,
+	capCustomTitleInput,
+	countCustomTitleChars,
+	findCustomBrowserTitles,
 	isCustomBrowserTitleItem,
 	normalizeCustomTitle,
 } from '../utils/custom-title'
+import {
+	CUSTOM_TAB_TITLE_UNDO_MS,
+	createPendingDeleteController,
+} from '../utils/custom-title-delete'
 
 describe('normalizeCustomTitle', () => {
 	it('trims and collapses spaces and newlines into one space', () => {
@@ -26,9 +33,24 @@ describe('normalizeCustomTitle', () => {
 		expect(normalizeCustomTitle('   \n\t ', 60)).toBe('')
 		expect(normalizeCustomTitle('', 60)).toBe('')
 	})
+
+	it('slices by Unicode code points without splitting emojis', () => {
+		const input = `${'a'.repeat(59)}🚀🔥`
+		const result = normalizeCustomTitle(input, 60)
+		expect(result).toBe(`${'a'.repeat(59)}🚀`)
+		expect(countCustomTitleChars(result)).toBe(60)
+		// Ensure no lone UTF-16 surrogates remain
+		expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(result)).toBe(false)
+		expect(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(result)).toBe(false)
+	})
+
+	it('caps raw input safely by Unicode code points', () => {
+		expect(capCustomTitleInput('🚀🔥✨🌟', 2)).toBe('🚀🔥')
+		expect(countCustomTitleChars('🚀🔥')).toBe(2)
+	})
 })
 
-describe('custom browser title ownership', () => {
+describe('custom browser title ownership and purchase payload', () => {
 	const title = (id: string, extra: Record<string, unknown> = {}) => ({
 		id,
 		type: MarketItemType.BROWSER_TITLE,
@@ -46,27 +68,205 @@ describe('custom browser title ownership', () => {
 		expect(isCustomBrowserTitleItem(title('c'))).toBe(false)
 	})
 
-	it('finds the owned custom title among inventory titles', () => {
-		const custom = title('mine', { meta: { custom: true } })
+	it('returns all owned custom titles from inventory', () => {
+		const first = title('mine-1', { meta: { custom: true } })
+		const second = title('mine-2', { meta: { custom: true } })
 		expect(
-			findCustomBrowserTitle({
+			findCustomBrowserTitles({
 				fonts: [],
 				themes: [],
-				pagination: { totalPages: 1, total: 2 },
-				browser_titles: [title('ready'), custom],
+				pagination: { totalPages: 1, total: 3 },
+				browser_titles: [title('ready'), first, second],
 			})
-		).toEqual(custom)
+		).toEqual([first, second])
 	})
 
-	it('returns undefined when inventory is missing or has no custom title', () => {
-		expect(findCustomBrowserTitle(undefined)).toBeUndefined()
+	it('returns empty array when inventory is missing or has no custom title', () => {
+		expect(findCustomBrowserTitles(undefined)).toEqual([])
 		expect(
-			findCustomBrowserTitle({
+			findCustomBrowserTitles({
 				fonts: [],
 				themes: [],
 				pagination: { totalPages: 0, total: 0 },
 				browser_titles: [],
 			})
-		).toBeUndefined()
+		).toEqual([])
+	})
+
+	it('builds a purchase payload with only title and no browserTitleId edit field', () => {
+		const payload = buildCustomTitlePurchasePayload('My Title')
+		expect(payload).toEqual({ title: 'My Title' })
+		expect('browserTitleId' in payload).toBe(false)
+	})
+})
+
+describe('custom title pending delete controller (5s undo)', () => {
+	function createFakeTimers() {
+		let nextId = 1
+		const tasks = new Map<number, { fn: () => void; ms: number }>()
+		return {
+			tasks,
+			setTimer: (fn: () => void, ms: number) => {
+				const id = nextId++
+				tasks.set(id, { fn, ms })
+				return id as unknown as ReturnType<typeof setTimeout>
+			},
+			clearTimer: (handle: ReturnType<typeof setTimeout>) => {
+				tasks.delete(handle as unknown as number)
+			},
+			fireAll: () => {
+				const current = [...tasks.entries()]
+				tasks.clear()
+				for (const [, task] of current) {
+					task.fn()
+				}
+			},
+			fire: (id: number) => {
+				const task = tasks.get(id)
+				if (!task) return
+				tasks.delete(id)
+				task.fn()
+			},
+		}
+	}
+
+	it('uses a 5000ms undo window', () => {
+		expect(CUSTOM_TAB_TITLE_UNDO_MS).toBe(5000)
+	})
+
+	it('removes optimistically and restores without committing when undone within 5s', () => {
+		const timers = createFakeTimers()
+		let items = [{ id: 'c1', value: 'First' }]
+		const committed: string[] = []
+		let undoneCount = 0
+
+		const controller = createPendingDeleteController<{ id: string; value: string }>({
+			setTimer: timers.setTimer,
+			clearTimer: timers.clearTimer,
+			getId: (item) => item.id,
+			onOptimisticRemove: ({ id }) => {
+				items = items.filter((item) => item.id !== id)
+			},
+			onRestore: ({ item }) => {
+				items = [...items, item]
+			},
+			onCommit: ({ id }) => {
+				committed.push(id)
+			},
+			onUndo: () => {
+				undoneCount += 1
+			},
+		})
+
+		expect(controller.schedule({ id: 'c1', value: 'First' }, undefined)).toBe(true)
+		expect(items).toEqual([])
+		expect([...timers.tasks.values()][0].ms).toBe(5000)
+
+		expect(controller.undo('c1')).toBe(true)
+		expect(items).toEqual([{ id: 'c1', value: 'First' }])
+		expect(undoneCount).toBe(1)
+		expect(timers.tasks.size).toBe(0)
+
+		timers.fireAll()
+		expect(committed).toEqual([])
+	})
+
+	it('commits once after 5s expiry and ignores later undo calls', async () => {
+		const timers = createFakeTimers()
+		let items = [{ id: 'c1', value: 'First' }]
+		const committed: string[] = []
+
+		const controller = createPendingDeleteController<{ id: string; value: string }>({
+			setTimer: timers.setTimer,
+			clearTimer: timers.clearTimer,
+			getId: (item) => item.id,
+			onOptimisticRemove: ({ id }) => {
+				items = items.filter((item) => item.id !== id)
+			},
+			onRestore: ({ item }) => {
+				items = [...items, item]
+			},
+			onCommit: ({ id }) => {
+				committed.push(id)
+			},
+		})
+
+		controller.schedule({ id: 'c1', value: 'First' }, undefined)
+		timers.fireAll()
+		await Promise.resolve()
+
+		expect(committed).toEqual(['c1'])
+		expect(items).toEqual([])
+		expect(controller.undo('c1')).toBe(false)
+		expect(items).toEqual([])
+	})
+
+	it('rolls back and reports error when final delete fails', async () => {
+		const timers = createFakeTimers()
+		let items = [{ id: 'c1', value: 'First' }]
+		let reportedError: unknown
+
+		const controller = createPendingDeleteController<{ id: string; value: string }>({
+			setTimer: timers.setTimer,
+			clearTimer: timers.clearTimer,
+			getId: (item) => item.id,
+			onOptimisticRemove: ({ id }) => {
+				items = items.filter((item) => item.id !== id)
+			},
+			onRestore: ({ item }) => {
+				items = [...items, item]
+			},
+			onCommit: async () => {
+				throw new Error('network error')
+			},
+			onCommitError: (_entry, error) => {
+				reportedError = error
+			},
+		})
+
+		controller.schedule({ id: 'c1', value: 'First' }, undefined)
+		timers.fireAll()
+		await Promise.resolve()
+		await Promise.resolve()
+
+		expect(items).toEqual([{ id: 'c1', value: 'First' }])
+		expect(reportedError).toBeInstanceOf(Error)
+	})
+
+	it('tracks multiple independent pending deletes and rejects duplicate schedule', async () => {
+		const timers = createFakeTimers()
+		let items = [
+			{ id: 'c1', value: 'One' },
+			{ id: 'c2', value: 'Two' },
+		]
+		const committed: string[] = []
+
+		const controller = createPendingDeleteController<{ id: string; value: string }>({
+			setTimer: timers.setTimer,
+			clearTimer: timers.clearTimer,
+			getId: (item) => item.id,
+			onOptimisticRemove: ({ id }) => {
+				items = items.filter((item) => item.id !== id)
+			},
+			onRestore: ({ item }) => {
+				items = [...items, item]
+			},
+			onCommit: ({ id }) => {
+				committed.push(id)
+			},
+		})
+
+		expect(controller.schedule({ id: 'c1', value: 'One' }, undefined)).toBe(true)
+		expect(controller.schedule({ id: 'c1', value: 'One' }, undefined)).toBe(false)
+		expect(controller.schedule({ id: 'c2', value: 'Two' }, undefined)).toBe(true)
+		expect(controller.pendingIds()).toEqual(['c1', 'c2'])
+
+		expect(controller.undo('c1')).toBe(true)
+		expect(items).toEqual([{ id: 'c1', value: 'One' }])
+
+		timers.fireAll()
+		await Promise.resolve()
+		expect(committed).toEqual(['c2'])
+		expect(items).toEqual([{ id: 'c1', value: 'One' }])
 	})
 })
