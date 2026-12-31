@@ -191,6 +191,28 @@ export const setting = {
 	'setting.appearance.tabTitleLabel': 'عنوان تب',
 	'setting.appearance.tabTitleHint':
 		'اسمی که روی تب مرورگرت میبینی، تا بین تب‌ها زود پیداش کنی',
+	'setting.appearance.customTitleLabel': 'عنوان دلخواه جدید',
+	'setting.appearance.customTitleHint':
+		'هر عنوان دلخواه با {p0} ویج‌کوین ساخته میشه و پس از ساخت قابل ویرایش نیست؛ بعد از خرید مثل یه کارت توی لیست عنوان‌ها میاد و هر وقت بخوای می‌تونی حذفش کنی',
+	'setting.appearance.customTitlePlaceholder': 'مثلا کارهای امروز',
+	'setting.appearance.customTitleSaved': 'عنوان تب ساخته و فعال شد',
+	'setting.appearance.customTitleSaveFailed': 'ساخت عنوان تب نشد',
+	'setting.appearance.customTitlePriceShort': '{p0} ویج‌کوین',
+	'setting.appearance.customTitleLoginRequired':
+		'برای خرید عنوان دلخواه اول وارد حسابت شو',
+	'setting.appearance.customTitleNotEnough':
+		'ویج‌کوین کافی نداری؛ هر عنوان دلخواه {p0} ویج‌کوین قیمت داره و الان {p1} ویج‌کوین داری',
+	'setting.appearance.customTitleBuy': 'خرید',
+	'setting.appearance.customTitleWriteTitle': 'اول یه عنوان بنویس',
+	'setting.appearance.customTitleSavedNotApplied':
+		'عنوان ساخته شد ولی فعال نشد؛ از لیست عنوان‌ها دوباره انتخابش کن',
+	'setting.appearance.customTitleDeleteAria': 'حذف عنوان {p0}',
+	'setting.appearance.customTitleDeletedToast': 'عنوان «{p0}» حذف شد',
+	'setting.appearance.customTitleUndoHint': 'می‌خوای بازگردانی کنی؟',
+	'setting.appearance.customTitleUndo': 'بازگردانی',
+	'setting.appearance.customTitleDeleteFailed':
+		'حذف عنوان تب نشد و دوباره برگردانده شد',
+	'setting.appearance.customTitleCounter': '{p0} از {p1}',
 	'setting.tabManager.sectionsAria': 'بخش‌های تنظیمات',
 	'setting.tabManager.newBadge': 'جدید',
 	'setting.timezone.label': 'منطقه‌ی زمانی',

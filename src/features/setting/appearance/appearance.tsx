@@ -1,7 +1,7 @@
 import { t } from '@/common/i18n'
 import Analytics from '@/analytics'
 import { callEvent } from '@/common/utils/call-event'
-import { StoreItemPicker } from '@/features/market/market'
+import { CustomTitleCard, StoreItemPicker } from '@/features/market/market'
 import { MarketItemType } from '@/services/market/market.interface'
 
 export function AppearanceSettingTab() {
@@ -33,6 +33,7 @@ export function AppearanceSettingTab() {
 					Analytics.event('browser_title_market_opened')
 					callEvent('openMarketModal', { filter: MarketItemType.BROWSER_TITLE })
 				}}
+				extraOption={<CustomTitleCard />}
 			/>
 		</div>
 	)

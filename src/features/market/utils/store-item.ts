@@ -1,6 +1,7 @@
 import { t } from '@/common/i18n'
 import type { Wallpaper } from '@/common/types/wallpaper.interface'
 import type { MarketItem, UserInventoryItem } from '@/services/market/market.interface'
+import { isCustomBrowserTitleItem } from './custom-title'
 import type {
 	ItemState,
 	StoreItem,
@@ -67,6 +68,7 @@ export function inventoryItemToStoreItem(
 		price: 0,
 		isOwned: true,
 		canTryOn: false,
+		isCustom: isCustomBrowserTitleItem(item),
 		description: item.description || undefined,
 	}
 }

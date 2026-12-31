@@ -35,6 +35,7 @@ export interface StoreItem {
 	price: number
 	isOwned: boolean
 	canTryOn: boolean
+	isCustom?: boolean
 	description?: string
 	image?: string
 	wallpaper?: Wallpaper

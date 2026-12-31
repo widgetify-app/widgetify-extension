@@ -9,6 +9,7 @@ interface TileProps extends TileVariantProps {
 	meta?: ReactNode
 	overlay?: ReactNode
 	actions?: ReactNode
+	alwaysShowActions?: boolean
 	label?: string
 	bare?: boolean
 	className?: string
@@ -21,6 +22,7 @@ export function Tile({
 	meta,
 	overlay,
 	actions,
+	alwaysShowActions,
 	label,
 	bare,
 	selected,
@@ -50,7 +52,14 @@ export function Tile({
 				)}
 			</button>
 			{actions && (
-				<div className="absolute flex gap-1 opacity-0 top-2 end-2 transition-ui group-hover:opacity-100 focus-within:opacity-100">
+				<div
+					className={cn(
+						'absolute flex gap-1 top-2 end-2 transition-ui',
+						alwaysShowActions
+							? 'opacity-100'
+							: 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
+					)}
+				>
 					{actions}
 				</div>
 			)}

@@ -1,12 +1,21 @@
-import { t } from '@/common/i18n'
 import { useState } from 'react'
-import { Button, Chip, EmptyState, TabNavigation } from '@/components/ui'
-import { CATEGORY_COPY } from '../constants'
+import Analytics from '@/analytics'
+import { t } from '@/common/i18n'
+import { Button, Chip, EmptyState, Modal, TabNavigation, Tile } from '@/components/ui'
+import { Icon } from '@/icons'
+import { CATEGORY_COPY, CUSTOM_TAB_TITLE_PRICE } from '../constants'
+import { useApplyItem } from '../hooks/use-apply-item'
+import { useCustomBrowserTitle } from '../hooks/use-custom-browser-title'
+import { useDeleteCustomTitle } from '../hooks/use-delete-custom-title'
 import { useItemState } from '../hooks/use-item-state'
 import { useStoreItems } from '../hooks/use-store-items'
 import type { CategoryType, ItemState, StoreItem } from '../types'
-import { faNumber, sortByState } from '../utils/store-item'
+import { faNumber, inventoryItemToStoreItem, sortByState } from '../utils/store-item'
 import { CategoryHeader } from './category-header'
+import { CustomTitleCard } from './custom-title-card'
+import { TabTitlePreview } from './previews/tab-title-preview'
+import { CoinAmount } from './store-item/coin-amount'
+import { ItemStateTag } from './store-item/item-state-tag'
 import { StoreItemTile } from './store-item/store-item-tile'
 import { TileGrid, TileSkeletons } from './tile-grid'
 
@@ -39,18 +48,52 @@ export function CategoryView({
 }: CategoryViewProps) {
 	const { items, isLoading, isError, refetch } = useStoreItems()
 	const stateOf = useItemState()
+	const apply = useApplyItem()
+	const deleteCustomTitle = useDeleteCustomTitle()
+	const { ownedTitles } = useCustomBrowserTitle()
 	const [ownership, setOwnership] = useState<Ownership>('all')
 	const [petKind, setPetKind] = useState<PetKind>(defaultPetKind)
+	const [customTitleOpen, setCustomTitleOpen] = useState(false)
 	const copy = CATEGORY_COPY[type]
 
 	const shownType = type === 'PET' ? petKind : type
 	const source = items.filter((item) => item.type === shownType)
-	const countOf = (filter: Ownership) =>
-		source.filter((item) => OWNERSHIP_STATES[filter].includes(stateOf(item))).length
+	const customItems: StoreItem[] =
+		type === 'BROWSER_TITLE'
+			? ownedTitles.map((item) => inventoryItemToStoreItem(item, 'BROWSER_TITLE'))
+			: []
+	const customIds = new Set(customItems.map((item) => item.id))
+	const regularSource = source.filter((item) => !customIds.has(item.id))
+
+	const showsCreateTile = (filter: Ownership) =>
+		type === 'BROWSER_TITLE' && (filter === 'all' || filter === 'buyable')
+	const visibleCustomItems =
+		type === 'BROWSER_TITLE' && ownership !== 'buyable'
+			? sortByState(customItems, stateOf)
+			: []
+	const countOf = (filter: Ownership) => {
+		const regularCount = regularSource.filter((item) =>
+			OWNERSHIP_STATES[filter].includes(stateOf(item))
+		).length
+		const customCount =
+			type === 'BROWSER_TITLE' && filter !== 'buyable' ? customItems.length : 0
+		const createCount = showsCreateTile(filter) ? 1 : 0
+		return regularCount + customCount + createCount
+	}
 	const visible = sortByState(
-		source.filter((item) => OWNERSHIP_STATES[ownership].includes(stateOf(item))),
+		regularSource.filter((item) =>
+			OWNERSHIP_STATES[ownership].includes(stateOf(item))
+		),
 		stateOf
 	)
+	const showCreateTile = showsCreateTile(ownership)
+	const hasAnyTile =
+		visible.length > 0 || visibleCustomItems.length > 0 || showCreateTile
+
+	const openCustomTitle = () => {
+		Analytics.event('custom_tab_title_store_opened')
+		setCustomTitleOpen(true)
+	}
 
 	const filterChip = (filter: Ownership, label: string) => (
 		<Chip
@@ -98,13 +141,68 @@ export function CategoryView({
 				/>
 			) : isLoading ? (
 				<TileSkeletons count={6} wide={copy.wide} />
-			) : visible.length === 0 ? (
+			) : !hasAnyTile ? (
 				<EmptyCategory
 					ownership={ownership}
 					onShowAll={() => setOwnership('all')}
 				/>
 			) : (
 				<TileGrid wide={copy.wide}>
+					{showCreateTile && (
+						<Tile
+							media={
+								<TabTitlePreview
+									title={t('setting.appearance.customTitlePlaceholder')}
+								/>
+							}
+							aspect="short"
+							title={t('setting.appearance.customTitleLabel')}
+							selected={customTitleOpen}
+							meta={<CoinAmount amount={CUSTOM_TAB_TITLE_PRICE} />}
+							overlay={
+								<span className="absolute z-10 grid rounded-lg top-2 start-2 size-6 place-items-center bg-scrim text-image-fg backdrop-glass">
+									<Icon name="plus" size={12} />
+								</span>
+							}
+							onClick={openCustomTitle}
+						/>
+					)}
+					{visibleCustomItems.map((item) => {
+						const state = stateOf(item)
+						return (
+							<Tile
+								key={item.id}
+								media={<TabTitlePreview title={item.value} />}
+								aspect="short"
+								title={item.value}
+								selected={state === 'active'}
+								meta={
+									<ItemStateTag
+										state={state}
+										price={CUSTOM_TAB_TITLE_PRICE}
+									/>
+								}
+								alwaysShowActions
+								actions={
+									<button
+										type="button"
+										aria-label={t(
+											'setting.appearance.customTitleDeleteAria',
+											{ p0: item.value }
+										)}
+										onClick={(e) => {
+											e.stopPropagation()
+											void deleteCustomTitle(item)
+										}}
+										className="grid rounded-lg cursor-pointer size-6 place-items-center bg-scrim text-image-fg hover:bg-danger hover:text-on-danger transition-ui focus-visible:focus-ring"
+									>
+										<Icon name="trash" size={12} />
+									</button>
+								}
+								onClick={() => void apply(item)}
+							/>
+						)
+					})}
 					{visible.map((item) => (
 						<StoreItemTile
 							key={item.id}
@@ -116,6 +214,21 @@ export function CategoryView({
 					))}
 				</TileGrid>
 			)}
+
+			<Modal
+				isOpen={customTitleOpen}
+				onClose={() => setCustomTitleOpen(false)}
+				title={t('setting.appearance.customTitleLabel')}
+				size="sm"
+				closeLabel={t('ui.common.close')}
+			>
+				<p className="mb-3 text-xs text-fg-muted">
+					{t('setting.appearance.customTitleHint', {
+						p0: faNumber(CUSTOM_TAB_TITLE_PRICE),
+					})}
+				</p>
+				<CustomTitleCard hideHint onSaved={() => setCustomTitleOpen(false)} />
+			</Modal>
 		</>
 	)
 }

@@ -1,5 +1,5 @@
 import { t } from '@/common/i18n'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { cn } from '@/common/utils/cn'
 import { SectionPanel, Tile } from '@/components/ui'
 import { useAuth } from '@/context/auth.context'
@@ -9,6 +9,10 @@ import type { UserInventoryResponse } from '@/services/market/market.interface'
 import { APPEARANCE_INVENTORY_TYPES, BUNDLED_OPTIONS, INVENTORY_LIST } from '../constants'
 import { useActiveValues } from '../hooks/use-active-values'
 import { useApplyItem } from '../hooks/use-apply-item'
+import {
+	useDeleteCustomTitle,
+	usePendingCustomTitleDeleteIds,
+} from '../hooks/use-delete-custom-title'
 import { useStoreItems } from '../hooks/use-store-items'
 import type { AppearanceItemType, StoreItem } from '../types'
 import {
@@ -28,6 +32,7 @@ interface StoreItemPickerProps {
 	title: string
 	description: string
 	onOpenStore: () => void
+	extraOption?: ReactNode
 }
 
 export function StoreItemPicker({
@@ -35,6 +40,7 @@ export function StoreItemPicker({
 	title,
 	description,
 	onOpenStore,
+	extraOption,
 }: StoreItemPickerProps) {
 	const { isAuthenticated } = useAuth()
 	const { data: inventory } = useGetUserInventory(isAuthenticated, {
@@ -43,11 +49,13 @@ export function StoreItemPicker({
 	const { items } = useStoreItems()
 	const active = useActiveValues()
 	const apply = useApplyItem()
+	const deleteCustomTitle = useDeleteCustomTitle()
+	const pendingDeleteIds = usePendingCustomTitleDeleteIds()
 	const [detail, setDetail] = useState<StoreItem | null>(null)
 	const [isDetailOpen, setIsDetailOpen] = useState(false)
 
 	const ofType = items.filter((item) => item.type === type)
-	const options = usableOptions(inventory, type, ofType)
+	const options = usableOptions(inventory, type, ofType, pendingDeleteIds)
 	const usableValues = new Set(options.map((item) => item.value))
 	const inStore = ofType.filter(
 		(item) => !usableValues.has(item.value) && needsPurchase(item)
@@ -94,8 +102,27 @@ export function StoreItemPicker({
 							key={item.id}
 							media={<ItemPreview item={item} />}
 							aspect={previewAspect(type)}
-							title={item.name}
+							title={item.isCustom ? item.value : item.name}
 							selected={isActive}
+							alwaysShowActions={Boolean(item.isCustom)}
+							actions={
+								item.isCustom ? (
+									<button
+										type="button"
+										aria-label={t(
+											'setting.appearance.customTitleDeleteAria',
+											{ p0: item.value }
+										)}
+										onClick={(e) => {
+											e.stopPropagation()
+											void deleteCustomTitle(item)
+										}}
+										className="grid rounded-lg cursor-pointer size-6 place-items-center bg-scrim text-image-fg hover:bg-danger hover:text-on-danger transition-ui focus-visible:focus-ring"
+									>
+										<Icon name="trash" size={12} />
+									</button>
+								) : undefined
+							}
 							meta={
 								isActive && (
 									<span className="grid rounded-full size-5 place-items-center bg-brand text-on-brand">
@@ -111,6 +138,7 @@ export function StoreItemPicker({
 						/>
 					)
 				})}
+				{extraOption}
 			</div>
 
 			{inStore.length > 0 && (
@@ -165,14 +193,19 @@ export function StoreItemPicker({
 function usableOptions(
 	inventory: UserInventoryResponse | undefined,
 	type: AppearanceItemType,
-	storeItems: StoreItem[]
+	storeItems: StoreItem[],
+	pendingDeleteIds: ReadonlySet<string>
 ): StoreItem[] {
 	const fromInventory = (inventory?.[INVENTORY_LIST[type]] ?? []).map((item) =>
 		inventoryItemToStoreItem(item, type)
 	)
-	return uniqueByValue([
+	const customItems = fromInventory.filter(
+		(item) => item.isCustom && !pendingDeleteIds.has(item.id)
+	)
+	const regularItems = uniqueByValue([
 		...BUNDLED_OPTIONS[type],
-		...fromInventory,
+		...fromInventory.filter((item) => !item.isCustom),
 		...storeItems.filter((item) => item.isOwned),
 	])
+	return [...regularItems, ...customItems]
 }

@@ -25,7 +25,7 @@ export function useApplyItem(): (item: StoreItem) => Promise<boolean> {
 	)
 
 	const browserTitleId = async (item: StoreItem): Promise<string> => {
-		if (item.id === DEFAULT_BROWSER_TITLE.id) return item.id
+		if (item.id === DEFAULT_BROWSER_TITLE.id || item.isCustom) return item.id
 		const known = ownedTitleId(inventory, item.value)
 		if (known) return known
 		const { data } = await refetchInventory()
@@ -58,6 +58,7 @@ export function useApplyItem(): (item: StoreItem) => Promise<boolean> {
 					name: item.name,
 					template: item.value,
 					sync: true,
+					isCustom: item.isCustom,
 				})
 				return true
 			}

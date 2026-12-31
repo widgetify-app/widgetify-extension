@@ -40,6 +40,7 @@ export interface EventName {
 		name: string
 		template: string
 		sync: boolean
+		isCustom?: boolean
 	}
 
 	// setting keys

@@ -219,6 +219,72 @@ export function dismissToasts() {
 	toast.dismiss()
 }
 
+export function removeToast(id: string) {
+	toast.remove(id)
+}
+
+interface ActionToastOptions {
+	title: string
+	description?: string
+	actionLabel: string
+	onAction: () => void
+	duration?: number
+	position?: 'top-center' | 'bottom-center'
+}
+
+export function showActionToast({
+	title,
+	description,
+	actionLabel,
+	onAction,
+	duration = 5000,
+	position = 'bottom-center',
+}: ActionToastOptions) {
+	return toast.custom(
+		(toastItem) => (
+			<div
+				dir="rtl"
+				role="status"
+				aria-live="polite"
+				className={cn(
+					'w-full max-w-md min-w-[300px] rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-xl backdrop-blur-xl border border-surface-3 bg-surface-2 text-fg-strong select-none transition-ui duration-200 pointer-events-auto',
+					toastItem.visible
+						? 'opacity-100 translate-y-0 scale-100'
+						: 'opacity-0 translate-y-2 scale-95'
+				)}
+			>
+				<div className="flex items-center flex-1 min-w-0 gap-3">
+					<span className="flex items-center justify-center rounded-full size-8 shrink-0 bg-danger-fill text-danger">
+						<Icon name="trash" size={14} />
+					</span>
+					<div className="flex-1 min-w-0">
+						<p className="m-0 text-xs font-bold leading-tight text-fg-strong truncate">
+							{title}
+						</p>
+						{description && (
+							<p className="m-0 mt-0.5 text-2xs leading-relaxed text-fg-muted">
+								{description}
+							</p>
+						)}
+					</div>
+				</div>
+				<button
+					type="button"
+					onClick={onAction}
+					className="inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-xl bg-brand hover:opacity-90 active:scale-95 text-xs font-semibold text-on-brand transition-ui cursor-pointer select-none"
+				>
+					<Icon name="undo" size={14} />
+					{actionLabel}
+				</button>
+			</div>
+		),
+		{
+			duration,
+			position,
+		}
+	)
+}
+
 export function autoFormatErrorToast(err: any) {
 	const message = translateError(err)
 	showToast(

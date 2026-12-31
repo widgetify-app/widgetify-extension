@@ -10,6 +10,8 @@ import type {
 	StoreView,
 } from './types'
 
+export const CUSTOM_TAB_TITLE_PRICE = 60
+
 interface ItemTypeMeta {
 	label: string
 	icon: IconName
