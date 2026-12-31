@@ -99,6 +99,9 @@ async function processBrowserTitle(browserTitle: UserInventoryItem | null) {
 	try {
 		if (!browserTitle) return
 
+		const pendingDeletes = await getFromStorage('pendingCustomTitleDeletes')
+		if (pendingDeletes?.includes(browserTitle.id)) return
+
 		const stored = await getFromStorage('browserTitle')
 		const isCustom = browserTitle.meta?.custom === true
 		if (

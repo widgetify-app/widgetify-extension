@@ -11,6 +11,8 @@ import {
 import {
 	CUSTOM_TAB_TITLE_UNDO_MS,
 	createPendingDeleteController,
+	isNotFoundDeleteError,
+	replayPendingDeletes,
 } from '../utils/custom-title-delete'
 
 describe('normalizeCustomTitle', () => {
@@ -268,5 +270,160 @@ describe('custom title pending delete controller (5s undo)', () => {
 		await Promise.resolve()
 		expect(committed).toEqual(['c2'])
 		expect(items).toEqual([{ id: 'c1', value: 'One' }])
+	})
+
+	it('flushes pending deletes immediately with keepalive on tab close without double-sending', async () => {
+		const timers = createFakeTimers()
+		const stored = new Set<string>()
+		const calls: Array<{ id: string; keepalive: boolean; reason: string }> = []
+		let restoredCount = 0
+
+		const controller = createPendingDeleteController<{ id: string; value: string }>({
+			setTimer: timers.setTimer,
+			clearTimer: timers.clearTimer,
+			getId: (item) => item.id,
+			persistAdd: (id) => {
+				stored.add(id)
+			},
+			persistRemove: (id) => {
+				stored.delete(id)
+			},
+			onOptimisticRemove: () => {},
+			onRestore: () => {
+				restoredCount += 1
+			},
+			onCommit: ({ id }, meta) => {
+				calls.push({ id, keepalive: meta.keepalive, reason: meta.reason })
+			},
+		})
+
+		controller.schedule({ id: 'c1', value: 'Closing' }, undefined)
+		expect(stored.has('c1')).toBe(true)
+		expect(timers.tasks.size).toBe(1)
+
+		// Simulate beforeunload followed immediately by pagehide
+		const firstFlush = controller.flushPending()
+		const secondFlush = controller.flushPending()
+		await Promise.resolve()
+
+		expect(firstFlush).toEqual(['c1'])
+		expect(secondFlush).toEqual([])
+		expect(timers.tasks.size).toBe(0)
+		expect(calls).toEqual([{ id: 'c1', keepalive: true, reason: 'flush' }])
+		expect(stored.has('c1')).toBe(false)
+		expect(restoredCount).toBe(0)
+
+		// Timer firing after flush should do nothing
+		timers.fireAll()
+		expect(calls).toHaveLength(1)
+	})
+
+	it('keeps pending ID in storage without restoring when unload flush fails', async () => {
+		const timers = createFakeTimers()
+		const stored = new Set<string>()
+		let restoredCount = 0
+		let errorCount = 0
+
+		const controller = createPendingDeleteController<{ id: string; value: string }>({
+			setTimer: timers.setTimer,
+			clearTimer: timers.clearTimer,
+			getId: (item) => item.id,
+			persistAdd: (id) => {
+				stored.add(id)
+			},
+			persistRemove: (id) => {
+				stored.delete(id)
+			},
+			onOptimisticRemove: () => {},
+			onRestore: () => {
+				restoredCount += 1
+			},
+			onCommit: async () => {
+				throw new Error('tab closing network abort')
+			},
+			onCommitError: () => {
+				errorCount += 1
+			},
+		})
+
+		controller.schedule({ id: 'c1', value: 'Crash' }, undefined)
+		controller.flushPending()
+		await Promise.resolve()
+		await Promise.resolve()
+
+		expect(stored.has('c1')).toBe(true)
+		expect(restoredCount).toBe(0)
+		expect(errorCount).toBe(0)
+	})
+
+	it('sends no DELETE on flush when undo was clicked before closing the tab', async () => {
+		const timers = createFakeTimers()
+		const stored = new Set<string>()
+		const committed: string[] = []
+
+		const controller = createPendingDeleteController<{ id: string; value: string }>({
+			setTimer: timers.setTimer,
+			clearTimer: timers.clearTimer,
+			getId: (item) => item.id,
+			persistAdd: (id) => {
+				stored.add(id)
+			},
+			persistRemove: (id) => {
+				stored.delete(id)
+			},
+			onOptimisticRemove: () => {},
+			onRestore: () => {},
+			onCommit: ({ id }) => {
+				committed.push(id)
+			},
+		})
+
+		controller.schedule({ id: 'c1', value: 'Keep me' }, undefined)
+		expect(stored.has('c1')).toBe(true)
+
+		expect(controller.undo('c1')).toBe(true)
+		expect(stored.has('c1')).toBe(false)
+
+		expect(controller.flushPending()).toEqual([])
+		await Promise.resolve()
+		expect(committed).toEqual([])
+	})
+
+	it('replays leftover pending deletes on reopen, skips active undo items, and treats 404 as deleted', async () => {
+		const stored = new Set<string>([
+			'leftover-ok',
+			'leftover-404',
+			'leftover-fail',
+			'active-undo',
+		])
+		const committed: string[] = []
+		const succeeded: string[] = []
+
+		const result = await replayPendingDeletes({
+			loadIds: async () => [...stored],
+			removeId: async (id) => {
+				stored.delete(id)
+			},
+			shouldSkip: (id) => id === 'active-undo',
+			isAlreadyDeleted: isNotFoundDeleteError,
+			commit: async (id) => {
+				committed.push(id)
+				if (id === 'leftover-404') {
+					throw { response: { status: 404 } }
+				}
+				if (id === 'leftover-fail') {
+					throw new Error('offline')
+				}
+			},
+			onSuccess: (id) => {
+				succeeded.push(id)
+			},
+		})
+
+		expect(committed).toEqual(['leftover-ok', 'leftover-404', 'leftover-fail'])
+		expect(result.completed).toEqual(['leftover-ok', 'leftover-404'])
+		expect(result.failed).toEqual(['leftover-fail'])
+		expect(succeeded).toEqual(['leftover-ok', 'leftover-404'])
+		expect([...stored]).toEqual(['leftover-fail', 'active-undo'])
 	})
 })

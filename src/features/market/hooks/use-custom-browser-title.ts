@@ -6,6 +6,7 @@ import { useGetUserInventory } from '@/services/market/get-user-inventory.hook'
 import type { UserInventoryItem } from '@/services/market/market.interface'
 import { APPEARANCE_INVENTORY_TYPES } from '../constants'
 import { findCustomBrowserTitles } from '../utils/custom-title'
+import { usePendingCustomTitleDeleteIds } from './use-delete-custom-title'
 
 interface StoredBrowserTitle {
 	id: string
@@ -18,6 +19,7 @@ export function useCustomBrowserTitle() {
 	const { data: inventory, isLoading } = useGetUserInventory(isAuthenticated, {
 		type: APPEARANCE_INVENTORY_TYPES,
 	})
+	const pendingDeleteIds = usePendingCustomTitleDeleteIds()
 	const [current, setCurrent] = useState<StoredBrowserTitle | null>(null)
 
 	useEffect(() => {
@@ -45,7 +47,9 @@ export function useCustomBrowserTitle() {
 		return stopListening
 	}, [])
 
-	const ownedTitles: UserInventoryItem[] = findCustomBrowserTitles(inventory)
+	const ownedTitles: UserInventoryItem[] = findCustomBrowserTitles(inventory).filter(
+		(item) => !pendingDeleteIds.has(item.id)
+	)
 
 	return {
 		current,

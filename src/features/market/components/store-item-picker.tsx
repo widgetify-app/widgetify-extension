@@ -9,7 +9,10 @@ import type { UserInventoryResponse } from '@/services/market/market.interface'
 import { APPEARANCE_INVENTORY_TYPES, BUNDLED_OPTIONS, INVENTORY_LIST } from '../constants'
 import { useActiveValues } from '../hooks/use-active-values'
 import { useApplyItem } from '../hooks/use-apply-item'
-import { useDeleteCustomTitle } from '../hooks/use-delete-custom-title'
+import {
+	useDeleteCustomTitle,
+	usePendingCustomTitleDeleteIds,
+} from '../hooks/use-delete-custom-title'
 import { useStoreItems } from '../hooks/use-store-items'
 import type { AppearanceItemType, StoreItem } from '../types'
 import {
@@ -47,11 +50,12 @@ export function StoreItemPicker({
 	const active = useActiveValues()
 	const apply = useApplyItem()
 	const deleteCustomTitle = useDeleteCustomTitle()
+	const pendingDeleteIds = usePendingCustomTitleDeleteIds()
 	const [detail, setDetail] = useState<StoreItem | null>(null)
 	const [isDetailOpen, setIsDetailOpen] = useState(false)
 
 	const ofType = items.filter((item) => item.type === type)
-	const options = usableOptions(inventory, type, ofType)
+	const options = usableOptions(inventory, type, ofType, pendingDeleteIds)
 	const usableValues = new Set(options.map((item) => item.value))
 	const inStore = ofType.filter(
 		(item) => !usableValues.has(item.value) && needsPurchase(item)
@@ -189,12 +193,15 @@ export function StoreItemPicker({
 function usableOptions(
 	inventory: UserInventoryResponse | undefined,
 	type: AppearanceItemType,
-	storeItems: StoreItem[]
+	storeItems: StoreItem[],
+	pendingDeleteIds: ReadonlySet<string>
 ): StoreItem[] {
 	const fromInventory = (inventory?.[INVENTORY_LIST[type]] ?? []).map((item) =>
 		inventoryItemToStoreItem(item, type)
 	)
-	const customItems = fromInventory.filter((item) => item.isCustom)
+	const customItems = fromInventory.filter(
+		(item) => item.isCustom && !pendingDeleteIds.has(item.id)
+	)
 	const regularItems = uniqueByValue([
 		...BUNDLED_OPTIONS[type],
 		...fromInventory.filter((item) => !item.isCustom),
